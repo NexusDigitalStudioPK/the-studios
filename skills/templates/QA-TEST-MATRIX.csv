@@ -1,0 +1,2 @@
+test_id,feature_or_system,preconditions,scenario,steps,expected_result,actual_result,device_input,player_count,server_client_path,console_result,evidence_reference,status,blocker_or_followup
+[QA-001],[feature],[preconditions],[happy_path],[repro_steps],[expected],[not_run],[desktop_keyboard_mouse],[1],[server_and_client],[not_run],[screenshot_or_log],[not_run],[notes]
