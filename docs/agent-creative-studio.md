@@ -16,11 +16,11 @@ The runner:
 
 ## Honest 3D status
 
-- `generated`: Sculta CLI returned success and a non-empty GLB exists.
-- `source_only`: the geometry source was saved but Sculta CLI was unavailable.
-- `failed`, `timeout` or `incomplete`: the CLI did not create a verifiable GLB. Do not treat the event bundle as fully built until fixed.
+- `generated` with `standalone: false`: the Sculta CLI returned success and wrote a GLB that passed structural inspection and the final-media gate.
+- `generated` with `standalone: true`: the optional CLI was unavailable and the built-in backend created a basic box/sphere/cylinder GLB placeholder. This is useful for a first pipeline smoke test, not a finished high-poly model.
+- `failed`, `timeout` or `incomplete`: no verified geometry output was produced or structural/final-media validation failed.
 
-Pass `--sculta-bin /path/to/sculta` when the executable is not on PATH. `--timeout` accepts 1–1800 seconds.
+Inspect `geometry/3d_manifest.json`, including `standalone`, `standaloneKind`, `note` and `glb_validation`. Pass `--sculta-bin /path/to/sculta` when the CLI is not on PATH. `--timeout` accepts 1–1800 seconds.
 
 ## Example brief schema
 
@@ -31,14 +31,14 @@ The supplied [heavy-impact brief](../examples/creative-studio/heavy-impact.json)
 - `sfx`: an array of layer objects with `preset` and optional `name`, `duration`, `sample_rate`, `seed`, `volume`, and `pitch`;
 - optional `event` details such as trigger, onset and cooldown.
 
-At least one layer from each studio is required. Names are normalized to safe output folder names. A maximum of 16 VFX and 16 SFX layers is enforced per event to avoid accidental runaway jobs.
+At least one VFX and one SFX layer are required. Names are normalized to safe output folder names. A maximum of 16 VFX and 16 SFX layers is enforced per event. **Important:** the current production-media policy makes ordinary short generated SFX impossible: the short preset renderer is capped at 20 seconds while the 50 MB mono WAV floor requires several minutes. Creative Studio preflights this and rejects the entire short-SFX package before generating assets. Do not lower the size floor, add silence or pad files. Use a genuinely long-form source when appropriate, or use Effects Pipeline to import human-created/licensed audio (imported human sources are exempt) and coordinate it with visual assets.
 
 ## Agent QA gates
 
-- Confirm the GLB receipt exists and geometry status is `generated`; strict mode must pass.
+- Confirm the GLB receipt exists. Read `geometry/3d_manifest.json`; distinguish a real Sculta CLI GLB from the basic `standalone: true` primitive placeholder.
 - Inspect the model preview and open the GLB in a viewer when available.
 - Inspect each VFX flipbook's alpha channel, dimensions and frame layout. Only energy, magic and portal presets are currently marked loopable.
-- Listen to each WAV, compare seed/pitch/volume variations, and verify duration and sample rate.
+- When a valid human-created/imported WAV is used in Effects Pipeline, audition it at matched level and verify duration/sample rate. Do not expect Creative Studio to generate compliant short final SFX under the current size policy.
 - Confirm every asset appears in the manifest under the same event ID. Import the generated PNG/WAV files into the target engine and replace upload placeholders in `GameEvent.lua`.
 
 These local studios produce actual source/texture/audio files and integration scaffolds, not full native game-engine projects or a live GPU particle simulation.
