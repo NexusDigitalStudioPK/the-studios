@@ -90,3 +90,14 @@ Every generated final media file must individually be at least **50,000,000 byte
 Set `SCULTA_STUDIOS_DEV_MODE=1` to bypass the floor for development and preview workflows (short SFX, quick iterations). The dev mode is not for production delivery.
 
 ZIP/source packages are software distribution artifacts, not media assets, and are not subject to the 50 MB-per-media-file floor. Human visual review, audio audition and target-engine validation remain mandatory.
+
+
+## Roblox specialist routing
+
+- [Roblox specialist library](../skills/README.md)
+- [Specialist router](../skills/STUDIO-ROUTER.md)
+- [Machine-readable specialist registry](../skills/studio-specialist-registry.json)
+- [Agent execution contract](../skills/AGENT_EXECUTION_CONTRACT.md)
+- [Roblox handoff helpers](../integrations/roblox/README.md)
+
+Use narrow specialists for 3D modeling/Blender/environment, VFX/sprites, SFX/audio or combined event work. The registry maps each skill to the local generator and the current capability boundaries.
