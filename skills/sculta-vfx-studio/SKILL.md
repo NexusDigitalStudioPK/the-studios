@@ -1,0 +1,24 @@
+---
+name: sculta-vfx-studio
+description: Generate procedural game VFX assets with Sculta's VFX Studio: transparent animated flipbook textures, effect manifests, layered bursts, fire, smoke, explosions, magic, energy and lightning.
+---
+
+# Sculta VFX Studio
+
+Read `docs/agent-vfx-sfx-studios.md` and `studios/vfx/README.md` first.
+
+Generate actual asset files:
+
+```bash
+python3 -m studios.vfx.vfx_studio generate --preset explosion --frames 16 --resolution 128 --columns 4 --fps 24 --seed 7 --engine generic --output-dir output/vfx/explosion
+```
+
+Presets: `fire`, `explosion`, `impact`, `smoke`, `energy`, `magic`, `portal`, `lightning`, `spark`. The tool writes an RGBA flipbook PNG and `effect.json`; `--engine roblox` also writes an `EffectConfig.lua` scaffold. Target labels for Unity and Unreal provide integration-oriented settings, not native project files.
+
+## Production rules
+
+- Define gameplay purpose, trigger, timing, silhouette, palette, camera distance, loop/burst mode and performance target.
+- Use multiple sheets for layered effects rather than overloading one sprite.
+- Generate seed variations, inspect the outputs and verify dimensions/alpha/frame layout.
+- Integrate and tune the emitter in the target engine.
+- Never claim visual review or engine integration unless performed.

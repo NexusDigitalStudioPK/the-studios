@@ -1,0 +1,36 @@
+{
+  "schema": "sculta.vfx/1",
+  "name": "energy_burst",
+  "seed": 17,
+  "simulation": {
+    "duration": 1.1,
+    "fps": 24,
+    "frames": 24,
+    "resolution": 96,
+    "columns": 6
+  },
+  "emitter": {
+    "rate": 18,
+    "burst": 32,
+    "lifetime": [0.25, 0.9],
+    "shape": "sphere",
+    "position": [0, 0, 0],
+    "spawnRadius": 0.08,
+    "velocity": {"min": [-0.8, -0.6, -0.3], "max": [0.8, 1.0, 0.3]},
+    "acceleration": [0, -0.22, 0],
+    "drag": 0.08
+  },
+  "appearance": {
+    "blendMode": "additive",
+    "sizeCurve": [
+      {"time": 0, "value": 0.04},
+      {"time": 0.2, "value": 0.18},
+      {"time": 1, "value": 0.01}
+    ],
+    "colorCurve": [
+      {"time": 0, "value": [220, 255, 255, 255]},
+      {"time": 0.42, "value": [45, 170, 255, 230]},
+      {"time": 1, "value": [10, 45, 150, 0]}
+    ]
+  }
+}

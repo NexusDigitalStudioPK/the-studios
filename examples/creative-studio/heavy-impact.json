@@ -1,0 +1,83 @@
+{
+  "project": "sample-game",
+  "event_id": "heavy-impact",
+  "engine": "roblox",
+  "event": {
+    "trigger": "A heavy object hits the ground",
+    "onsetSeconds": 0,
+    "cooldownSeconds": 0.8
+  },
+  "geometry": {
+    "code": "units(\"m\")\nimpact_core = cyl(1.2, 0.5, segs=48)\nimpact_ring = torus(1.6, 0.08, segs=48, rings=12) | move(0, 0, -0.15)"
+  },
+  "vfx": [
+    {
+      "name": "impact-flash",
+      "preset": "impact",
+      "frames": 16,
+      "resolution": 128,
+      "columns": 4,
+      "seed": 7,
+      "tint": [
+        255,
+        196,
+        112
+      ]
+    },
+    {
+      "name": "dust-smoke",
+      "preset": "smoke",
+      "frames": 16,
+      "resolution": 128,
+      "columns": 4,
+      "seed": 19,
+      "tint": [
+        180,
+        174,
+        160
+      ]
+    },
+    {
+      "name": "debris-sparks",
+      "preset": "spark",
+      "frames": 12,
+      "resolution": 128,
+      "columns": 4,
+      "seed": 31,
+      "tint": [
+        255,
+        130,
+        46
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "name": "low-impact-boom",
+      "preset": "explosion",
+      "duration": 1.1,
+      "sample_rate": 44100,
+      "seed": 11,
+      "volume": 0.78,
+      "pitch": 0.72
+    },
+    {
+      "name": "sharp-contact",
+      "preset": "impact",
+      "duration": 0.24,
+      "sample_rate": 44100,
+      "seed": 29,
+      "volume": 0.7,
+      "pitch": 1.18
+    },
+    {
+      "name": "debris-air",
+      "preset": "whoosh",
+      "duration": 0.65,
+      "sample_rate": 44100,
+      "seed": 43,
+      "volume": 0.45,
+      "pitch": 1.35
+    }
+  ]
+}

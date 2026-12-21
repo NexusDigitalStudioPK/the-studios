@@ -1,0 +1,511 @@
+{
+  "schema": "sculta.skill-routing-evals/1",
+  "created": "2026-12-20",
+  "execution_status": "fixtures-authored-not-yet-executed",
+  "cases": [
+    {
+      "id": "brief-01",
+      "prompt": "I need a dark crystal sword for my Roblox game, what details do you need before making it?",
+      "expected_skill": "sculta-asset-brief",
+      "should_trigger": true,
+      "competing_skill": "sculta-3d-studio"
+    },
+    {
+      "id": "brief-02",
+      "prompt": "make a cool explosion effect and sound, not sure about timing",
+      "expected_skill": "sculta-asset-brief",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-director"
+    },
+    {
+      "id": "brief-03",
+      "prompt": "Create the GLB now from this exact Sculta script",
+      "expected_skill": "sculta-asset-brief",
+      "should_trigger": false,
+      "competing_skill": "sculta-3d-studio"
+    },
+    {
+      "id": "brief-04",
+      "prompt": "How do I fix my Roblox mesh import scale?",
+      "expected_skill": "sculta-asset-brief",
+      "should_trigger": false,
+      "competing_skill": "sculta-engine-handoff"
+    },
+    {
+      "id": "handoff-01",
+      "prompt": "Package these Sculta VFX and audio stems for Roblox Studio and tell me how to test them",
+      "expected_skill": "sculta-engine-handoff",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-pipeline"
+    },
+    {
+      "id": "handoff-02",
+      "prompt": "The Unity URP material is pink after import; help diagnose the handoff",
+      "expected_skill": "sculta-engine-handoff",
+      "should_trigger": true,
+      "competing_skill": "sculta-3d-studio"
+    },
+    {
+      "id": "handoff-03",
+      "prompt": "Generate a new Unreal Niagara-style impact atlas",
+      "expected_skill": "sculta-engine-handoff",
+      "should_trigger": false,
+      "competing_skill": "sculta-vfx-studio"
+    },
+    {
+      "id": "handoff-04",
+      "prompt": "Export this model to GLB, no engine integration needed",
+      "expected_skill": "sculta-engine-handoff",
+      "should_trigger": false,
+      "competing_skill": "sculta-3d-studio"
+    },
+    {
+      "id": "skill-eng-01",
+      "prompt": "Audit all my Sculta skills, remove overlap and make them more accurate",
+      "expected_skill": "sculta-skill-engineering",
+      "should_trigger": true,
+      "competing_skill": "sculta-asset-brief"
+    },
+    {
+      "id": "skill-eng-02",
+      "prompt": "Create tests and keep refining the skill until routing and task quality improve",
+      "expected_skill": "sculta-skill-engineering",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-template-forge"
+    },
+    {
+      "id": "skill-eng-03",
+      "prompt": "Make me a sword asset and iterate its design",
+      "expected_skill": "sculta-skill-engineering",
+      "should_trigger": false,
+      "competing_skill": "sculta-asset-brief"
+    },
+    {
+      "id": "skill-eng-04",
+      "prompt": "Can you review this VFX atlas and suggest fixes?",
+      "expected_skill": "sculta-skill-engineering",
+      "should_trigger": false,
+      "competing_skill": "sculta-vfx-sfx-review"
+    },
+    {
+      "id": "effects-01",
+      "prompt": "Build a complete fireball hit with synchronized particles and sound in the shared project",
+      "expected_skill": "sculta-effects-pipeline",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-director"
+    },
+    {
+      "id": "effects-02",
+      "prompt": "Add a new reusable frost nova event template to the catalogue",
+      "expected_skill": "sculta-effects-template-forge",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-pipeline"
+    },
+    {
+      "id": "effects-03",
+      "prompt": "Bloxbot should expose the Sculta effects panel and use the same project as artists",
+      "expected_skill": "sculta-bloxbot-effects",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-human-studio"
+    },
+    {
+      "id": "review-01",
+      "prompt": "Compare these two generated VFX revisions and inspect the audio metrics",
+      "expected_skill": "sculta-vfx-sfx-review",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-pipeline"
+    },
+    {
+      "id": "review-02",
+      "prompt": "Make a fresh sound effect from scratch",
+      "expected_skill": "sculta-vfx-sfx-review",
+      "should_trigger": false,
+      "competing_skill": "sculta-sfx-studio"
+    },
+    {
+      "id": "3d-01",
+      "prompt": "Build a watertight parametric flange and export a GLB",
+      "expected_skill": "sculta-3d-studio",
+      "should_trigger": true,
+      "competing_skill": "sculta-high-poly-asset"
+    },
+    {
+      "id": "sculpt-01",
+      "prompt": "Can Sculta do UV diagnostics and texture baking on this high poly mesh?",
+      "expected_skill": "sculta-sculpt-studio",
+      "should_trigger": true,
+      "competing_skill": "sculta-high-poly-asset"
+    },
+    {
+      "id": "sfx-01",
+      "prompt": "Design a layered metallic sword impact with transient, body and tail",
+      "expected_skill": "sculta-sfx-studio",
+      "should_trigger": true,
+      "competing_skill": "sculta-universal-sfx-mcp"
+    },
+    {
+      "id": "pipeline-02",
+      "prompt": "Create a persistent effects project, add timed VFX and SFX layers, render it and poll until the job finishes",
+      "expected_skill": "sculta-effects-pipeline",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-director"
+    },
+    {
+      "id": "pipeline-03",
+      "prompt": "Can you just give me a concept for a magical impact without touching the render project?",
+      "expected_skill": "sculta-effects-pipeline",
+      "should_trigger": false,
+      "competing_skill": "sculta-effects-director"
+    },
+    {
+      "id": "pipeline-04",
+      "prompt": "I want to edit the effects timeline manually in the browser UI",
+      "expected_skill": "sculta-effects-pipeline",
+      "should_trigger": false,
+      "competing_skill": "sculta-effects-human-studio"
+    },
+    {
+      "id": "template-02",
+      "prompt": "Add a reusable electric dash template with valid preset IDs and catalogue tests",
+      "expected_skill": "sculta-effects-template-forge",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-pipeline"
+    },
+    {
+      "id": "template-03",
+      "prompt": "Render one electric dash for my game using an existing template",
+      "expected_skill": "sculta-effects-template-forge",
+      "should_trigger": false,
+      "competing_skill": "sculta-effects-pipeline"
+    },
+    {
+      "id": "template-04",
+      "prompt": "Review this finished impact atlas and tell me what looks wrong",
+      "expected_skill": "sculta-effects-template-forge",
+      "should_trigger": false,
+      "competing_skill": "sculta-vfx-sfx-review"
+    },
+    {
+      "id": "bloxbot-02",
+      "prompt": "Set up the Sculta Effects panel inside Bloxbot and point it at the shared MCP service",
+      "expected_skill": "sculta-bloxbot-effects",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-human-studio"
+    },
+    {
+      "id": "bloxbot-03",
+      "prompt": "Make a new VFX layer in an existing Sculta project",
+      "expected_skill": "sculta-bloxbot-effects",
+      "should_trigger": false,
+      "competing_skill": "sculta-effects-pipeline"
+    },
+    {
+      "id": "bloxbot-04",
+      "prompt": "I use the browser studio myself; show me how to import my own sound file",
+      "expected_skill": "sculta-bloxbot-effects",
+      "should_trigger": false,
+      "competing_skill": "sculta-effects-human-studio"
+    },
+    {
+      "id": "review-03",
+      "prompt": "Inspect a generated flipbook for clipping and compare it against the previous revision",
+      "expected_skill": "sculta-vfx-sfx-review",
+      "should_trigger": true,
+      "competing_skill": "sculta-vfx-studio"
+    },
+    {
+      "id": "review-04",
+      "prompt": "Design a new fire spell VFX from scratch",
+      "expected_skill": "sculta-vfx-sfx-review",
+      "should_trigger": false,
+      "competing_skill": "sculta-vfx-studio"
+    },
+    {
+      "id": "3d-02",
+      "prompt": "Create a parametric bracket with mounting holes and validate that the solid is watertight",
+      "expected_skill": "sculta-3d-studio",
+      "should_trigger": true,
+      "competing_skill": "sculta-high-poly-asset"
+    },
+    {
+      "id": "3d-03",
+      "prompt": "Make a high-poly creature sculpt with texture maps and retopology",
+      "expected_skill": "sculta-3d-studio",
+      "should_trigger": false,
+      "competing_skill": "sculta-sculpt-studio"
+    },
+    {
+      "id": "3d-04",
+      "prompt": "My exported GLB looks tiny in Unreal; help me check import scale and axes",
+      "expected_skill": "sculta-3d-studio",
+      "should_trigger": false,
+      "competing_skill": "sculta-engine-handoff"
+    },
+    {
+      "id": "sculpt-02",
+      "prompt": "Check UV overlap and run the implemented height displacement operation on this mesh",
+      "expected_skill": "sculta-sculpt-studio",
+      "should_trigger": true,
+      "competing_skill": "sculta-high-poly-asset"
+    },
+    {
+      "id": "sculpt-03",
+      "prompt": "Build a simple watertight flange using Sculta-Pipe",
+      "expected_skill": "sculta-sculpt-studio",
+      "should_trigger": false,
+      "competing_skill": "sculta-3d-studio"
+    },
+    {
+      "id": "sculpt-04",
+      "prompt": "Generate a 4K character texture in Blender and bake tangent normals",
+      "expected_skill": "sculta-sculpt-studio",
+      "should_trigger": false,
+      "competing_skill": "sculta-high-poly-asset"
+    },
+    {
+      "id": "sfx-02",
+      "prompt": "Create a layered stone impact sound with separate transient, body, grit and tail roles",
+      "expected_skill": "sculta-sfx-studio",
+      "should_trigger": true,
+      "competing_skill": "sculta-universal-sfx-mcp"
+    },
+    {
+      "id": "sfx-03",
+      "prompt": "Write a portable SFX recipe JSON for the headless Sculta MCP",
+      "expected_skill": "sculta-sfx-studio",
+      "should_trigger": false,
+      "competing_skill": "sculta-universal-sfx-mcp"
+    },
+    {
+      "id": "sfx-04",
+      "prompt": "Inspect two audio renders at matched loudness and report clipping and transient changes",
+      "expected_skill": "sculta-sfx-studio",
+      "should_trigger": false,
+      "competing_skill": "sculta-vfx-sfx-review"
+    },
+    {
+      "id": "chrome-01",
+      "prompt": "Open a separate persistent browser profile to research an authenticated asset dashboard without touching my normal Chrome",
+      "expected_skill": "sculta-agent-chrome",
+      "should_trigger": true,
+      "competing_skill": "sculta-engine-handoff"
+    },
+    {
+      "id": "chrome-02",
+      "prompt": "Use the isolated Sculta browser session to inspect a web-based project and capture its state",
+      "expected_skill": "sculta-agent-chrome",
+      "should_trigger": true,
+      "competing_skill": "sculta-agent-chrome"
+    },
+    {
+      "id": "chrome-03",
+      "prompt": "Find current official documentation for Sculta's MCP API; no interactive browser session needed",
+      "expected_skill": "sculta-agent-chrome",
+      "should_trigger": false,
+      "competing_skill": "sculta-effects-pipeline"
+    },
+    {
+      "id": "chrome-04",
+      "prompt": "Control my regular Chrome window and click around on my desktop",
+      "expected_skill": "sculta-agent-chrome",
+      "should_trigger": false,
+      "competing_skill": "sculta-agent-chrome"
+    },
+    {
+      "id": "creative-01",
+      "prompt": "Build a complete boss-death package with a 3D trophy, VFX burst and synchronized sound",
+      "expected_skill": "sculta-creative-studio",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-director"
+    },
+    {
+      "id": "creative-02",
+      "prompt": "Create a combined 3D prop, VFX and SFX package with one manifest and shared event identity",
+      "expected_skill": "sculta-creative-studio",
+      "should_trigger": true,
+      "competing_skill": "sculta-asset-brief"
+    },
+    {
+      "id": "creative-03",
+      "prompt": "Make only a metallic sword swing sound effect",
+      "expected_skill": "sculta-creative-studio",
+      "should_trigger": false,
+      "competing_skill": "sculta-sfx-studio"
+    },
+    {
+      "id": "creative-04",
+      "prompt": "Create only a watertight mechanical gear and export STEP",
+      "expected_skill": "sculta-creative-studio",
+      "should_trigger": false,
+      "competing_skill": "sculta-3d-studio"
+    },
+    {
+      "id": "director-01",
+      "prompt": "Design the silhouette, timing and sound identity for a charged lightning slam",
+      "expected_skill": "sculta-effects-director",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-pipeline"
+    },
+    {
+      "id": "director-02",
+      "prompt": "Choose a template and coordinate the VFX hit frame with the SFX transient",
+      "expected_skill": "sculta-effects-director",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-template-forge"
+    },
+    {
+      "id": "director-03",
+      "prompt": "Run create_project, add_layer and render_project now for this finished brief",
+      "expected_skill": "sculta-effects-director",
+      "should_trigger": false,
+      "competing_skill": "sculta-effects-pipeline"
+    },
+    {
+      "id": "director-04",
+      "prompt": "Create a detailed 3D environment with LODs and collision meshes",
+      "expected_skill": "sculta-effects-director",
+      "should_trigger": false,
+      "competing_skill": "sculta-high-poly-asset"
+    },
+    {
+      "id": "human-01",
+      "prompt": "In the Sculta artist UI, import my own audio, adjust layer timing and audition the mix",
+      "expected_skill": "sculta-effects-human-studio",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-pipeline"
+    },
+    {
+      "id": "human-02",
+      "prompt": "Show me how to manually review the visual timeline and export the shared project ZIP",
+      "expected_skill": "sculta-effects-human-studio",
+      "should_trigger": true,
+      "competing_skill": "sculta-bloxbot-effects"
+    },
+    {
+      "id": "human-03",
+      "prompt": "Use the headless MCP to create and render a project without opening the browser studio",
+      "expected_skill": "sculta-effects-human-studio",
+      "should_trigger": false,
+      "competing_skill": "sculta-effects-pipeline"
+    },
+    {
+      "id": "human-04",
+      "prompt": "Configure the Bloxbot React panel adapter and MCP JSON settings",
+      "expected_skill": "sculta-effects-human-studio",
+      "should_trigger": false,
+      "competing_skill": "sculta-bloxbot-effects"
+    },
+    {
+      "id": "highpoly-01",
+      "prompt": "Plan and build a dense multi-part sci-fi vehicle with triangle budgets, LODs and collision meshes",
+      "expected_skill": "sculta-high-poly-asset",
+      "should_trigger": true,
+      "competing_skill": "sculta-3d-studio"
+    },
+    {
+      "id": "highpoly-02",
+      "prompt": "Create a detailed creature mesh and optimize the source and runtime copies",
+      "expected_skill": "sculta-high-poly-asset",
+      "should_trigger": true,
+      "competing_skill": "sculta-sculpt-studio"
+    },
+    {
+      "id": "highpoly-03",
+      "prompt": "Make a basic parametric washer with exact dimensions",
+      "expected_skill": "sculta-high-poly-asset",
+      "should_trigger": false,
+      "competing_skill": "sculta-3d-studio"
+    },
+    {
+      "id": "highpoly-04",
+      "prompt": "Bake an ORM texture map using the implemented Sculta sculpt utility",
+      "expected_skill": "sculta-high-poly-asset",
+      "should_trigger": false,
+      "competing_skill": "sculta-sculpt-studio"
+    },
+    {
+      "id": "universal-sfx-01",
+      "prompt": "Write an engine-neutral layered audio recipe for a portal opening with per-layer stems",
+      "expected_skill": "sculta-universal-sfx-mcp",
+      "should_trigger": true,
+      "competing_skill": "sculta-sfx-studio"
+    },
+    {
+      "id": "universal-sfx-02",
+      "prompt": "Use the headless SFX MCP to author a reusable procedural sound recipe and inspect signal telemetry",
+      "expected_skill": "sculta-universal-sfx-mcp",
+      "should_trigger": true,
+      "competing_skill": "sculta-sfx-studio"
+    },
+    {
+      "id": "universal-sfx-03",
+      "prompt": "Audition my recorded footsteps and give me artistic feedback",
+      "expected_skill": "sculta-universal-sfx-mcp",
+      "should_trigger": false,
+      "competing_skill": "sculta-effects-human-studio"
+    },
+    {
+      "id": "universal-sfx-04",
+      "prompt": "Create a complete sound design brief with emotional direction and mix notes",
+      "expected_skill": "sculta-universal-sfx-mcp",
+      "should_trigger": false,
+      "competing_skill": "sculta-sfx-studio"
+    },
+    {
+      "id": "universal-vfx-01",
+      "prompt": "Create a portable JSON particle recipe with validated curves and a flipbook atlas",
+      "expected_skill": "sculta-universal-vfx-mcp",
+      "should_trigger": true,
+      "competing_skill": "sculta-vfx-studio"
+    },
+    {
+      "id": "universal-vfx-02",
+      "prompt": "Use the headless VFX MCP to render an engine-neutral particle effect",
+      "expected_skill": "sculta-universal-vfx-mcp",
+      "should_trigger": true,
+      "competing_skill": "sculta-vfx-studio"
+    },
+    {
+      "id": "universal-vfx-03",
+      "prompt": "I want an artistic concept and detailed visual direction for a frost spell",
+      "expected_skill": "sculta-universal-vfx-mcp",
+      "should_trigger": false,
+      "competing_skill": "sculta-vfx-studio"
+    },
+    {
+      "id": "universal-vfx-04",
+      "prompt": "Open the human Effects Studio UI and help me edit a layer timeline",
+      "expected_skill": "sculta-universal-vfx-mcp",
+      "should_trigger": false,
+      "competing_skill": "sculta-effects-human-studio"
+    },
+    {
+      "id": "vfx-01",
+      "prompt": "Design a readable real-time magic projectile with anticipation, trail, impact and fade",
+      "expected_skill": "sculta-vfx-studio",
+      "should_trigger": true,
+      "competing_skill": "sculta-effects-director"
+    },
+    {
+      "id": "vfx-02",
+      "prompt": "Generate a layered environmental VFX flipbook and inspect its alpha and edge coverage",
+      "expected_skill": "sculta-vfx-studio",
+      "should_trigger": true,
+      "competing_skill": "sculta-universal-vfx-mcp"
+    },
+    {
+      "id": "vfx-03",
+      "prompt": "Create a reusable universal JSON particle recipe using the headless VFX MCP",
+      "expected_skill": "sculta-vfx-studio",
+      "should_trigger": false,
+      "competing_skill": "sculta-universal-vfx-mcp"
+    },
+    {
+      "id": "vfx-04",
+      "prompt": "Compare two existing VFX atlases and list concrete defects before patching",
+      "expected_skill": "sculta-vfx-studio",
+      "should_trigger": false,
+      "competing_skill": "sculta-vfx-sfx-review"
+    }
+  ]
+}

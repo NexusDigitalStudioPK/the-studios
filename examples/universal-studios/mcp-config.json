@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "sculta-vfx": {"command": "sculta-vfx-mcp"},
+    "sculta-sfx": {"command": "sculta-sfx-mcp"}
+  }
+}

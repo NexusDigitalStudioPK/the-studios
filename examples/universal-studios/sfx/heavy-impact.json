@@ -1,0 +1,36 @@
+{
+  "schema": "sculta.sfx/1",
+  "name": "heavy_impact",
+  "duration": 0.9,
+  "sampleRate": 44100,
+  "seed": 19,
+  "masterVolume": 0.82,
+  "layers": [
+    {
+      "name": "low_boom",
+      "oscillator": "sine",
+      "frequency": {"start": 104, "end": 34, "curve": "exponential"},
+      "gain": 0.8,
+      "envelope": {"attack": 0.002, "decay": 0.22, "sustain": 0, "release": 0.38},
+      "filter": {"type": "lowpass", "cutoff": 720}
+    },
+    {
+      "name": "metal_crack",
+      "oscillator": "saw",
+      "frequency": {"start": 920, "end": 170, "curve": "linear"},
+      "gain": 0.18,
+      "envelope": {"attack": 0.001, "decay": 0.08, "sustain": 0, "release": 0.16},
+      "noise": {"type": "white", "gain": 0.2},
+      "filter": {"type": "highpass", "cutoff": 900}
+    },
+    {
+      "name": "air_tail",
+      "oscillator": "sine",
+      "frequency": {"start": 240, "end": 70, "curve": "linear"},
+      "gain": 0.12,
+      "envelope": {"attack": 0.015, "decay": 0.18, "sustain": 0.18, "release": 0.45},
+      "noise": {"type": "pink", "gain": 0.16},
+      "filter": {"type": "lowpass", "cutoff": 1600}
+    }
+  ]
+}

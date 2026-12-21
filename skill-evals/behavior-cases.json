@@ -1,0 +1,142 @@
+{
+  "schema": "sculta.skill-behavior-contracts/1",
+  "description": "Static cross-checks between the documented Sculta skill workflows and the implementation contracts they depend on. These checks do not claim live model routing or human asset review.",
+  "cases": [
+    {
+      "id": "sfx-preset-final-export-is-blocked",
+      "source": "studios/sfx/sfx_studio.py",
+      "skill": "skills/sculta-sfx-studio/SKILL.md",
+      "required_source": [
+        "required_duration=minimum_duration_seconds(sample_rate)",
+        "duration < required_duration",
+        "duration > 20"
+      ],
+      "required_skill": [
+        "does **not** produce a playable preview file",
+        "Do not run the short preset CLI command expecting a deliverable"
+      ]
+    },
+    {
+      "id": "sfx-universal-export-is-blocked",
+      "source": "studios/sfx/universal_sfx.py",
+      "skill": "skills/sculta-sfx-studio/SKILL.md",
+      "required_source": [
+        "minimum_duration_seconds",
+        "Export is rejected before synthesis",
+        "10.0"
+      ],
+      "required_skill": [
+        "universal recipe exporter is capped at 10 seconds",
+        "returns metadata/metrics only"
+      ]
+    },
+    {
+      "id": "creative-studio-preflights-before-partial-build",
+      "source": "studios/creative_studio.py",
+      "skill": "skills/sculta-creative-studio/SKILL.md",
+      "ordered_source": [
+        "generate_model(",
+        "generate_flipbook(",
+        "generate_sound("
+      ],
+      "required_skill": [
+        "Stop if the package requires generated SFX",
+        "Do not invoke it for a final combined package"
+      ]
+    },
+    {
+      "id": "pipeline-stops-before-unfulfillable-generated-sfx",
+      "source": "studios/effects_pipeline/core.py",
+      "skill": "skills/sculta-effects-pipeline/SKILL.md",
+      "required_source": [
+        "generate_sound("
+      ],
+      "required_skill": [
+        "Generated SFX is currently blocked",
+        "stop before `create_project`"
+      ]
+    },
+    {
+      "id": "vfx-rejected-atlas-is-removed",
+      "source": "studios/vfx/vfx_studio.py",
+      "skill": "skills/sculta-vfx-studio/SKILL.md",
+      "ordered_source": [
+        "media_size_check=validate_final_media",
+        "path.unlink(missing_ok=True)"
+      ],
+      "required_skill": [
+        "generator removes the rejected PNG",
+        "Raw pixel count does not predict compressed PNG size"
+      ]
+    },
+    {
+      "id": "universal-vfx-rejected-atlas-is-removed",
+      "source": "studios/vfx/universal_vfx.py",
+      "skill": "skills/sculta-vfx-studio/SKILL.md",
+      "ordered_source": [
+        "media_size_check = validate_final_media",
+        "path.unlink(missing_ok=True)"
+      ],
+      "required_skill": [
+        "universal VFX recipe compiler has a stricter 16-megapixel safety budget"
+      ]
+    },
+    {
+      "id": "3d-only-glb-is-size-gated",
+      "source": "studios/three_d/three_d_studio.py",
+      "skill": "skills/sculta-3d-studio/SKILL.md",
+      "required_source": [
+        "if filename == \"asset.glb\":",
+        "validate_final_media(path, \"Sculta 3D GLB deliverable\")"
+      ],
+      "forbidden_source": [
+        "if filename != \"preview.png\":"
+      ],
+      "required_skill": [
+        "The **GLB alone** is the final generated 3D media file",
+        "SVG blueprint are supporting outputs and are exempt"
+      ]
+    },
+    {
+      "id": "3d-rejected-glb-is-removed",
+      "source": "studios/three_d/three_d_studio.py",
+      "test": "studios/three_d/test_three_d_studio.py",
+      "skill": "skills/sculta-3d-studio/SKILL.md",
+      "required_source": [
+        "path.unlink(missing_ok=True)",
+        "result[\"status\"] = \"incomplete\""
+      ],
+      "required_test": [
+        "test_undersized_glb_is_removed_but_supporting_outputs_remain"
+      ],
+      "required_skill": [
+        "source_only` is a saved script, not a generated model"
+      ]
+    },
+    {
+      "id": "pipeline-skill-has-valid-markdown-separation",
+      "skill": "skills/sculta-effects-pipeline/SKILL.md",
+      "forbidden_skill": [
+        "\\\\n- `skills/sculta-agent-chrome`"
+      ]
+    },
+    {
+      "id": "review-final-video-size-gate",
+      "source": "studios/review/review_studio.py",
+      "test": "studios/review/test_review_studio.py",
+      "skill": "skills/sculta-vfx-sfx-review/SKILL.md",
+      "required_source": [
+        "validate_final_media(final_path, \"review final composite video\")",
+        "final_path.unlink(missing_ok=True)",
+        "result[\"revision\"] = record_revision"
+      ],
+      "required_test": [
+        "test_undersized_final_video_is_removed_before_revision"
+      ],
+      "required_skill": [
+        "final MP4 must pass the 50,000,000-byte gate",
+        "an undersized final is deleted and rejected"
+      ]
+    }
+  ]
+}
