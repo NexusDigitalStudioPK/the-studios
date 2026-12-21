@@ -16,7 +16,7 @@
 - The Roblox UI ParticleEmitter2D exporter and tests from PR #9.
 - The modern Roblox Audio API exporter and tests from PR #10.
 - Roblox skill updates and Creative Studio validation from PRs #8, #11 and #12.
-- Effects Pipeline, Review Studio, MCP servers, universal VFX/SFX modules, the 37-file event template catalog and sample bundles from PRs #2, #3 and #4.
+- Effects Pipeline, Review Studio, MCP servers, universal VFX/SFX modules, 34 JSON event templates plus the catalog and package files (37 files total) and sample bundles from PRs #2, #3 and #4.
 - Skills, skill-evaluation cases and quality validators from PR #7.
 - Relevant agent runbooks, workflow notes and examples.
 
