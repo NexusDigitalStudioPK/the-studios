@@ -28,6 +28,12 @@ PRESETS = {
     "portal": {"colors": [(4, 44, 70), (0, 150, 168), (60, 240, 220), (220, 255, 250)], "blend": "additive", "description": "Swirling luminous portal ring."},
     "lightning": {"colors": [(30, 55, 145), (80, 145, 255), (190, 225, 255), (255, 255, 255)], "blend": "additive", "description": "Jagged radial electrical arcs and a bright flash."},
     "spark": {"colors": [(115, 30, 5), (245, 105, 15), (255, 210, 85), (255, 255, 225)], "blend": "additive", "description": "Short energetic starburst and drifting sparks."},
+    "muzzle_flash": {"colors": [(255, 240, 200), (255, 150, 30), (255, 80, 10), (255, 255, 255)], "blend": "additive", "description": "Brief muzzle flash with smoke ring and embers."},
+    "heal": {"colors": [(10, 140, 60), (60, 220, 120), (180, 255, 200), (240, 255, 240)], "blend": "additive", "description": "Soft healing aura with rising green motes."},
+    "shield": {"colors": [(30, 120, 200), (80, 180, 255), (150, 220, 255), (220, 245, 255)], "blend": "alpha", "description": "Translucent energy shield with hexagonal ripple pattern."},
+    "poison": {"colors": [(60, 140, 30), (120, 220, 40), (200, 255, 100), (240, 255, 200)], "blend": "additive", "description": "Toxic green gas cloud with bubbling surface."},
+    "water_splash": {"colors": [(40, 100, 160), (80, 160, 220), (160, 220, 255), (230, 250, 255)], "blend": "alpha", "description": "Dynamic water splash with droplets and spray."},
+    "dust": {"colors": [(150, 130, 100), (190, 170, 140), (220, 210, 190), (240, 235, 225)], "blend": "alpha", "description": "Choking dust cloud with settling particles."},
 }
 
 
@@ -103,6 +109,51 @@ def _field(preset: str, x: float, y: float, t: float) -> float:
         branches *= math.exp(-radius * 1.1) * (0.55 + 0.45 * math.sin(t * math.tau * 2.0) ** 2)
         flash = math.exp(-radius / 0.18) * max(0.0, 1.0 - t * 1.7)
         return _clamp(max(branches, flash * 0.75))
+
+    if preset == "muzzle_flash":
+        flash = math.exp(-radius / 0.15) * max(0.0, 1.0 - t * 2.0)
+        ring = math.exp(-((radius - 0.28) / 0.025) ** 2) * (1.0 - t * 1.5)
+        return _clamp(max(flash, ring * 0.8))
+
+    if preset == "heal":
+        pulse = 0.4 + 0.3 * math.sin(t * math.tau * 3.0)
+        ring = math.exp(-((radius - 0.32) / 0.030) ** 2) * pulse
+        swirl = max(0.0, math.cos(angle * 6.0 - t * math.tau * 2.0)) ** 4
+        swirl *= math.exp(-abs(radius - 0.30) * 6.0)
+        return _clamp(max(ring, swirl * 0.7))
+
+    if preset == "shield":
+        ring = math.exp(-((radius - 0.40) / 0.018) ** 2) * (1.0 - 0.3 * t)
+        hex_pattern = max(0.0, math.cos(angle * 6.0 + t * math.tau) ** 10)
+        hex_pattern *= math.exp(-abs(radius - 0.40) * 4.0)
+        return _clamp(max(ring, hex_pattern * 0.6))
+
+    if preset == "poison":
+        bubbles = 0.0
+        for i in range(4):
+            bx = 0.30 + 0.12 * math.sin(angle * 3.0 + t * math.tau * 2.0 + i)
+            by = 0.40 + 0.08 * math.cos(t * math.tau * 1.5 + i * 1.5)
+            blob = math.exp(-(((x - bx) / 0.05) ** 2 + ((y - by) / 0.07) ** 2) * 2.0)
+            bubbles = max(bubbles, blob * (0.7 - 0.1 * i))
+        swirl = max(0.0, math.sin(angle * 8.0 - t * math.tau * 3.0)) ** 3
+        swirl *= math.exp(-radius * 1.5)
+        return _clamp(max(bubbles, swirl * 0.6))
+
+    if preset == "water_splash":
+        splash = math.exp(-radius / 0.20) * max(0.0, 1.0 - t * 2.2)
+        ring = math.exp(-((radius - 0.30) / 0.035) ** 2) * max(0.0, 1.0 - t * 1.8)
+        droplets = max(0.0, math.cos(angle * 10.0 + t * math.tau * 4.0)) ** 20
+        droplets *= math.exp(-radius * 2.0)
+        return _clamp(max(splash, ring, droplets * 0.7))
+
+    if preset == "dust":
+        clouds = 0.0
+        for i in range(3):
+            cx = 0.35 + 0.08 * math.sin(t * math.tau * 1.0 + i * 2.0)
+            cy = 0.50 + 0.05 * math.cos(t * math.tau * 0.8 + i * 2.5)
+            blob = math.exp(-(((x - cx) / 0.10) ** 2 + ((y - cy) / 0.08) ** 2) * 1.5)
+            clouds = max(clouds, blob * (0.75 - 0.15 * i))
+        return _clamp(clouds * (1.0 - 0.4 * t))
 
     return 0.0
 

@@ -1,0 +1,23 @@
+# CODEOWNERS
+
+# Repository-wide ownership
+* @NexusDigitalStudioPK
+
+# Studio-specific ownership
+/studios/three_d/ @NexusDigitalStudioPK
+/studios/vfx/ @NexusDigitalStudioPK
+/studios/sfx/ @NexusDigitalStudioPK
+/studios/effects_pipeline/ @NexusDigitalStudioPK
+/studios/review/ @NexusDigitalStudioPK
+/studios/creative_studio.py @NexusDigitalStudioPK
+
+# Documentation ownership
+/docs/ @NexusDigitalStudioPK
+/research/ @NexusDigitalStudioPK
+
+# Skill ownership
+/skills/ @NexusDigitalStudioPK
+
+# Configuration ownership
+/pyproject.toml @NexusDigitalStudioPK
+/.github/workflows/ci.yml @NexusDigitalStudioPK

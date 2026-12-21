@@ -27,12 +27,23 @@ PRESETS = {
     "pickup": "Bright two-tone confirmation chime.",
     "footstep": "Compact low thump with a soft noisy contact.",
     "electric": "Gated electrical buzz with a crackling noise layer.",
+    "shield_hit": "Metallic shield block with resonant ring and decay.",
+    "coin": "Bright two-tone coin collect with sparkling decay.",
+    "sword_slash": "Quick blade swipe with airy whoosh and metallic edge.",
+    "ricochet": "Sharp metallic ping with rapid decay and reverb tail.",
+    "poison": "Bubbling toxic liquid with gurgle and sputter.",
+    "water_splash": "Dynamic liquid splash with droplet impacts.",
+    "heal": "Soft ascending chime with warm harmonic sustain.",
+    "gunshot": "Sharp firearm crack with echo and shell drop.",
+    "ui_confirm": "Clean UI confirmation beep with short decay.",
 }
 
 # Shared duration defaults consumed by the combined effects pipeline.
 DEFAULTS = {
     "laser": 0.55, "explosion": 1.8, "impact": 0.32, "whoosh": 0.65,
     "magic": 1.15, "powerup": 1.0, "pickup": 0.42, "footstep": 0.22, "electric": 0.9,
+    "shield_hit": 0.45, "coin": 0.28, "sword_slash": 0.35, "ricochet": 0.18,
+    "poison": 0.8, "water_splash": 0.5, "heal": 0.75, "gunshot": 0.5, "ui_confirm": 0.25,
 }
 
 
@@ -114,6 +125,49 @@ def synthesize(preset: str, duration: float, sample_rate: int = 44100,
             low_noise += 0.12 * (noise - low_noise)
             phase += math.tau * (110.0 + 40.0 * math.sin(t * 17.0)) * pitch / sample_rate
             sample = gate * (0.40 * math.sin(phase) + 0.62 * (noise - low_noise))
+        elif preset == "shield_hit":
+            low_noise += 0.35 * (noise - low_noise)
+            frequency = 400.0 - 80.0 * u
+            phase += math.tau * frequency * pitch / sample_rate
+            sample = 0.85 * math.sin(phase) * math.exp(-u * 14.0) + 0.35 * (noise - low_noise) * math.exp(-u * 22.0)
+        elif preset == "coin":
+            frequency = 1100.0 + 300.0 * u
+            phase += math.tau * frequency * pitch / sample_rate
+            sample = (0.60 * math.sin(phase) + 0.25 * math.sin(phase * 2.0) + 0.10 * math.sin(phase * 3.0)) * math.exp(-u * 6.0)
+        elif preset == "sword_slash":
+            low_noise += 0.055 * (noise - low_noise)
+            sweep = math.sin(math.pi * u) ** 1.2
+            phase += math.tau * (200.0 + 900.0 * u) * pitch / sample_rate
+            sample = 0.85 * (noise - low_noise) * sweep + 0.20 * math.sin(phase) * sweep
+        elif preset == "ricochet":
+            frequency = 900.0 * (0.15 ** u) + 50.0
+            phase += math.tau * frequency * pitch / sample_rate
+            sample = (0.70 * math.sin(phase) + 0.20 * math.sin(phase * 2.0)) * math.exp(-u * 12.0)
+        elif preset == "poison":
+            low_noise += 0.06 * (noise - low_noise)
+            bubble = math.sin(math.tau * 6.0 * u) ** 2
+            phase += math.tau * (150.0 + 80.0 * u) * pitch / sample_rate
+            sample = 0.55 * (noise - low_noise) * bubble + 0.25 * math.sin(phase) * bubble
+        elif preset == "water_splash":
+            low_noise += 0.10 * (noise - low_noise)
+            splash = math.sin(math.pi * u) ** 1.6
+            phase += math.tau * (300.0 + 700.0 * u) * pitch / sample_rate
+            sample = 0.90 * (noise - low_noise) * splash + 0.25 * math.sin(phase) * splash
+        elif preset == "heal":
+            vibrato = 1.0 + 0.008 * math.sin(math.tau * 4.0 * t)
+            phase += math.tau * 587.33 * vibrato * pitch / sample_rate
+            phase2 += math.tau * 739.99 * (1.0 - 0.015 * u) * pitch / sample_rate
+            shimmer = math.sin(phase * 1.5 + 0.15 * math.sin(t * 18.0))
+            sample = 0.38 * math.sin(phase) + 0.22 * math.sin(phase2) + 0.10 * shimmer * math.exp(-u * 2.0)
+        elif preset == "gunshot":
+            low_noise += 0.40 * (noise - low_noise)
+            frequency = 150.0 - 40.0 * u
+            phase += math.tau * frequency * pitch / sample_rate
+            sample = 0.88 * math.sin(phase) * math.exp(-u * 8.0) + 0.45 * (noise - low_noise) * math.exp(-u * 30.0)
+        elif preset == "ui_confirm":
+            frequency = 1200.0 if u < 0.5 else 1500.0
+            phase += math.tau * frequency * pitch / sample_rate
+            sample = 0.55 * math.sin(phase) * (1.0 - u) * 2.0
 
         sample = _clamp(sample * edge * volume)
         audio.append(sample)

@@ -75,6 +75,27 @@ class VfxStudioTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 generate_flipbook("magic", temp, resolution=12)
 
+    def test_all_vfx_presets_generate_valid_flipbooks(self):
+        from studios.vfx.vfx_studio import PRESETS
+        for preset in PRESETS:
+            with tempfile.TemporaryDirectory() as temp:
+                result = generate_flipbook(preset, temp, frames=4, resolution=32, columns=2, seed=7)
+                self.assertTrue(Path(result["png"]).is_file(), f"{preset} missing PNG")
+                self.assertTrue(Path(result["manifest"]).is_file(), f"{preset} missing manifest")
+                self.assertTrue(Path(result["quality"]).is_file(), f"{preset} missing quality report")
+                png = Path(result["png"]).read_bytes()
+                self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n", f"{preset} not a valid PNG")
+                self.assertGreater(len(png), 100, f"{preset} PNG too small")
+
+    def test_all_vfx_presets_support_roblox_engine(self):
+        from studios.vfx.vfx_studio import PRESETS
+        for preset in PRESETS:
+            with tempfile.TemporaryDirectory() as temp:
+                result = generate_flipbook(preset, temp, frames=4, resolution=32, columns=2,
+                                           engine="roblox", seed=7)
+                self.assertEqual(result["engine"], "roblox", f"{preset} roblox engine mismatch")
+                self.assertTrue(Path(result["png"]).is_file(), f"{preset} roblox PNG missing")
+
 
 if __name__ == "__main__":
     unittest.main()

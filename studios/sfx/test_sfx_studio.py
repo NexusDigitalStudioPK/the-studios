@@ -52,6 +52,30 @@ class SfxStudioTests(unittest.TestCase):
             result = media_policy.validate_final_media(__file__, "test", minimum_bytes=1)
             self.assertEqual(result["status"], "pass")
 
+    def test_all_sfx_presets_generate_valid_wav(self):
+        import os
+        from unittest.mock import patch
+        from studios import media_policy
+        from studios.sfx.sfx_studio import PRESETS, DEFAULTS
+        for preset in PRESETS:
+            self.assertIn(preset, DEFAULTS, f"{preset} missing duration default")
+            with tempfile.TemporaryDirectory() as temp:
+                with patch.object(media_policy, "IS_DEV_MODE", True):
+                    result = generate_sound(preset, temp, duration=0.5, sample_rate=22050,
+                                            seed=7, engine="generic")
+                self.assertTrue(Path(result["wav"]).is_file(), f"{preset} missing WAV")
+                self.assertTrue(Path(result["metadata"]).is_file(), f"{preset} missing metadata")
+                self.assertTrue(Path(result["layers"][0]).is_file(), f"{preset} missing layer WAV")
+                with wave.open(result["wav"], "rb") as wav:
+                    self.assertEqual(wav.getnchannels(), 1)
+                    self.assertEqual(wav.getsampwidth(), 2)
+                    self.assertGreater(wav.getnframes(), 0)
+                metadata = json.loads(Path(result["metadata"]).read_text(encoding="utf-8"))
+                self.assertEqual(metadata["preset"], preset)
+                self.assertEqual(metadata["engine"], "generic")
+                self.assertIn("quality", metadata)
+                self.assertEqual(metadata["quality"]["status"], "review_required")
+
 
 if __name__ == "__main__":
     unittest.main()
