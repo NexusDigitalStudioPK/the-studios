@@ -170,7 +170,6 @@
     },
     {
       "id": "dash-presentation-helper-never-controls-movement",
-      "skill": "integrations/roblox/movement/DashPresentationController.luau",
       "required_source": [
         "-- Cosmetic presentation ONLY",
         "MAX_SNAPSHOTS = 4",
@@ -180,7 +179,8 @@
       "forbidden_source": [
         "HumanoidRootPart.CFrame =",
         "AssemblyLinearVelocity ="
-      ]
+      ],
+      "source": "integrations/roblox/movement/DashPresentationController.luau"
     }
   ]
 }
