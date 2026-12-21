@@ -68,3 +68,8 @@ Keep these studios outside the Rust geometry kernel. VFX generates textures/mani
 - [AudioDeviceOutput](https://create.roblox.com/docs/reference/engine/classes/AudioDeviceOutput)
 - [Wire](https://create.roblox.com/docs/reference/engine/classes/Wire)
 - [Audio asset requirements and permissions](https://create.roblox.com/docs/audio/assets)
+
+
+## Specialist skill routes
+
+For detailed VFX/flipbook work load `skills/roblox-custom-vfx/SKILL.md`, `skills/roblox-ai-vfx-effect-forge/SKILL.md`, `skills/roblox-sprite-art-director/SKILL.md` and `skills/roblox-vfx-qa-engineer/SKILL.md` as needed. For sound load `skills/roblox-sfx-designer/SKILL.md` and `skills/roblox-audio-cinematic-director/SKILL.md`. For a combined 3D/VFX/SFX event load the relevant `boss-defeat`, `chest-reward-reveal`, `spellcraft-game-feel` or `dash-game-feel` specialist with Creative Studio/Effects Pipeline. See `skills/STUDIO-ROUTER.md` for the complete mapping.
