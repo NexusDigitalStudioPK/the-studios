@@ -231,3 +231,6 @@ Translate the Ten-rendering-technique floating-island Reel into Roblox-specific 
 For integrated assets use Creative Studio with one event brief; use Effects Pipeline for persistent VFX/SFX timeline jobs, and Review Studio for immutable measurements and comparisons. Preserve editable source, deterministic seeds and output receipts. Do not imply that a generated texture, recipe or terrain plan has been imported into a Roblox place.
 
 THE STUDIOS is an asset-generation/handoff toolkit, not an active Roblox Studio editor. Any in-engine setup, scripts, terrain painting, lighting, import and device profiling remain separately verified steps. Observe the final-media size policy; SFX short-form outputs remain previews where they cannot reach the 50 MB minimum without violating duration/content integrity.
+
+
+THE STUDIOS includes a non-destructive [DeterministicScatterPlanner.luau](../../integrations/roblox/environment/DeterministicScatterPlanner.luau) helper. It generates candidate positions from a supplied surface sampler, fixed seed, minimum spacing and allowed-material filter; it never raycasts, clones assets, mutates terrain or places instances. Use [the environment integration notes](../../integrations/roblox/environment/README.md) and the Foliage/Environment LOD Plan; actual terrain sampling and approved Studio placement remain a separate integration step.
