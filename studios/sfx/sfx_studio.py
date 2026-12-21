@@ -27,6 +27,12 @@ PRESETS = {
     "electric": "Gated electrical buzz with a crackling noise layer.",
 }
 
+# Shared duration defaults consumed by the combined effects pipeline.
+DEFAULTS = {
+    "laser": 0.55, "explosion": 1.8, "impact": 0.32, "whoosh": 0.65,
+    "magic": 1.15, "powerup": 1.0, "pickup": 0.42, "footstep": 0.22, "electric": 0.9,
+}
+
 
 def _clamp(value: float, low: float = -1.0, high: float = 1.0) -> float:
     return max(low, min(high, value))
@@ -131,11 +137,9 @@ def synthesize(preset: str, duration: float, sample_rate: int = 44100,
 def generate_sound(preset: str, output_dir: str | Path, duration: float | None = None,
                    sample_rate: int = 44100, seed: int = 7, volume: float = 0.85,
                    pitch: float = 1.0) -> dict:
-    defaults = {"laser": 0.55, "explosion": 1.8, "impact": 0.32, "whoosh": 0.65,
-                "magic": 1.15, "powerup": 1.0, "pickup": 0.42, "footstep": 0.22, "electric": 0.9}
     if preset not in PRESETS:
         raise ValueError(f"unknown SFX preset {preset!r}; choose from {', '.join(sorted(PRESETS))}")
-    duration = defaults[preset] if duration is None else duration
+    duration = DEFAULTS[preset] if duration is None else duration
     pcm, metadata = synthesize(preset, duration, sample_rate, seed, volume, pitch)
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

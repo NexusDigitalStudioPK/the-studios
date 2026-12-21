@@ -151,7 +151,7 @@ def inspect_sheet(file:str,fps:float=1.0,columns:int=4)->dict[str,Any]:
     duration=_probe(source)["duration"]
     sample_fps=min(fps,16/max(duration,0.1))
     target=STATE_DIR/"inspection"/f"{source.stem}-contact.png"; target.parent.mkdir(parents=True,exist_ok=True)
-    vf=f"fps={sample_fps},scale=320:-2:flags=lanczos,drawtext=fontcolor=white:fontsize=13:box=1:boxcolor=black@0.65:text='%{pts\\:hms}':x=8:y=8,tile={columns}x4"
+    vf=f"fps={sample_fps},scale=320:-2:flags=lanczos,drawtext=fontcolor=white:fontsize=13:box=1:boxcolor=black@0.65:text='%{{pts\\:hms}}':x=8:y=8,tile={columns}x4"
     _run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(source),"-vf",vf,"-frames:v","1",str(target)])
     return {"path":str(target.relative_to(ROOT)),"fps":sample_fps,"columns":columns,"image":_image(target)}
 
