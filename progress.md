@@ -13,7 +13,7 @@
 - [x] Migrated Effects Pipeline, Review Studio and universal VFX/SFX MCP modules.
 - [x] Migrated relevant skills, skill-evaluation data, validators, runbooks and examples.
 - [x] Added provenance and exclusion notes.
-- [ ] Run the full Python test suite in the destination repository.
+- [ ] Re-run the full Python test suite after fixing migration gaps found by the first CI run.
 - [ ] Run skill validators and fix any standalone path assumptions.
 - [ ] Audit dependencies and package imports.
 - [ ] Add standalone CI with supported GitHub Actions runtimes.
@@ -21,7 +21,7 @@
 
 ## Verification truth
 
-The files have been copied into the destination Git tree. Tests and Roblox Studio runtime checks have **not** been run as part of this migration step. No test pass or runtime compatibility is claimed.
+The files have been copied into the destination Git tree. The first GitHub Actions run exposed three migration issues (a missing SFX duration-compatibility constant, missing event template catalog files, and an f-string escaping bug in the review tool). The compatibility constant, all 37 template/catalog files, and the escaping issue have been patched. A clean rerun is pending. Roblox Studio runtime checks have not been run.
 
 ## Constraints
 
