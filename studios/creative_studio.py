@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from studios.media_policy import minimum_duration_seconds
 from studios.sfx.sfx_studio import PRESETS as SFX_PRESETS, generate_sound
 from studios.three_d.three_d_studio import generate_model
 from studios.vfx.vfx_studio import PRESETS as VFX_PRESETS, generate_flipbook
@@ -104,6 +105,21 @@ def build_project(
         raise ValueError("at least one VFX layer is required")
     if not sfx_layers:
         raise ValueError("at least one SFX layer is required")
+
+    # Preflight: generated SFX presets cannot meet the per-file final-media floor,
+    # so reject the whole package before generating anything rather than producing
+    # partial geometry/VFX that must be discarded.
+    for index, layer in enumerate(sfx_layers):
+        sample_rate = int(layer.get("sample_rate", 44100))
+        duration = layer.get("duration")
+        required_duration = minimum_duration_seconds(sample_rate)
+        if duration is not None and duration < required_duration:
+            raise ValueError(
+                f"sfx[{index}] '{layer.get('name', 'unnamed')}' at {duration:.3f}s cannot meet the "
+                f"{required_duration:.1f}s final-media floor at {sample_rate} Hz. Short preset "
+                "SFX export is blocked; use verified long-form audio instead. Do not invoke "
+                "creative studio for a final combined package that requires generated SFX."
+            )
 
     root = Path(output_dir).expanduser().resolve()
     root.mkdir(parents=True, exist_ok=True)

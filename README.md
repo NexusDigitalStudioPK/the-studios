@@ -35,4 +35,4 @@ Read [Studios guide](studios/README.md), [agent skills](skills/README.md), and [
 
 ## Status
 
-The first migration snapshot is on a review branch. Some migrated modules still retain Sculta naming and optional Sculta CLI integration so source behavior is preserved. Standalone decoupling and Studio runtime verification are follow-up work.
+Migration complete on `main`. All 67 unit tests, `scripts/validate_skills.py` and `scripts/validate_skill_behavior.py` pass. The 3D generator can use the Sculta CLI when installed; without it, it preserves the source script and reports `source_only` rather than pretending a model was generated. Standalone decoupling (removing optional Sculta CLI integration) and Roblox Studio runtime verification remain follow-up work.
