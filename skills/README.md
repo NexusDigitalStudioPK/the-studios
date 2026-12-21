@@ -62,3 +62,51 @@ This folder contains portable Agent Skills. Each skill is a focused, reusable wo
 ## Global Sculta constraints
 
 Every generated final media file must individually satisfy the repository's 50,000,000-byte policy. Preview files and metadata are exempt; imported human-created sources are exempt. Never pad files or duplicate filler. Consult `studios/media_policy.py` and the relevant production skill for exact scope and current renderer limits.
+
+
+## Roblox production specialist library
+
+The portable Roblox specialist set is indexed in [studio-specialist-registry.json](studio-specialist-registry.json) and routed by [STUDIO-ROUTER.md](STUDIO-ROUTER.md). It contains 23 focused specialists adapted from the companion [roblox-studio-pro-skills library](https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills). These are task instructions and handoff contracts; they do not by themselves connect to Roblox Studio.
+
+### 3D modeling, Blender and environment
+| Specialist | Use it for |
+|---|---|
+| [roblox-detailed-modeling](roblox-detailed-modeling/SKILL.md) | Hard-surface and multipart props, weapons, buildings and mesh production. |
+| [roblox-asset-pipeline-engineer](roblox-asset-pipeline-engineer/SKILL.md) | Provenance, imports, source retention, receipts and cross-studio packaging. |
+| [roblox-animation-rig](roblox-animation-rig/SKILL.md) | Rigging/animation source prep and Roblox animation handoff. |
+| [roblox-blender-creature](roblox-blender-creature/SKILL.md) | Creature/pet modeling and Blender asset preparation. |
+| [roblox-character-artist](roblox-character-artist/SKILL.md) | Roblox-ready character, pet and NPC art. |
+| [roblox-environment-lighting-artist](roblox-environment-lighting-artist/SKILL.md) | Environment lighting, atmosphere and post-effect art direction. |
+| [roblox-layered-3d-vfx-pipeline](roblox-layered-3d-vfx-pipeline/SKILL.md) | Layered 3D effect reconstruction and Roblox-supported geometry/texture handoff. |
+| [roblox-procedural-content-engineer](roblox-procedural-content-engineer/SKILL.md) | Seeded and constraint-checked procedural asset/world planning. |
+| [roblox-procedural-environment-lookdev](roblox-procedural-environment-lookdev/SKILL.md) | Floating-island lookdev, foliage, materials, water and atmospheric rendering translation. |
+| [roblox-terrain-builder](roblox-terrain-builder/SKILL.md) | Terrain/biome/water design and Roblox Terrain handoff. |
+| [roblox-quality-fiver](roblox-quality-fiver/SKILL.md) | Environment and asset visual-quality audits. |
+
+### VFX, sprites and review
+| Specialist | Use it for |
+|---|---|
+| [roblox-ai-anime-vfx](roblox-ai-anime-vfx/SKILL.md) | Original 2D/2.5D anime-inspired artwork and impact flipbooks. |
+| [roblox-ai-vfx-effect-forge](roblox-ai-vfx-effect-forge/SKILL.md) | AI-assisted effect briefs, procedural/asset fallback and iterative VFX production. |
+| [roblox-custom-vfx](roblox-custom-vfx/SKILL.md) | Custom gameplay VFX layers, cues, runtime ownership and cleanup. |
+| [roblox-sprite-art-director](roblox-sprite-art-director/SKILL.md) | Spritesheets, flipbooks, frame grids and alpha/memory QA. |
+| [roblox-vfx-qa-engineer](roblox-vfx-qa-engineer/SKILL.md) | Evidence-based PNG/frame QA, revision comparison and performance review. |
+
+### SFX, cinematic and combined events
+| Specialist | Use it for |
+|---|---|
+| [roblox-sfx-designer](roblox-sfx-designer/SKILL.md) | Procedural SFX recipes, sound roles, mix and audio QA. |
+| [roblox-audio-cinematic-director](roblox-audio-cinematic-director/SKILL.md) | Syncing audio cues to cinematic/gameplay timing. |
+| [roblox-boss-defeat-game-feel](roblox-boss-defeat-game-feel/SKILL.md) | Boss defeat choreography and coordinated model/VFX/SFX presentation. |
+| [roblox-chest-reward-reveal](roblox-chest-reward-reveal/SKILL.md) | Chest prop, rig, staged VFX/SFX reveal and reward handoff. |
+| [roblox-cutscene-director](roblox-cutscene-director/SKILL.md) | Cutscene assets and camera/animation/audio handoff. |
+| [roblox-spellcraft-game-feel](roblox-spellcraft-game-feel/SKILL.md) | Spell charge, projectile, authoritative hit confirmation, reactions and persistent zones. |
+| [roblox-dash-game-feel](roblox-dash-game-feel/SKILL.md) | Dash movement feel, afterimages, speed lines, audio, camera and transparency profiling. |
+
+## Production selection rules
+
+- A single mesh request uses the 3D specialists and 3D Studio; do not load every VFX/SFX skill.
+- A standalone flipbook uses VFX/AI VFX/Sprite and VFX QA; a sound uses SFX and human audition.
+- A synchronized event uses Creative Studio or the Effects Pipeline so geometry, VFX and SFX share one event identity and timeline.
+- Review Studio inspects immutable outputs; it does not grant human aesthetic approval or prove runtime behavior in Roblox.
+- Every specialist must obey [the execution contract](AGENT_EXECUTION_CONTRACT.md), zero-budget policy, provenance requirements and the honest capability limits documented by the actual generator code.
