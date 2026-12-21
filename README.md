@@ -41,3 +41,8 @@ Migration complete on `main`. All 67 unit tests, `scripts/validate_skills.py` an
 ## Roblox specialist integration
 
 THE STUDIOS includes a routed library of 23 Roblox specialists for 3D modeling/Blender/environment, VFX/sprites/review, SFX/cinematics and combined spell/dash/game-event presentation. Start at [the skill index](skills/README.md), [the specialist router](skills/STUDIO-ROUTER.md), and [the machine-readable registry](skills/studio-specialist-registry.json). The skills are wired to local 3D, VFX, SFX, Creative, Effects Pipeline and Review entry points; live Roblox Studio editing/import/publishing still requires a separate connected Studio session.
+
+
+## Roblox specialist integration status
+
+The 23-specialist integration is proposed in [PR #2](https://github.com/NexusDigitalStudioPK/the-studios/pull/2). Registry, template and router structure has been rechecked. The first available CI run exposed legacy Python lint/test issues as described in [progress.md](progress.md); the router omissions from the new registry were fixed after that run, but a fresh CI run for the latest head is not yet available. Roblox Studio runtime/import checks remain unperformed.
