@@ -137,6 +137,50 @@
         "final MP4 must pass the 50,000,000-byte gate",
         "an undersized final is deleted and rejected"
       ]
+    },
+    {
+      "id": "environment-lookdev-uses-supported-roblox-mappings",
+      "skill": "skills/roblox-procedural-environment-lookdev/SKILL.md",
+      "required_skill": [
+        "Roblox does not expose a generic Three.js-style GPU-instancing switch",
+        "not a true arbitrary height-fog volume",
+        "TerrainDetail normal maps can add bumps, cracks and dents",
+        "Do not copy the Reel's claimed 40 FPS"
+      ]
+    },
+    {
+      "id": "spellcraft-reaction-uses-server-confirmed-hit",
+      "skill": "skills/roblox-spellcraft-game-feel/SKILL.md",
+      "required_skill": [
+        "Animation markers do not prove that a target was hit",
+        "server-side projectile/raycast/overlap resolver",
+        "unique CastId/ImpactId",
+        "No client-authoritative damage"
+      ]
+    },
+    {
+      "id": "dash-presentation-is-bounded-and-server-validated",
+      "skill": "skills/roblox-dash-game-feel/SKILL.md",
+      "required_skill": [
+        "Profile afterimages",
+        "Do not trust a client to set an arbitrary CFrame, velocity",
+        "server validates character state",
+        "No unbounded cloned character afterimages"
+      ]
+    },
+    {
+      "id": "dash-presentation-helper-never-controls-movement",
+      "skill": "integrations/roblox/movement/DashPresentationController.luau",
+      "required_source": [
+        "-- Cosmetic presentation ONLY",
+        "MAX_SNAPSHOTS = 4",
+        "function DashPresentationController.PlayAfterimage",
+        "function DashPresentationController.PlayFovPulse"
+      ],
+      "forbidden_source": [
+        "HumanoidRootPart.CFrame =",
+        "AssemblyLinearVelocity ="
+      ]
     }
   ]
 }
