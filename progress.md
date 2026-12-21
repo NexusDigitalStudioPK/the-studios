@@ -31,3 +31,30 @@ The files have been copied into the destination Git tree. The first GitHub Actio
 - No paid dependencies, APIs, subscriptions or Robux.
 - Preserve existing user assets; do not overwrite them.
 - Keep changes reviewable and use focused commits/PRs.
+
+
+## Roblox 3D / VFX / SFX specialist integration (feature branch)
+
+**Branch:** `feat/roblox-art-studios-specialist-integration`  
+**Companion source:** `NexusDigitalStudioPK/roblox-studio-pro-skills`
+
+### Implemented in this branch
+
+- [x] Added 23 Roblox production specialists under `skills/roblox-*/SKILL.md`, spanning 3D modeling/Blender/rigs/characters, terrain/procedural environment/lighting, layered VFX/sprites/VFX QA, SFX/audio/cinematics, boss/chest/cutscene, spellcraft and dash feel.
+- [x] Added `skills/studio-specialist-registry.json` (23 specialists) and `skills/STUDIO-ROUTER.md`; linked the new skill families from the library index.
+- [x] Added the common `skills/AGENT_EXECUTION_CONTRACT.md`, Roblox research references and 20+ practical templates.
+- [x] Added Roblox VFX runtime starter examples, selected-object Blender export/rig examples, a katana blockout helper, a chest rig helper, and the deterministic foliage scatter planner.
+- [x] Added a bounded client-only dash presentation helper: afterimage cap + optional FOV pulse. It does not control movement.
+- [x] Added a registry test and 92 positive/negative routing cases across 23 specialists; expanded the behavior contracts.
+- [x] Updated 3D/VFX/SFX runbooks and root/skills README routes.
+- [ ] Run fresh branch CI after these changes and fix any validator/test failures.
+- [ ] Verify helpers in Blender and a separate Roblox test place; no live Studio import, playtest or publication has been performed.
+
+### Capability truth
+
+- The 3D standalone backend still outputs only a primitive placeholder when Sculta CLI is unavailable; the Blender scripts are optional starter operations, not a native high-poly kernel.
+- The environment scatter helper only returns candidate placements using a supplied surface sampler; it does not sculpt terrain or place/clone objects.
+- VFX examples are runtime handoff snippets; the VFX generator remains a CPU flipbook/recipe tool, not a native GPU particle simulation.
+- Short generated SFX cannot meet the 50 MB final-media rule with the current 20-second limit. Creative Studio rejects short SFX bundles before writing partial assets. Do not pad media.
+- Spell/dash skills document the gameplay handoff; THE STUDIOS helpers do not change hitboxes, damage, velocity, cooldowns, live places or Roblox publishing.
+
