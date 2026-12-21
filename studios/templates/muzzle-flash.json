@@ -1,0 +1,83 @@
+{
+  "project": "game-project",
+  "event_id": "muzzle-flash",
+  "engine": "generic",
+  "template": {
+    "id": "muzzle-flash",
+    "category": "ranged-combat",
+    "designNotes": "The flash must be short and directional. Keep the smoke subtle and use one-shot texture playback."
+  },
+  "event": {
+    "trigger": "A firearm fires a single shot.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.08,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "muzzle-petal",
+      "preset": "muzzle_flash",
+      "frames": 8,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        255,
+        173,
+        65
+      ]
+    },
+    {
+      "name": "powder-smoke",
+      "preset": "smoke",
+      "frames": 16,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 19,
+      "tint": [
+        169,
+        160,
+        147
+      ]
+    },
+    {
+      "name": "ejected-sparks",
+      "preset": "spark",
+      "frames": 8,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 31,
+      "tint": [
+        255,
+        198,
+        102
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "name": "shot-crack",
+      "preset": "gunshot",
+      "duration": 0.42,
+      "sample_rate": 44100,
+      "seed": 7,
+      "volume": 0.7,
+      "pitch": 1.0
+    },
+    {
+      "name": "weapon-mechanism",
+      "preset": "impact_metal",
+      "duration": 0.22,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.25,
+      "pitch": 1.1
+    }
+  ]
+}

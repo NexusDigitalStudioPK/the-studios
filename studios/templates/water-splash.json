@@ -1,0 +1,83 @@
+{
+  "project": "game-project",
+  "event_id": "water-splash",
+  "engine": "generic",
+  "template": {
+    "id": "water-splash",
+    "category": "environment",
+    "designNotes": "Split the event into crown, droplets and ripple. Scale particle counts by object size and water depth."
+  },
+  "event": {
+    "trigger": "A character or object enters shallow water.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.35,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "water-crown",
+      "preset": "water_splash",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        104,
+        202,
+        255
+      ]
+    },
+    {
+      "name": "droplet-sparkle",
+      "preset": "spark",
+      "frames": 12,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 19,
+      "tint": [
+        202,
+        241,
+        255
+      ]
+    },
+    {
+      "name": "surface-ripple",
+      "preset": "shockwave",
+      "frames": 20,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 31,
+      "tint": [
+        113,
+        208,
+        247
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "name": "splash-body",
+      "preset": "water_splash",
+      "duration": 0.85,
+      "sample_rate": 44100,
+      "seed": 7,
+      "volume": 0.62,
+      "pitch": 0.95
+    },
+    {
+      "name": "water-tail",
+      "preset": "whoosh",
+      "duration": 0.42,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.2,
+      "pitch": 0.88
+    }
+  ]
+}

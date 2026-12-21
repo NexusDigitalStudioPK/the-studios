@@ -1,0 +1,98 @@
+{
+  "project": "game-project",
+  "event_id": "weapon-ricochet",
+  "engine": "generic",
+  "template": {
+    "id": "weapon-ricochet",
+    "category": "combat",
+    "designNotes": "A bright thin projectile streak enters from one side, hits once, then exits at a new angle; sell metal with a few short sparks."
+  },
+  "event": {
+    "trigger": "A projectile clips metal, produces a sharp ping and a fast outgoing ricochet sweep.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.5,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "incoming-streak",
+      "preset": "projectile_trail",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        200,
+        220,
+        255
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "metal-sparks",
+      "preset": "spark",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        255,
+        205,
+        125
+      ],
+      "onset_seconds": 0.18
+    },
+    {
+      "name": "ricochet-streak",
+      "preset": "lightning",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        180,
+        215,
+        255
+      ],
+      "onset_seconds": 0.22
+    }
+  ],
+  "sfx": [
+    {
+      "name": "incoming-pass",
+      "preset": "whoosh",
+      "duration": 0.25,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.42,
+      "pitch": 1.1,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "metal-contact",
+      "preset": "impact_metal",
+      "duration": 0.28,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.68,
+      "pitch": 1.0,
+      "onset_seconds": 0.18
+    },
+    {
+      "name": "ricochet-ping",
+      "preset": "ricochet",
+      "duration": 0.62,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.42,
+      "pitch": 1.14,
+      "onset_seconds": 0.24
+    }
+  ]
+}

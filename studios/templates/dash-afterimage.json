@@ -1,0 +1,88 @@
+{
+  "project": "game-project",
+  "event_id": "dash-afterimage",
+  "engine": "generic",
+  "template": {
+    "id": "dash-afterimage",
+    "category": "movement",
+    "designNotes": "A long narrow directional streak should trail the player; keep the leading edge bright, the tail thin and alpha fade smooth."
+  },
+  "event": {
+    "trigger": "A sharp air displacement precedes the movement and a low push follows; keep the transient under the dash animation.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.5,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "motion-streak",
+      "preset": "projectile_trail",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        100,
+        205,
+        255
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "afterimage-runes",
+      "preset": "energy",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        145,
+        135,
+        255
+      ],
+      "onset_seconds": 0.04
+    },
+    {
+      "name": "dust-kick",
+      "preset": "dust",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        155,
+        170,
+        190
+      ],
+      "onset_seconds": 0.08
+    }
+  ],
+  "sfx": [
+    {
+      "name": "dash-snap",
+      "preset": "dash",
+      "duration": 0.28,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.76,
+      "pitch": 1.0,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "air-trail",
+      "preset": "whoosh",
+      "duration": 0.42,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.55,
+      "pitch": 0.92,
+      "onset_seconds": 0.02
+    }
+  ]
+}

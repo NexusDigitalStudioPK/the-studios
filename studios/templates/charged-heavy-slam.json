@@ -1,0 +1,138 @@
+{
+  "project": "game-project",
+  "event_id": "charged-heavy-slam",
+  "engine": "generic",
+  "template": {
+    "id": "charged-heavy-slam",
+    "category": "combat",
+    "designNotes": "A heavy attack charge locks the player read first, then a compressed gold-white impact ring, low rolling dust and directional debris sell mass."
+  },
+  "event": {
+    "trigger": "A heavy ground slam with a readable charge cue, short hot contact flash, fast pressure ring, low ground dust and delayed debris.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.5,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "charge-core",
+      "preset": "energy",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        115,
+        185,
+        255
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "contact-flash",
+      "preset": "impact",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        255,
+        205,
+        135
+      ],
+      "onset_seconds": 0.34
+    },
+    {
+      "name": "pressure-ring",
+      "preset": "shockwave",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        255,
+        232,
+        185
+      ],
+      "onset_seconds": 0.38
+    },
+    {
+      "name": "ground-dust",
+      "preset": "dust",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 40,
+      "tint": [
+        188,
+        164,
+        130
+      ],
+      "onset_seconds": 0.46
+    },
+    {
+      "name": "rock-debris",
+      "preset": "spark",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 51,
+      "tint": [
+        255,
+        164,
+        86
+      ],
+      "onset_seconds": 0.48
+    }
+  ],
+  "sfx": [
+    {
+      "name": "charge-tone",
+      "preset": "powerup",
+      "duration": 0.65,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.72,
+      "pitch": 0.92,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "contact-crack",
+      "preset": "impact_stone",
+      "duration": 0.34,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.82,
+      "pitch": 0.9,
+      "onset_seconds": 0.35
+    },
+    {
+      "name": "sub-boom",
+      "preset": "explosion",
+      "duration": 1.0,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.68,
+      "pitch": 0.72,
+      "onset_seconds": 0.36
+    },
+    {
+      "name": "debris-tail",
+      "preset": "whoosh",
+      "duration": 0.55,
+      "sample_rate": 44100,
+      "seed": 58,
+      "volume": 0.42,
+      "pitch": 1.0,
+      "onset_seconds": 0.5
+    }
+  ]
+}

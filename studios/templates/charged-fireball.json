@@ -1,0 +1,123 @@
+{
+  "project": "game-project",
+  "event_id": "charged-fireball",
+  "engine": "generic",
+  "template": {
+    "id": "charged-fireball",
+    "category": "combat",
+    "designNotes": "Separate the ignition core from the travel trail and detonation; the explosion must not begin before the projectile arrives."
+  },
+  "event": {
+    "trigger": "A projectile charges, launches as a focused flame trail and detonates with a hot transient plus rolling debris.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.5,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "ignition-core",
+      "preset": "fire",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        255,
+        145,
+        55
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "projectile-trail",
+      "preset": "projectile_trail",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        255,
+        165,
+        75
+      ],
+      "onset_seconds": 0.12
+    },
+    {
+      "name": "detonation",
+      "preset": "explosion",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        255,
+        120,
+        40
+      ],
+      "onset_seconds": 0.72
+    },
+    {
+      "name": "ember-tail",
+      "preset": "spark",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 40,
+      "tint": [
+        255,
+        205,
+        105
+      ],
+      "onset_seconds": 0.78
+    }
+  ],
+  "sfx": [
+    {
+      "name": "charge",
+      "preset": "powerup",
+      "duration": 0.42,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.48,
+      "pitch": 0.82,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "launch",
+      "preset": "whoosh",
+      "duration": 0.38,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.75,
+      "pitch": 1.04,
+      "onset_seconds": 0.12
+    },
+    {
+      "name": "detonation",
+      "preset": "explosion",
+      "duration": 0.9,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.8,
+      "pitch": 0.78,
+      "onset_seconds": 0.72
+    },
+    {
+      "name": "debris-air",
+      "preset": "wind",
+      "duration": 0.62,
+      "sample_rate": 44100,
+      "seed": 58,
+      "volume": 0.22,
+      "pitch": 1.0,
+      "onset_seconds": 0.86
+    }
+  ]
+}

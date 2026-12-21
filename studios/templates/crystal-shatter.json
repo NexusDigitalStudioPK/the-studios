@@ -1,0 +1,113 @@
+{
+  "project": "game-project",
+  "event_id": "crystal-shatter",
+  "engine": "generic",
+  "template": {
+    "id": "crystal-shatter",
+    "category": "combat",
+    "designNotes": "Separate the initial brittle fracture from the radial shards and their little ground ticks; icy blue highlights should be sharp, not foggy."
+  },
+  "event": {
+    "trigger": "A crystal hit creates one brittle crack, flying angular fragments and a short cold resonance.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.5,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "fracture-flash",
+      "preset": "impact",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        190,
+        235,
+        255
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "crystal-burst",
+      "preset": "ice_burst",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        105,
+        190,
+        255
+      ],
+      "onset_seconds": 0.03
+    },
+    {
+      "name": "flying-shards",
+      "preset": "spark",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        205,
+        245,
+        255
+      ],
+      "onset_seconds": 0.05
+    },
+    {
+      "name": "frost-dust",
+      "preset": "dust",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 40,
+      "tint": [
+        120,
+        175,
+        215
+      ],
+      "onset_seconds": 0.14
+    }
+  ],
+  "sfx": [
+    {
+      "name": "brittle-crack",
+      "preset": "ice",
+      "duration": 0.28,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.9,
+      "pitch": 1.0,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "stone-fragments",
+      "preset": "impact_stone",
+      "duration": 0.45,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.42,
+      "pitch": 1.1,
+      "onset_seconds": 0.05
+    },
+    {
+      "name": "crystal-ping",
+      "preset": "ricochet",
+      "duration": 0.55,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.34,
+      "pitch": 1.0,
+      "onset_seconds": 0.12
+    }
+  ]
+}

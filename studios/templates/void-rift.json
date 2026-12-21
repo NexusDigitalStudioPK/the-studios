@@ -1,0 +1,113 @@
+{
+  "project": "game-project",
+  "event_id": "void-rift",
+  "engine": "generic",
+  "template": {
+    "id": "void-rift",
+    "category": "magic",
+    "designNotes": "Keep a clear dark center and a thin cyan/violet rim; opposing ribbon motion should imply depth without filling the entire screen."
+  },
+  "event": {
+    "trigger": "A dark portal mouth opens with a stable rim, counter-moving filaments and a low spatial suction followed by an airy snap.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "rift-rim",
+      "preset": "portal",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        80,
+        110,
+        255
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "void-energy",
+      "preset": "energy",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        116,
+        85,
+        255
+      ],
+      "onset_seconds": 0.12
+    },
+    {
+      "name": "rift-smoke",
+      "preset": "smoke",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        90,
+        74,
+        125
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "edge-sparks",
+      "preset": "spark",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 40,
+      "tint": [
+        135,
+        205,
+        255
+      ],
+      "onset_seconds": 0.22
+    }
+  ],
+  "sfx": [
+    {
+      "name": "opening-resonance",
+      "preset": "portal_open",
+      "duration": 1.5,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.75,
+      "pitch": 0.72,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "void-whoosh",
+      "preset": "whoosh",
+      "duration": 0.8,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.65,
+      "pitch": 0.92,
+      "onset_seconds": 0.18
+    },
+    {
+      "name": "rift-crackle",
+      "preset": "electric",
+      "duration": 0.35,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.45,
+      "pitch": 1.15,
+      "onset_seconds": 0.4
+    }
+  ]
+}

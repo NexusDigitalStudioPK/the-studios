@@ -1,0 +1,113 @@
+{
+  "project": "game-project",
+  "event_id": "poison-spit",
+  "engine": "generic",
+  "template": {
+    "id": "poison-spit",
+    "category": "nature",
+    "designNotes": "Use a directed glob/jet silhouette and a compact green mist impact. The cloud should be localized around the contact, not fill the camera."
+  },
+  "event": {
+    "trigger": "A wet spit projectile launches, splats on contact and leaves bubbling toxic residue.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "spit-trail",
+      "preset": "projectile_trail",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        140,
+        235,
+        85
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "toxic-splat",
+      "preset": "water_splash",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        105,
+        205,
+        70
+      ],
+      "onset_seconds": 0.34
+    },
+    {
+      "name": "poison-cloud",
+      "preset": "poison",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        85,
+        180,
+        55
+      ],
+      "onset_seconds": 0.38
+    },
+    {
+      "name": "bubbles",
+      "preset": "spark",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 40,
+      "tint": [
+        190,
+        255,
+        125
+      ],
+      "onset_seconds": 0.48
+    }
+  ],
+  "sfx": [
+    {
+      "name": "spit-launch",
+      "preset": "whoosh",
+      "duration": 0.28,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.52,
+      "pitch": 1.1,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "wet-splat",
+      "preset": "water_splash",
+      "duration": 0.38,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.62,
+      "pitch": 0.9,
+      "onset_seconds": 0.35
+    },
+    {
+      "name": "toxic-bubbles",
+      "preset": "poison",
+      "duration": 0.8,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.4,
+      "pitch": 0.88,
+      "onset_seconds": 0.4
+    }
+  ]
+}

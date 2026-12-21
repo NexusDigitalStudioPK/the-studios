@@ -1,0 +1,98 @@
+{
+  "project": "game-project",
+  "event_id": "ambient-campfire",
+  "engine": "generic",
+  "template": {
+    "id": "ambient-campfire",
+    "category": "environment",
+    "designNotes": "Loop only the environmental presentation in the engine; this one-shot atlas is a visual flame variation pack with embers and a restrained smoke column."
+  },
+  "event": {
+    "trigger": "A quiet nearby fire bed with air movement and occasional wood ticks; mix below dialogue and gameplay transients.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "eventClass": "loop-support"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "flame-body",
+      "preset": "fire",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        255,
+        135,
+        45
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "smoke-column",
+      "preset": "smoke",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        120,
+        115,
+        105
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "embers",
+      "preset": "spark",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        255,
+        190,
+        100
+      ],
+      "onset_seconds": 0.14
+    }
+  ],
+  "sfx": [
+    {
+      "name": "fire-air",
+      "preset": "wind",
+      "duration": 2.0,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.22,
+      "pitch": 0.86,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "wood-ticks",
+      "preset": "impact_wood",
+      "duration": 0.32,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.12,
+      "pitch": 1.0,
+      "onset_seconds": 0.4
+    },
+    {
+      "name": "ember-crackle",
+      "preset": "electric",
+      "duration": 0.24,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.09,
+      "pitch": 0.9,
+      "onset_seconds": 0.8
+    }
+  ]
+}

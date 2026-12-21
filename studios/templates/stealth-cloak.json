@@ -1,0 +1,88 @@
+{
+  "project": "game-project",
+  "event_id": "stealth-cloak",
+  "engine": "generic",
+  "template": {
+    "id": "stealth-cloak",
+    "category": "magic",
+    "designNotes": "A quick refractive shimmer and directional fade should conceal the silhouette; avoid a thick smoke cloud that hides player position."
+  },
+  "event": {
+    "trigger": "A short airy phase shift with a subtle high shimmer, designed to sit under movement and remain quiet.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "cloak-shimmer",
+      "preset": "energy",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        95,
+        135,
+        205
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "vanish-mist",
+      "preset": "smoke",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        95,
+        110,
+        140
+      ],
+      "onset_seconds": 0.02
+    },
+    {
+      "name": "afterimage",
+      "preset": "magic",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        125,
+        145,
+        220
+      ],
+      "onset_seconds": 0.08
+    }
+  ],
+  "sfx": [
+    {
+      "name": "cloak-snap",
+      "preset": "teleport",
+      "duration": 0.6,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.44,
+      "pitch": 0.9,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "soft-air",
+      "preset": "whoosh",
+      "duration": 0.46,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.22,
+      "pitch": 1.0,
+      "onset_seconds": 0.1
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "project": "game-project",
+  "event_id": "monster-roar",
+  "engine": "generic",
+  "template": {
+    "id": "monster-roar",
+    "category": "creature",
+    "designNotes": "Use a dark asymmetric smoke silhouette around the muzzle with a few breath motes; keep the face readable and avoid a bright energy aura."
+  },
+  "event": {
+    "trigger": "A creature inhale, rough formant-like growl and breathy tail should be layered at different spectral roles.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "breath-body",
+      "preset": "smoke",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        80,
+        80,
+        85
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "roar-shock",
+      "preset": "shockwave",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        145,
+        145,
+        155
+      ],
+      "onset_seconds": 0.12
+    },
+    {
+      "name": "breath-dust",
+      "preset": "dust",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        125,
+        115,
+        105
+      ],
+      "onset_seconds": 0.18
+    }
+  ],
+  "sfx": [
+    {
+      "name": "inhale",
+      "preset": "wind",
+      "duration": 0.48,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.25,
+      "pitch": 0.9,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "roar-body",
+      "preset": "monster_growl",
+      "duration": 1.1,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.9,
+      "pitch": 0.78,
+      "onset_seconds": 0.1
+    },
+    {
+      "name": "roar-reverb",
+      "preset": "thunder",
+      "duration": 1.4,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.28,
+      "pitch": 0.88,
+      "onset_seconds": 0.3
+    }
+  ]
+}

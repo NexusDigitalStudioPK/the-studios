@@ -1,0 +1,98 @@
+{
+  "project": "game-project",
+  "event_id": "fire-breath",
+  "engine": "generic",
+  "template": {
+    "id": "fire-breath",
+    "category": "nature",
+    "designNotes": "Build a forward cone of hot tongues with a dark smoke body; use one clear travel direction, not a centered explosion."
+  },
+  "event": {
+    "trigger": "A creature exhales a growing air rush, sustained flame roar and a short crackling tail.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "flame-cone",
+      "preset": "fire",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        255,
+        115,
+        32
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "smoke-body",
+      "preset": "smoke",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        95,
+        80,
+        70
+      ],
+      "onset_seconds": 0.03
+    },
+    {
+      "name": "hot-embers",
+      "preset": "spark",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        255,
+        185,
+        90
+      ],
+      "onset_seconds": 0.1
+    }
+  ],
+  "sfx": [
+    {
+      "name": "inhale-rush",
+      "preset": "wind",
+      "duration": 0.42,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.35,
+      "pitch": 0.94,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "flame-release",
+      "preset": "whoosh",
+      "duration": 0.8,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.82,
+      "pitch": 0.95,
+      "onset_seconds": 0.12
+    },
+    {
+      "name": "burning-crackle",
+      "preset": "explosion",
+      "duration": 0.8,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.24,
+      "pitch": 0.85,
+      "onset_seconds": 0.22
+    }
+  ]
+}

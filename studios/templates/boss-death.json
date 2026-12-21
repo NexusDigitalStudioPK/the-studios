@@ -1,0 +1,106 @@
+{
+  "project": "game-project",
+  "event_id": "boss-death",
+  "engine": "generic",
+  "template": {
+    "id": "boss-death",
+    "category": "boss-events",
+    "designNotes": "Use a two-beat event: death sting/collapse, then debris and tail. Preserve a clear silhouette around the boss."
+  },
+  "event": {
+    "trigger": "A large enemy enters its final defeat sequence.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 2.0,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "collapse-flash",
+      "preset": "explosion",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        255,
+        148,
+        82
+      ]
+    },
+    {
+      "name": "energy-breakup",
+      "preset": "energy",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 19,
+      "tint": [
+        174,
+        113,
+        255
+      ]
+    },
+    {
+      "name": "death-smoke",
+      "preset": "smoke",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 31,
+      "tint": [
+        143,
+        129,
+        132
+      ]
+    },
+    {
+      "name": "debris-field",
+      "preset": "spark",
+      "frames": 20,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 43,
+      "tint": [
+        255,
+        206,
+        137
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "name": "death-sting",
+      "preset": "death",
+      "duration": 1.35,
+      "sample_rate": 44100,
+      "seed": 7,
+      "volume": 0.64,
+      "pitch": 0.84
+    },
+    {
+      "name": "final-impact",
+      "preset": "explosion",
+      "duration": 1.5,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.72,
+      "pitch": 0.68
+    },
+    {
+      "name": "debris-fall",
+      "preset": "whoosh",
+      "duration": 0.8,
+      "sample_rate": 44100,
+      "seed": 31,
+      "volume": 0.22,
+      "pitch": 0.9
+    }
+  ]
+}

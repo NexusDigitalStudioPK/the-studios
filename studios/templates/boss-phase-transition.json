@@ -1,0 +1,113 @@
+{
+  "project": "game-project",
+  "event_id": "boss-phase-transition",
+  "engine": "generic",
+  "template": {
+    "id": "boss-phase-transition",
+    "category": "boss",
+    "designNotes": "Stage the event as a deliberate escalation: darken the field with smoke, frame the boss with a portal ring, then hit one lightning accent."
+  },
+  "event": {
+    "trigger": "A boss roars, energy gathers, a low phase-shift resonance blooms and the new phase lands with a deep hit.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "phase-vortex",
+      "preset": "portal",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        130,
+        65,
+        255
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "dark-energy",
+      "preset": "energy",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        85,
+        40,
+        190
+      ],
+      "onset_seconds": 0.12
+    },
+    {
+      "name": "phase-smoke",
+      "preset": "smoke",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        65,
+        55,
+        85
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "phase-lightning",
+      "preset": "lightning",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 40,
+      "tint": [
+        175,
+        205,
+        255
+      ],
+      "onset_seconds": 0.72
+    }
+  ],
+  "sfx": [
+    {
+      "name": "boss-roar",
+      "preset": "monster_growl",
+      "duration": 1.3,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.82,
+      "pitch": 0.92,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "phase-resonance",
+      "preset": "portal_open",
+      "duration": 1.8,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.75,
+      "pitch": 0.88,
+      "onset_seconds": 0.12
+    },
+    {
+      "name": "phase-surge",
+      "preset": "thunder",
+      "duration": 1.1,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.68,
+      "pitch": 0.82,
+      "onset_seconds": 0.72
+    }
+  ]
+}

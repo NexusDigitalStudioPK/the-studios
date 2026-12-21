@@ -1,0 +1,98 @@
+{
+  "project": "game-project",
+  "event_id": "earthquake",
+  "engine": "generic",
+  "template": {
+    "id": "earthquake",
+    "category": "environment",
+    "designNotes": "Keep the visual at ground level: low dust wall, broad low-contrast shock rings and irregular debris; avoid tall vertical fireball silhouettes."
+  },
+  "event": {
+    "trigger": "A distant ground break rolls into a low rumble, cracked stone impacts and falling debris.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "ground-pulse",
+      "preset": "shockwave",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        194,
+        168,
+        126
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "rolling-dust",
+      "preset": "dust",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        166,
+        144,
+        115
+      ],
+      "onset_seconds": 0.05
+    },
+    {
+      "name": "stone-fragments",
+      "preset": "spark",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        205,
+        176,
+        135
+      ],
+      "onset_seconds": 0.18
+    }
+  ],
+  "sfx": [
+    {
+      "name": "ground-crack",
+      "preset": "impact_stone",
+      "duration": 0.5,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.62,
+      "pitch": 0.88,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "deep-rumble",
+      "preset": "thunder",
+      "duration": 1.8,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.72,
+      "pitch": 0.75,
+      "onset_seconds": 0.04
+    },
+    {
+      "name": "falling-debris",
+      "preset": "impact",
+      "duration": 0.4,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.38,
+      "pitch": 1.08,
+      "onset_seconds": 0.28
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "project": "game-project",
+  "event_id": "lightning-chain",
+  "engine": "generic",
+  "template": {
+    "id": "lightning-chain",
+    "category": "combat",
+    "designNotes": "Make branch order readable: one primary bolt first, secondary forks follow, then the last target receives a tight contact flash."
+  },
+  "event": {
+    "trigger": "A bolt jumps between targets in quick succession with electrical snaps and a heavier final hit.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.5,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "primary-bolt",
+      "preset": "lightning",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        130,
+        205,
+        255
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "branch-sparks",
+      "preset": "spark",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        180,
+        225,
+        255
+      ],
+      "onset_seconds": 0.08
+    },
+    {
+      "name": "final-impact",
+      "preset": "impact",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        210,
+        240,
+        255
+      ],
+      "onset_seconds": 0.24
+    },
+    {
+      "name": "ground-shock",
+      "preset": "shockwave",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 40,
+      "tint": [
+        110,
+        175,
+        255
+      ],
+      "onset_seconds": 0.28
+    }
+  ],
+  "sfx": [
+    {
+      "name": "arc-chain",
+      "preset": "electric",
+      "duration": 0.7,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.76,
+      "pitch": 1.1,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "branch-crackles",
+      "preset": "ricochet",
+      "duration": 0.35,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.4,
+      "pitch": 1.0,
+      "onset_seconds": 0.08
+    },
+    {
+      "name": "final-hit",
+      "preset": "impact_metal",
+      "duration": 0.32,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.66,
+      "pitch": 0.94,
+      "onset_seconds": 0.26
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "project": "game-project",
+  "event_id": "heal-resurrection",
+  "engine": "generic",
+  "template": {
+    "id": "heal-resurrection",
+    "category": "magic",
+    "designNotes": "Rise from a small bright point into a controlled vertical column; the camera center stays clear and the final halo settles, not explodes."
+  },
+  "event": {
+    "trigger": "A soft restorative tone grows into an ascending chime with a broad warm tail and gentle energy pulse.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "resurrection-core",
+      "preset": "heal",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        115,
+        255,
+        175
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "rising-ribbons",
+      "preset": "magic",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        155,
+        245,
+        205
+      ],
+      "onset_seconds": 0.08
+    },
+    {
+      "name": "halo",
+      "preset": "energy",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        190,
+        255,
+        215
+      ],
+      "onset_seconds": 0.42
+    },
+    {
+      "name": "release-motes",
+      "preset": "spark",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 40,
+      "tint": [
+        220,
+        255,
+        235
+      ],
+      "onset_seconds": 0.56
+    }
+  ],
+  "sfx": [
+    {
+      "name": "restoration-bed",
+      "preset": "heal",
+      "duration": 1.05,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.62,
+      "pitch": 1.0,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "ascending-chime",
+      "preset": "powerup",
+      "duration": 0.8,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.45,
+      "pitch": 1.12,
+      "onset_seconds": 0.35
+    },
+    {
+      "name": "warm-tail",
+      "preset": "magic",
+      "duration": 0.8,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.3,
+      "pitch": 0.94,
+      "onset_seconds": 0.55
+    }
+  ]
+}

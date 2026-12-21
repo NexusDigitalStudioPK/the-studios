@@ -1,0 +1,83 @@
+{
+  "project": "game-project",
+  "event_id": "lightning-strike",
+  "engine": "generic",
+  "template": {
+    "id": "lightning-strike",
+    "category": "elemental",
+    "designNotes": "Place the bright bolt first, then the shock ring and thunder. Do not sync thunder to a distant bolt; apply travel delay."
+  },
+  "event": {
+    "trigger": "A lightning bolt hits a target or the ground.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.9,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "main-bolt",
+      "preset": "lightning",
+      "frames": 12,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        160,
+        211,
+        255
+      ]
+    },
+    {
+      "name": "ground-shock",
+      "preset": "shockwave",
+      "frames": 20,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 19,
+      "tint": [
+        154,
+        220,
+        255
+      ]
+    },
+    {
+      "name": "arc-fragments",
+      "preset": "spark",
+      "frames": 12,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 31,
+      "tint": [
+        205,
+        235,
+        255
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "name": "electric-snap",
+      "preset": "electric",
+      "duration": 0.45,
+      "sample_rate": 44100,
+      "seed": 7,
+      "volume": 0.7,
+      "pitch": 1.25
+    },
+    {
+      "name": "thunder-crack",
+      "preset": "thunder",
+      "duration": 1.8,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.65,
+      "pitch": 0.82
+    }
+  ]
+}

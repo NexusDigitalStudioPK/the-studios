@@ -1,0 +1,98 @@
+{
+  "project": "game-project",
+  "event_id": "rare-loot-drop",
+  "engine": "generic",
+  "template": {
+    "id": "rare-loot-drop",
+    "category": "rewards",
+    "designNotes": "The item must remain the hero: short vertical glint, controlled orbit motes and restrained green/gold lift. Avoid a full-screen cloud."
+  },
+  "event": {
+    "trigger": "A rare item lands with a small metallic contact, rising magical reveal and a two-stage reward chime.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "loot-glint",
+      "preset": "heal",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        255,
+        220,
+        125
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "rarity-aura",
+      "preset": "magic",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        155,
+        115,
+        255
+      ],
+      "onset_seconds": 0.08
+    },
+    {
+      "name": "reward-pulse",
+      "preset": "energy",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        255,
+        210,
+        115
+      ],
+      "onset_seconds": 0.24
+    }
+  ],
+  "sfx": [
+    {
+      "name": "item-contact",
+      "preset": "coin",
+      "duration": 0.22,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.58,
+      "pitch": 1.0,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "reveal-sparkle",
+      "preset": "pickup",
+      "duration": 0.36,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.66,
+      "pitch": 1.0,
+      "onset_seconds": 0.18
+    },
+    {
+      "name": "rare-reward",
+      "preset": "powerup",
+      "duration": 0.78,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.72,
+      "pitch": 0.92,
+      "onset_seconds": 0.3
+    }
+  ]
+}

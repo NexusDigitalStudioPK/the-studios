@@ -1,0 +1,83 @@
+{
+  "project": "game-project",
+  "event_id": "ice-burst",
+  "engine": "generic",
+  "template": {
+    "id": "ice-burst",
+    "category": "elemental",
+    "designNotes": "Use sharp, glassy highs against a restrained low body; do not over-layer the transient."
+  },
+  "event": {
+    "trigger": "An ice spell crystallizes or an ice object shatters.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.55,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "crystal-fracture",
+      "preset": "ice_burst",
+      "frames": 20,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        164,
+        220,
+        255
+      ]
+    },
+    {
+      "name": "frost-ring",
+      "preset": "shockwave",
+      "frames": 16,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 19,
+      "tint": [
+        178,
+        233,
+        255
+      ]
+    },
+    {
+      "name": "ice-dust",
+      "preset": "spark",
+      "frames": 12,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 31,
+      "tint": [
+        227,
+        248,
+        255
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "name": "crystal-crack",
+      "preset": "ice",
+      "duration": 0.52,
+      "sample_rate": 44100,
+      "seed": 7,
+      "volume": 0.62,
+      "pitch": 1.0
+    },
+    {
+      "name": "frozen-impact",
+      "preset": "impact_stone",
+      "duration": 0.3,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.3,
+      "pitch": 0.88
+    }
+  ]
+}

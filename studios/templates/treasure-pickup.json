@@ -1,0 +1,83 @@
+{
+  "project": "game-project",
+  "event_id": "treasure-pickup",
+  "engine": "generic",
+  "template": {
+    "id": "treasure-pickup",
+    "category": "reward-ui",
+    "designNotes": "Make the first transient immediate, let the upper harmonics decay cleanly and avoid excessive bass for UI rewards."
+  },
+  "event": {
+    "trigger": "A rare coin, chest reward or collectible is acquired.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.12,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "reward-burst",
+      "preset": "magic",
+      "frames": 20,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        255,
+        219,
+        115
+      ]
+    },
+    {
+      "name": "coin-glints",
+      "preset": "spark",
+      "frames": 12,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 19,
+      "tint": [
+        255,
+        245,
+        183
+      ]
+    },
+    {
+      "name": "gold-pulse",
+      "preset": "energy",
+      "frames": 12,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 31,
+      "tint": [
+        255,
+        206,
+        91
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "name": "coin-ping",
+      "preset": "coin",
+      "duration": 0.46,
+      "sample_rate": 44100,
+      "seed": 7,
+      "volume": 0.5,
+      "pitch": 1.0
+    },
+    {
+      "name": "reward-confirm",
+      "preset": "ui_confirm",
+      "duration": 0.35,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.32,
+      "pitch": 1.0
+    }
+  ]
+}

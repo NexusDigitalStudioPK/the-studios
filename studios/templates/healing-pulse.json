@@ -1,0 +1,83 @@
+{
+  "project": "game-project",
+  "event_id": "healing-pulse",
+  "engine": "generic",
+  "template": {
+    "id": "healing-pulse",
+    "category": "support-magic",
+    "designNotes": "Avoid harsh attack transients. Keep the sound softer than combat impacts and preserve readable green/teal contrast."
+  },
+  "event": {
+    "trigger": "A player receives a heal, regeneration tick or revive.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.3,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "healing-ribbon",
+      "preset": "heal",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        135,
+        255,
+        183
+      ]
+    },
+    {
+      "name": "green-motes",
+      "preset": "magic",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 19,
+      "tint": [
+        188,
+        255,
+        173
+      ]
+    },
+    {
+      "name": "soft-pulse",
+      "preset": "energy",
+      "frames": 16,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 31,
+      "tint": [
+        132,
+        255,
+        205
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "name": "heal-chime",
+      "preset": "heal",
+      "duration": 0.9,
+      "sample_rate": 44100,
+      "seed": 7,
+      "volume": 0.42,
+      "pitch": 1.0
+    },
+    {
+      "name": "restore-sparkle",
+      "preset": "magic",
+      "duration": 0.55,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.22,
+      "pitch": 1.25
+    }
+  ]
+}

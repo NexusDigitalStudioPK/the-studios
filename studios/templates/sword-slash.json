@@ -1,0 +1,83 @@
+{
+  "project": "game-project",
+  "event_id": "sword-slash",
+  "engine": "generic",
+  "template": {
+    "id": "sword-slash",
+    "category": "melee-combat",
+    "designNotes": "Keep the arc directional and brief. Use seed variation and pitch randomization for repeated swings."
+  },
+  "event": {
+    "trigger": "A fast melee swing crosses the camera or target.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.18,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "blade-arc",
+      "preset": "energy",
+      "frames": 12,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        155,
+        222,
+        255
+      ]
+    },
+    {
+      "name": "edge-sparks",
+      "preset": "spark",
+      "frames": 12,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 19,
+      "tint": [
+        255,
+        230,
+        168
+      ]
+    },
+    {
+      "name": "impact-glint",
+      "preset": "impact",
+      "frames": 8,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 31,
+      "tint": [
+        220,
+        241,
+        255
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "name": "blade-swish",
+      "preset": "sword_slash",
+      "duration": 0.42,
+      "sample_rate": 44100,
+      "seed": 7,
+      "volume": 0.62,
+      "pitch": 1.08
+    },
+    {
+      "name": "blade-contact",
+      "preset": "sword_clash",
+      "duration": 0.5,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.5,
+      "pitch": 0.92
+    }
+  ]
+}

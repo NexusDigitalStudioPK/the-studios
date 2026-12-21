@@ -1,0 +1,106 @@
+{
+  "project": "game-project",
+  "event_id": "fireball",
+  "engine": "generic",
+  "template": {
+    "id": "fireball",
+    "category": "magic-combat",
+    "designNotes": "Use the projectile trail as a separate moving layer in-engine; the flipbook is a texture, not a simulated 3D projectile."
+  },
+  "event": {
+    "trigger": "A charged fire projectile launches, travels and detonates.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.65,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "flame-core",
+      "preset": "fire",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        255,
+        142,
+        36
+      ]
+    },
+    {
+      "name": "projectile-tail",
+      "preset": "projectile_trail",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 17,
+      "tint": [
+        255,
+        89,
+        18
+      ]
+    },
+    {
+      "name": "detonation",
+      "preset": "explosion",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        255,
+        125,
+        36
+      ]
+    },
+    {
+      "name": "ember-scatter",
+      "preset": "spark",
+      "frames": 16,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 41,
+      "tint": [
+        255,
+        188,
+        73
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "name": "launch-whoosh",
+      "preset": "whoosh",
+      "duration": 0.42,
+      "sample_rate": 44100,
+      "seed": 7,
+      "volume": 0.42,
+      "pitch": 1.35
+    },
+    {
+      "name": "fire-burst",
+      "preset": "explosion",
+      "duration": 0.9,
+      "sample_rate": 44100,
+      "seed": 17,
+      "volume": 0.7,
+      "pitch": 0.82
+    },
+    {
+      "name": "ember-crackle",
+      "preset": "electric",
+      "duration": 0.55,
+      "sample_rate": 44100,
+      "seed": 27,
+      "volume": 0.22,
+      "pitch": 1.4
+    }
+  ]
+}

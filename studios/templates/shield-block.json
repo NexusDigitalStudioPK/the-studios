@@ -1,0 +1,83 @@
+{
+  "project": "game-project",
+  "event_id": "shield-block",
+  "engine": "generic",
+  "template": {
+    "id": "shield-block",
+    "category": "defense",
+    "designNotes": "The shield should read as a stable dome with one directional hit, not a full-screen explosion."
+  },
+  "event": {
+    "trigger": "A shield catches a melee or projectile hit.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.25,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "shield-dome",
+      "preset": "shield",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        87,
+        185,
+        255
+      ]
+    },
+    {
+      "name": "impact-spark",
+      "preset": "spark",
+      "frames": 12,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 19,
+      "tint": [
+        210,
+        241,
+        255
+      ]
+    },
+    {
+      "name": "deflection-ring",
+      "preset": "energy",
+      "frames": 16,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 31,
+      "tint": [
+        103,
+        220,
+        255
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "name": "shield-body",
+      "preset": "shield_block",
+      "duration": 0.48,
+      "sample_rate": 44100,
+      "seed": 7,
+      "volume": 0.7,
+      "pitch": 0.92
+    },
+    {
+      "name": "metal-deflect",
+      "preset": "sword_clash",
+      "duration": 0.38,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.38,
+      "pitch": 1.14
+    }
+  ]
+}

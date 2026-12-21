@@ -1,0 +1,78 @@
+{
+  "project": "game-project",
+  "event_id": "footstep-pack",
+  "engine": "generic",
+  "template": {
+    "id": "footstep-pack",
+    "category": "movement",
+    "designNotes": "Choose the surface-matched WAV at runtime; do not play all three. Randomize seed and pitch slightly per footfall."
+  },
+  "event": {
+    "trigger": "A player walks over a selected surface.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.06,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "footstep-dust",
+      "preset": "dust",
+      "frames": 12,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        188,
+        165,
+        130
+      ]
+    },
+    {
+      "name": "contact-grit",
+      "preset": "spark",
+      "frames": 8,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 19,
+      "tint": [
+        224,
+        207,
+        177
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "name": "grass-step",
+      "preset": "footstep_grass",
+      "duration": 0.22,
+      "sample_rate": 44100,
+      "seed": 7,
+      "volume": 0.55,
+      "pitch": 1.0
+    },
+    {
+      "name": "gravel-step",
+      "preset": "footstep_gravel",
+      "duration": 0.24,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.55,
+      "pitch": 1.0
+    },
+    {
+      "name": "metal-step",
+      "preset": "footstep_metal",
+      "duration": 0.3,
+      "sample_rate": 44100,
+      "seed": 31,
+      "volume": 0.5,
+      "pitch": 1.0
+    }
+  ]
+}

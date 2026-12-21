@@ -1,0 +1,113 @@
+{
+  "project": "game-project",
+  "event_id": "ice-spell-cast",
+  "engine": "generic",
+  "template": {
+    "id": "ice-spell-cast",
+    "category": "magic",
+    "designNotes": "Start with a clean cold rune, pull the shards inward, then release a crisp angular burst. Preserve dark negative space."
+  },
+  "event": {
+    "trigger": "An ice spell gathers crystalline energy, snaps into a brittle release and leaves a short shimmering tail.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "cast-rune",
+      "preset": "magic",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        135,
+        205,
+        255
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "cold-charge",
+      "preset": "energy",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        105,
+        185,
+        255
+      ],
+      "onset_seconds": 0.18
+    },
+    {
+      "name": "crystal-release",
+      "preset": "ice_burst",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        205,
+        245,
+        255
+      ],
+      "onset_seconds": 0.54
+    },
+    {
+      "name": "frost-motes",
+      "preset": "spark",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 40,
+      "tint": [
+        230,
+        250,
+        255
+      ],
+      "onset_seconds": 0.58
+    }
+  ],
+  "sfx": [
+    {
+      "name": "cold-charge",
+      "preset": "magic",
+      "duration": 0.52,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.48,
+      "pitch": 0.95,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "ice-release",
+      "preset": "ice",
+      "duration": 0.4,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.78,
+      "pitch": 1.0,
+      "onset_seconds": 0.54
+    },
+    {
+      "name": "crystal-tail",
+      "preset": "ricochet",
+      "duration": 0.52,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.28,
+      "pitch": 1.0,
+      "onset_seconds": 0.66
+    }
+  ]
+}

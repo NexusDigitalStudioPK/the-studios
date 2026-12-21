@@ -1,0 +1,128 @@
+{
+  "project": "game-project",
+  "event_id": "shield-break",
+  "engine": "generic",
+  "template": {
+    "id": "shield-break",
+    "category": "combat",
+    "designNotes": "The shield surface should fracture outward, not explode like fire. Use thin polygonal energy accents and a delayed dust/debris falloff."
+  },
+  "event": {
+    "trigger": "A shield takes a sharp resonant hit, breaks into a brittle crackle and releases a low protective-field collapse.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 0.5,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "shield-surface",
+      "preset": "shield",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        75,
+        170,
+        255
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "fracture-lightning",
+      "preset": "lightning",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        205,
+        240,
+        255
+      ],
+      "onset_seconds": 0.12
+    },
+    {
+      "name": "break-ring",
+      "preset": "shockwave",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        145,
+        205,
+        255
+      ],
+      "onset_seconds": 0.16
+    },
+    {
+      "name": "falling-fragments",
+      "preset": "spark",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 40,
+      "tint": [
+        105,
+        180,
+        255
+      ],
+      "onset_seconds": 0.2
+    },
+    {
+      "name": "ground-dust",
+      "preset": "dust",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 51,
+      "tint": [
+        110,
+        140,
+        175
+      ],
+      "onset_seconds": 0.32
+    }
+  ],
+  "sfx": [
+    {
+      "name": "shield-hit",
+      "preset": "shield_block",
+      "duration": 0.38,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.75,
+      "pitch": 0.9,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "shatter",
+      "preset": "impact_metal",
+      "duration": 0.5,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.64,
+      "pitch": 1.0,
+      "onset_seconds": 0.15
+    },
+    {
+      "name": "field-collapse",
+      "preset": "explosion",
+      "duration": 0.62,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.4,
+      "pitch": 0.8,
+      "onset_seconds": 0.22
+    }
+  ]
+}

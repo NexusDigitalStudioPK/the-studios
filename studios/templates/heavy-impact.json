@@ -1,0 +1,106 @@
+{
+  "project": "game-project",
+  "event_id": "heavy-impact",
+  "engine": "generic",
+  "template": {
+    "id": "heavy-impact",
+    "category": "combat",
+    "designNotes": "Keep the flash under 120 ms, let the shock ring lead the debris, and keep dust lower and wider than the hot core."
+  },
+  "event": {
+    "trigger": "A heavy creature, object or weapon hits the ground.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "contact-flash",
+      "preset": "impact",
+      "frames": 16,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        255,
+        196,
+        112
+      ]
+    },
+    {
+      "name": "pressure-ring",
+      "preset": "shockwave",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 13,
+      "tint": [
+        255,
+        220,
+        165
+      ]
+    },
+    {
+      "name": "ground-dust",
+      "preset": "dust",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 19,
+      "tint": [
+        194,
+        171,
+        137
+      ]
+    },
+    {
+      "name": "hot-debris",
+      "preset": "spark",
+      "frames": 16,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 31,
+      "tint": [
+        255,
+        145,
+        62
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "name": "sub-boom",
+      "preset": "explosion",
+      "duration": 1.15,
+      "sample_rate": 44100,
+      "seed": 11,
+      "volume": 0.72,
+      "pitch": 0.72
+    },
+    {
+      "name": "contact-crack",
+      "preset": "impact_stone",
+      "duration": 0.28,
+      "sample_rate": 44100,
+      "seed": 29,
+      "volume": 0.7,
+      "pitch": 0.92
+    },
+    {
+      "name": "debris-tail",
+      "preset": "whoosh",
+      "duration": 0.62,
+      "sample_rate": 44100,
+      "seed": 43,
+      "volume": 0.32,
+      "pitch": 1.2
+    }
+  ]
+}

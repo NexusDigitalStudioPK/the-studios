@@ -1,0 +1,98 @@
+{
+  "project": "game-project",
+  "event_id": "underwater-bubbles",
+  "engine": "generic",
+  "template": {
+    "id": "underwater-bubbles",
+    "category": "environment",
+    "designNotes": "Use slow buoyant bubbles and a broad soft caustic pulse; avoid fire-like radial sparks and keep the flow vertical."
+  },
+  "event": {
+    "trigger": "A submerged event releases a low muffled rush, large liquid displacement and a few resonant bubble plips.",
+    "onsetSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "eventClass": "one-shot"
+  },
+  "geometry": {
+    "code": "units(\"m\")\neffect_anchor = cyl(0.25, 0.1, segs=24)"
+  },
+  "vfx": [
+    {
+      "name": "liquid-pulse",
+      "preset": "water_splash",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 7,
+      "tint": [
+        80,
+        185,
+        235
+      ],
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "bubble-column",
+      "preset": "smoke",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 18,
+      "tint": [
+        95,
+        185,
+        210
+      ],
+      "onset_seconds": 0.08
+    },
+    {
+      "name": "caustic-energy",
+      "preset": "energy",
+      "frames": 24,
+      "resolution": 128,
+      "columns": 4,
+      "fps": 24,
+      "seed": 29,
+      "tint": [
+        95,
+        225,
+        245
+      ],
+      "onset_seconds": 0.16
+    }
+  ],
+  "sfx": [
+    {
+      "name": "underwater-rush",
+      "preset": "wind",
+      "duration": 1.1,
+      "sample_rate": 44100,
+      "seed": 19,
+      "volume": 0.3,
+      "pitch": 0.8,
+      "onset_seconds": 0.0
+    },
+    {
+      "name": "liquid-displacement",
+      "preset": "water_splash",
+      "duration": 0.7,
+      "sample_rate": 44100,
+      "seed": 32,
+      "volume": 0.6,
+      "pitch": 0.88,
+      "onset_seconds": 0.12
+    },
+    {
+      "name": "bubble-pings",
+      "preset": "magic",
+      "duration": 0.9,
+      "sample_rate": 44100,
+      "seed": 45,
+      "volume": 0.25,
+      "pitch": 0.75,
+      "onset_seconds": 0.36
+    }
+  ]
+}
