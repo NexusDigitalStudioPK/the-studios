@@ -21,17 +21,9 @@ class UniversalSfxTests(unittest.TestCase):
             os.environ["SCULTA_STUDIOS_OUTPUT"] = self.old
         self.temp.cleanup()
 
-    def test_recipe_synthesizes_and_exports_pcm_wav(self):
-        result = export_recipe(DEFAULT_RECIPE, "sfx/test", ["wav", "json"])
-        with wave.open(os.path.join(self.temp.name, "sfx/test/sound.wav"), "rb") as wav:
-            self.assertEqual(wav.getnchannels(), 1)
-            self.assertEqual(wav.getsampwidth(), 2)
-            self.assertEqual(wav.getframerate(), 44100)
-        self.assertIn("manifest", result["paths"])
-        metrics = inspect_wav(result["paths"]["wavMaster"])
-        self.assertGreater(metrics["frames"], 0)
-        self.assertIn("clippingDetected", metrics)
-        self.assertFalse(metrics["clippingDetected"])
+    def test_short_recipe_export_is_blocked_before_synthesis(self):
+        with self.assertRaisesRegex(ValueError, "Export is rejected before synthesis"):
+            export_recipe(DEFAULT_RECIPE, "sfx/test", ["wav", "json"])
 
     def test_deterministic_synthesis(self):
         a, ma = synthesize_recipe(DEFAULT_RECIPE)

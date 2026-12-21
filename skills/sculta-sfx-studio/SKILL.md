@@ -39,3 +39,7 @@ The exporter creates an `AudioPlayer`, a `Wire`, and either an `AudioDeviceOutpu
 - Integrate volume, spatial falloff and concurrency in the target engine.
 - Do not claim to have listened to a sound if it was only generated.
 - Never claim an audio asset is uploaded or usable in an experience until Roblox permissions and runtime playback are verified.
+
+## Final-media floor
+
+The short-form preset renderer is capped at 20 seconds and cannot produce a compliant final SFX master under the 50,000,000-byte per-file floor; it does **not** produce a playable preview file that can be shipped as final audio. Do not run the short preset CLI command expecting a deliverable. The universal recipe exporter is capped at 10 seconds and returns metadata/metrics only; recipe evaluation and preview remain available, but they are not a final deliverable. Increase genuine audio duration/quality with a long-form renderer before final SFX delivery.

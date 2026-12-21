@@ -5,6 +5,8 @@ import base64, json, math, re, shutil, struct, subprocess
 from pathlib import Path
 from typing import Any
 
+from ..media_policy import validate_final_media
+
 MAX_ITERATIONS = 5
 ROOT = Path.cwd().resolve()
 STATE_DIR = ROOT / ".sculta-review"
@@ -140,7 +142,16 @@ def render_draft(script:dict[str,Any],output:str="output/review/draft.mp4")->dic
     result=_render(script,output,True); result["revision"]=record_revision(result["path"],"draft",Path(str(script.get("input_video",""))).stem); return result
 
 def render_final(script:dict[str,Any],output:str="output/review/final.mp4")->dict[str,Any]:
-    plan_lint(script); result=_render(script,output,False); result["revision"]=record_revision(result["path"],"final",Path(str(script.get("input_video",""))).stem); return result
+    plan_lint(script); result=_render(script,output,False)
+    final_path=Path(output)
+    try:
+        validate_final_media(final_path, "review final composite video")
+    except ValueError:
+        # An undersized final composite is rejected and deleted before revision is recorded.
+        final_path.unlink(missing_ok=True)
+        raise
+    result["revision"] = record_revision(result["path"], "final",
+                                         Path(str(script.get("input_video", ""))).stem); return result
 
 def _image(path:Path)->dict[str,str]:
     return {"mimeType":"image/png","data":base64.b64encode(path.read_bytes()).decode("ascii")}
@@ -187,6 +198,46 @@ def inspect_audio(file:str)->dict[str,Any]:
             "sample_peak_dbfs":db(peak),"rms_dbfs":db(rms),"clipping_detected":peak>=0.999,
             "silence_gaps":[{"start":float(a),"end":float(b)} for a,b in zip(starts,ends)],
             "transient_timestamps_seconds":hits[:200]}
+
+def inspect_texture(file: str) -> dict[str, Any]:
+    """Inspect a PNG texture: dimensions, alpha presence, and a base64 preview."""
+    source = _path(file)
+    data = source.read_bytes()
+    if len(data) < 33 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        raise ValueError("file is not a valid PNG with an IHDR header")
+    width, height, depth, color_type = struct.unpack(">IIBB", data[16:26])
+    return {"width": width, "height": height, "alpha_channel_present": color_type in (4, 6),
+            "preview": {"mimeType": "image/png", "data": base64.b64encode(data).decode("ascii")}}
+
+def compare_images(before: str, after: str) -> dict[str, Any]:
+    """Produce a side-by-side + difference comparison sheet for two images."""
+    a, b = _path(before), _path(after)
+    target = STATE_DIR / "inspection" / f"compare-{a.stem}-{b.stem}.png"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    graph = ("[0:v]scale=320:180:force_original_aspect_ratio=decrease,pad=320:180:(ow-iw)/2:(oh-ih)/2[a];"
+             "[1:v]scale=320:180:force_original_aspect_ratio=decrease,pad=320:180:(ow-iw)/2:(oh-ih)/2[b];"
+             "[a][b]blend=all_mode=difference,lutrgb=r='min(val*4,255)':g='min(val*4,255)':b='min(val*4,255)'[d];[a][b][d]hstack=inputs=3[out]")
+    _run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-loop", "1", "-i", str(a),
+          "-loop", "1", "-i", str(b), "-filter_complex", graph, "-map", "[out]", "-frames:v", "1", str(target)])
+    return {"comparison_sheet": _image(target), "path": str(target.relative_to(ROOT))}
+
+def compare_audio(before: str, after: str) -> dict[str, Any]:
+    """Compare RMS loudness of two mono WAV files."""
+    def rms_db(path: Path) -> float | None:
+        with wave.open(str(path), "rb") as wav:
+            if wav.getsampwidth() != 2:
+                return None
+            raw = wav.readframes(wav.getnframes())
+        samples = struct.unpack("<" + "h" * (len(raw) // 2), raw[: len(raw) // 2 * 2]) if raw else ()
+        if not samples:
+            return None
+        rms = math.sqrt(sum(v * v for v in samples) / len(samples))
+        return 20 * math.log10(max(rms / 32768, 1e-12))
+
+    before_db, after_db = rms_db(_path(before)), rms_db(_path(after))
+    delta = round((after_db or 0.0) - (before_db or 0.0), 6)
+    return {"before": {"rms_dbfs": before_db}, "after": {"rms_dbfs": after_db},
+            "delta": {"rms_dbfs": delta}, "listening_required": abs(delta) > 0.5}
 
 def compare_renders(before:str,after:str)->dict[str,Any]:
     a,b=_path(before),_path(after); ai,bi=_probe(a),_probe(b)

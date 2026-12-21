@@ -55,5 +55,4 @@ For every audit/refinement, report:
 ## References
 
 - Read [evaluation-rubric.md](references/evaluation-rubric.md) when scoring a skill or deciding whether to stop.
-- Read [research-sources.md](references/research-sources.md) before a substantial authoring/reorganization pass.
 - Use `python scripts/validate_skills.py` for deterministic structural checks.

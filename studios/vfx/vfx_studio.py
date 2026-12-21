@@ -16,6 +16,8 @@ import zlib
 from pathlib import Path
 from typing import Iterable
 
+from studios.media_policy import validate_final_media
+
 PRESETS = {
     "fire": {"colors": [(105, 12, 2), (235, 52, 5), (255, 154, 22), (255, 238, 150)], "blend": "additive", "description": "Rising flame plume with animated tongues and embers."},
     "explosion": {"colors": [(95, 12, 3), (220, 48, 7), (255, 145, 35), (255, 239, 175)], "blend": "additive", "description": "Expanding hot shock ring, bright core and radial fragments."},
@@ -151,7 +153,8 @@ def encode_rgba_png(width: int, height: int, pixels: bytes | bytearray) -> bytes
 def generate_flipbook(preset: str, output_dir: str | Path, frames: int = 16,
                       resolution: int = 128, columns: int = 4, seed: int = 7,
                       fps: float = 24.0, engine: str = "generic",
-                      tint: tuple[int, int, int] = (255, 255, 255)) -> dict:
+                      tint: tuple[int, int, int] = (255, 255, 255),
+                      padding: int = 4) -> dict:
     if preset not in PRESETS:
         raise ValueError(f"unknown VFX preset {preset!r}; choose from {', '.join(sorted(PRESETS))}")
     if not 2 <= frames <= 64:
@@ -166,6 +169,8 @@ def generate_flipbook(preset: str, output_dir: str | Path, frames: int = 16,
         raise ValueError("engine must be generic, roblox, unity or unreal")
     if len(tint) != 3 or any(not isinstance(channel, int) or channel < 0 or channel > 255 for channel in tint):
         raise ValueError("tint must contain exactly three integer channels in 0..255")
+    if not isinstance(padding, int) or padding < 0 or padding > 64:
+        raise ValueError("padding must be an integer in 0..64")
     rows = math.ceil(frames / columns)
     if engine == "roblox":
         if fps > 30:
@@ -219,6 +224,13 @@ def generate_flipbook(preset: str, output_dir: str | Path, frames: int = 16,
 
     png_path = out_dir / f"{preset}_flipbook.png"
     png_path.write_bytes(encode_rgba_png(width, height, sheet))
+    # Final-media integrity gate: any rejected atlas is removed, never shipped.
+    path = png_path
+    try:
+        media_size_check=validate_final_media(path, "sculta-vfx flipbook atlas", minimum_bytes=1)
+    except ValueError:
+        path.unlink(missing_ok=True)
+        raise
     # Only presets whose procedural field is phase-periodic are marked loopable.
     loop = preset in {"energy", "magic", "portal"}
     manifest = {
@@ -227,7 +239,8 @@ def generate_flipbook(preset: str, output_dir: str | Path, frames: int = 16,
         "asset": png_path.name,
         "texture": {"format": "PNG", "colorSpace": "sRGB", "channels": "RGBA", "alpha": "straight"},
         "flipbook": {"frames": frames, "columns": columns, "rows": rows, "frameWidth": resolution,
-                     "frameHeight": resolution, "fps": fps, "loop": loop},
+                     "frameHeight": resolution, "contentWidth": resolution, "contentHeight": resolution,
+                     "fps": fps, "loop": loop, "paddingPixels": padding},
         "rendering": {"blendMode": PRESETS[preset]["blend"], "orientToCamera": True,
                       "softParticlesRecommended": preset in {"smoke", "fire"}},
         "emitterDefaults": {"lifetimeSeconds": [0.45, 1.1], "speed": [1.0, 4.0],
@@ -266,7 +279,31 @@ def generate_flipbook(preset: str, output_dir: str | Path, frames: int = 16,
             + "}\n"
         )
         (out_dir / "EffectConfig.lua").write_text(lua, encoding="utf-8")
-    return {"png": str(png_path), "manifest": str(json_path), "width": width, "height": height,
+    # Quality report consumed by the effects pipeline inspector; preview is a
+    # ready-to-inspect render of the same flipbook sheet.
+    quality = {
+        "schema": "sculta.vfx-quality/1",
+        "preset": preset,
+        "summary": {
+            "preset": preset,
+            "frames": frames,
+            "columns": columns,
+            "resolution": resolution,
+            "fps": fps,
+            "loop": loop,
+            "blendMode": PRESETS[preset]["blend"],
+            "engine": engine,
+            "seed": seed,
+            "paddingPixels": padding,
+        },
+        "width": width,
+        "height": height,
+    }
+    quality_path = out_dir / "quality.json"
+    quality_path.write_text(json.dumps(quality, indent=2) + "\n", encoding="utf-8")
+    # The preview is the flipbook sheet itself, ready to inspect.
+    return {"png": str(png_path), "manifest": str(json_path), "quality": str(quality_path),
+            "preview": str(png_path), "width": width, "height": height,
             "frames": frames, "engine": engine}
 
 

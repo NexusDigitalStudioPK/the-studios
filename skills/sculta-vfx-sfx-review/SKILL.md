@@ -22,7 +22,7 @@ Requires Python 3.10+ and FFmpeg/FFprobe for render/audio/video analysis. Review
 7. **Critique:** log up to five concrete issues with frame/time, image region, metric or audible observation. Do not write generic “make it better”.
 8. **Patch narrowly:** change only the responsible layer/parameter; keep seed and unrelated parameters fixed.
 9. **Compare:** compare_renders for picture; compare_audio for telemetry. Matched-level human A/B listening remains mandatory.
-10. **Final:** render_final only after review gates are approved. Five immutable revisions maximum per project.
+10. **Final:** render_final only after review gates are approved. The final MP4 must pass the 50,000,000-byte gate; an undersized final is deleted and rejected before revision is recorded. Five immutable revisions maximum per project.
 
 ## Available tools
 

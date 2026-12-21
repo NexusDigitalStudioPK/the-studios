@@ -81,7 +81,7 @@
   "sfx": [
     {
       "name": "opening-resonance",
-      "preset": "portal_open",
+      "preset": "magic",
       "duration": 1.5,
       "sample_rate": 44100,
       "seed": 19,

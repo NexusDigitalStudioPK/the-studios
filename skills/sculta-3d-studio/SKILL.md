@@ -25,3 +25,7 @@ Use Sculta-Pipe to produce named solid components, run strict evaluation and cra
 - Inspect `glb_validation` in the manifest. Resolve structural errors before handoff; treat missing normals/UVs and external resource references as review warnings, not automatic proof of failure.
 - Structural validation is not visual review or Roblox import validation. Import through Roblox Studio, inspect warnings, verify collision fidelity and RenderFidelity, and test on representative target devices.
 - Preserve the approved high-detail source; create decimated LOD/collision copies separately. Do not claim LODs exist unless actual separate meshes are delivered and inspected.
+
+## Final-media floor
+
+The **GLB alone** is the final generated 3D media file. SVG blueprint are supporting outputs and are exempt from the per-file final-media floor. An undersized GLB is removed rather than shipped. `source_only` is a saved script, not a generated model: report `generated` only when the CLI writes a non-empty GLB that passes structural inspection.

@@ -39,7 +39,9 @@ class ThreeDStudioTests(unittest.TestCase):
                 (Path(cwd) / "blueprint.svg").write_bytes(b"blueprint")
                 return SimpleNamespace(returncode=0, stdout="OK", stderr="")
 
-            with patch("studios.three_d.three_d_studio.subprocess.run", side_effect=fake_run):
+            with patch("studios.three_d.three_d_studio.subprocess.run", side_effect=fake_run), \
+                 patch("studios.three_d.three_d_studio.validate_final_media",
+                       return_value={"status": "pass", "bytes": 1234, "minimumBytes": 1}):
                 result = generate_model("body = box(1, 1, 1)", root / "generated", str(binary))
 
             self.assertEqual(result["status"], "generated")
@@ -47,7 +49,7 @@ class ThreeDStudioTests(unittest.TestCase):
             self.assertEqual(result["glb_validation"]["status"], "valid")
             self.assertEqual(len(result["studioManifest"]["sha256"]), 64)
 
-    def test_invalid_glb_is_incomplete_and_retained(self):
+    def test_invalid_glb_is_incomplete_and_removed(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             binary = root / "sculta"
@@ -60,8 +62,31 @@ class ThreeDStudioTests(unittest.TestCase):
             with patch("studios.three_d.three_d_studio.subprocess.run", side_effect=fake_run):
                 result = generate_model("body = box(1, 1, 1)", root / "generated", str(binary))
             self.assertEqual(result["status"], "incomplete")
-            self.assertTrue(Path(root, "generated", "asset.glb").is_file())
-            self.assertEqual(result["glb_validation"]["status"], "invalid")
+            self.assertFalse(Path(root, "generated", "asset.glb").is_file(),
+                             "rejected GLB must be removed, not retained")
+
+    def test_undersized_glb_is_removed_but_supporting_outputs_remain(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            binary = root / "sculta"
+            binary.write_text("fake executable", encoding="utf-8")
+
+            def fake_run(command, input, text, cwd, capture_output, check, timeout):
+                (Path(cwd) / "asset.glb").write_bytes(valid_glb())
+                (Path(cwd) / "preview.png").write_bytes(b"preview")
+                (Path(cwd) / "blueprint.svg").write_bytes(b"blueprint")
+                return SimpleNamespace(returncode=0, stdout="OK", stderr="")
+
+            with patch("studios.three_d.three_d_studio.subprocess.run", side_effect=fake_run), \
+                 patch("studios.three_d.three_d_studio.validate_final_media",
+                       side_effect=ValueError("below the required minimum")):
+                result = generate_model("body = box(1, 1, 1)", root / "generated", str(binary))
+
+            self.assertEqual(result["status"], "incomplete")
+            self.assertFalse(Path(root, "generated", "asset.glb").is_file())
+            self.assertTrue(Path(root, "generated", "preview.png").is_file())
+            self.assertTrue(Path(root, "generated", "blueprint.svg").is_file())
+            self.assertEqual(len(result["outputs"]), 2)
 
     def test_cli_success_without_glb_is_incomplete(self):
         with tempfile.TemporaryDirectory() as temp:

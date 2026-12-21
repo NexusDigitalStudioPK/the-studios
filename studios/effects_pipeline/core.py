@@ -523,7 +523,13 @@ class EffectsPipeline:
                 source["preset"], layer_dir, frames=int(params["frames"]), resolution=int(params["resolution"]),
                 columns=int(params["columns"]), seed=int(params["seed"]), fps=float(params["fps"]),
                 engine=project["engine"], tint=tuple(params.get("tint", [255, 255, 255])), padding=int(params.get("padding", 4)))
-            outputs = [Path(result[k]) for k in ("png", "manifest", "quality", "preview")]
+            outputs = []
+            _seen_paths = set()
+            for key in ("png", "manifest", "quality", "preview"):
+                path = Path(result[key])
+                if path not in _seen_paths:
+                    _seen_paths.add(path)
+                    outputs.append(path)
             quality = json.loads(Path(result["quality"]).read_text(encoding="utf-8"))["summary"]
             effect_manifest = json.loads(Path(result["manifest"]).read_text(encoding="utf-8"))
             quality.update({"loop": effect_manifest["flipbook"]["loop"],
@@ -537,7 +543,18 @@ class EffectsPipeline:
                 source["preset"], layer_dir, duration=float(layer["durationSeconds"]),
                 sample_rate=int(params["sample_rate"]), seed=int(params["seed"]),
                 volume=float(params["volume"]), pitch=float(params["pitch"]), engine=project["engine"])
-            outputs = [Path(result["wav"]), Path(result["metadata"]), *[Path(p) for p in result["layers"]]]
+            outputs = []
+            _seen_paths = set()
+            for key in ("wav", "metadata"):
+                path = Path(result[key])
+                if path not in _seen_paths:
+                    _seen_paths.add(path)
+                    outputs.append(path)
+            for path in result.get("layers", []):
+                path = Path(path)
+                if path not in _seen_paths:
+                    _seen_paths.add(path)
+                    outputs.append(path)
             quality = json.loads(Path(result["metadata"]).read_text(encoding="utf-8"))["quality"]
         receipts = [_receipt(p, project_dir) for p in outputs if p.is_file()]
         if not receipts:
@@ -791,7 +808,7 @@ class EffectsPipeline:
                         # lives outside the current workspace.
                         source.relative_to(Path.cwd().resolve())
                         if group == "vfx" and suffix == ".png":
-                            metrics = review_studio.inspect_texture(str(source))
+                            metrics = dict(review_studio.inspect_texture(str(source)))
                             preview = metrics.pop("preview", None)
                             snapshot_path = None
                             if preview and preview.get("mimeType") == "image/png":

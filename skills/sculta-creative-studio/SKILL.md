@@ -22,8 +22,12 @@ python3 -m studios.creative_studio --brief event.json --output-dir output/event-
 6. Review `event_manifest.json`. Every generated output has a relative path, byte count and SHA-256 hash, all grouped under the same event ID.
 7. Use strict geometry status: `generated` means the Sculta CLI successfully generated a non-empty GLB, `source_only` means only the source script was saved, and `failed`/`timeout` must be fixed before delivery.
 8. Inspect visual outputs and listen to sounds before marking them final. Import textures/WAVs into the game engine, replace placeholder IDs, and wire event timing/cooldowns.
-9. For Roblox, upload each WAV through Studio/Creator Dashboard and generate its modular Audio API route with [the SFX exporter](../../studios/sfx/ROBLOX_AUDIO_EXPORT.md). Use 2D AudioDeviceOutput for non-positional cues or a 3D AudioEmitter parented to a BasePart/Attachment for spatial cues. Generate UI particle wiring separately with [the UI particle exporter](../../studios/vfx/ROBLOX_UI_PARTICLES.md). These are integration scaffolds; asset upload, permissions, attenuation, and runtime behavior require Studio verification.
+9. For Roblox, upload each WAV through Studio/Creator Dashboard and generate its modular Audio API route with [the SFX exporter](../../studios/sfx/ROBLOX_AUDIO_EXPORT.md). Use 2D AudioDeviceOutput for non-positional cues or a 3D AudioEmitter parented to a BasePart/Attachment for spatial cues. Generate UI particle wiring separately with [the UI particle exporter](../../studios/vfx/README.md). These are integration scaffolds; asset upload, permissions, attenuation, and runtime behavior require Studio verification.
 
 ## Output requirements
 
 Deliver the geometry source plus GLB/preview/blueprint when the CLI is available, every VFX PNG and metadata manifest, every SFX WAV and metadata sidecar, the shared event manifest, and a concise QA report. Never claim a 3D model was generated when status is `source_only`.
+
+## Preflight
+
+Stop if the package requires generated SFX: the short-form SFX renderer cannot meet the per-file final-media floor, so generated audio is not a compliant final deliverable. Do not invoke it for a final combined package; treat SFX as a preview/starter that must be replaced with verified long-form audio before delivery.

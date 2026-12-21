@@ -15,6 +15,8 @@ from array import array
 from pathlib import Path
 from typing import Iterable
 
+from studios.media_policy import minimum_duration_seconds
+
 PRESETS = {
     "laser": "Falling electronic zap with a sharp attack.",
     "explosion": "Low-frequency blast, decaying filtered noise and rumble.",
@@ -39,7 +41,8 @@ def _clamp(value: float, low: float = -1.0, high: float = 1.0) -> float:
 
 
 def synthesize(preset: str, duration: float, sample_rate: int = 44100,
-               seed: int = 7, volume: float = 0.85, pitch: float = 1.0) -> tuple[bytes, dict]:
+               seed: int = 7, volume: float = 0.85, pitch: float = 1.0,
+               engine: str = "generic") -> tuple[bytes, dict]:
     if preset not in PRESETS:
         raise ValueError(f"unknown SFX preset {preset!r}; choose from {', '.join(sorted(PRESETS))}")
     if not math.isfinite(duration) or not 0.05 <= duration <= 20.0:
@@ -128,6 +131,10 @@ def synthesize(preset: str, duration: float, sample_rate: int = 44100,
         "channels": 1, "sampleRate": sample_rate, "durationSeconds": count / sample_rate,
         "frames": count, "pitch": pitch, "peakBeforeNormalization": round(peak, 6),
         "normalizationGain": round(gain, 6), "seed": seed,
+        "engine": engine,
+        "quality": {"status": "review_required", "format": "PCM 16-bit mono",
+                    "sampleRate": sample_rate, "durationSeconds": round(count / sample_rate, 6),
+                    "peakBeforeNormalization": round(peak, 6)},
         "notes": ["Generated procedurally; audition in the target game and adjust volume/spatialization.",
                   "Standalone sound effect; not music or recorded source audio."],
     }
@@ -136,11 +143,23 @@ def synthesize(preset: str, duration: float, sample_rate: int = 44100,
 
 def generate_sound(preset: str, output_dir: str | Path, duration: float | None = None,
                    sample_rate: int = 44100, seed: int = 7, volume: float = 0.85,
-                   pitch: float = 1.0) -> dict:
+                   pitch: float = 1.0, engine: str = "generic") -> dict:
     if preset not in PRESETS:
         raise ValueError(f"unknown SFX preset {preset!r}; choose from {', '.join(sorted(PRESETS))}")
+    engine = str(engine or "generic").strip().lower()
+    if not engine:
+        raise ValueError("engine must be a non-empty string")
     duration = DEFAULTS[preset] if duration is None else duration
-    pcm, metadata = synthesize(preset, duration, sample_rate, seed, volume, pitch)
+    required_duration=minimum_duration_seconds(sample_rate)
+    if duration < required_duration:
+        raise ValueError(
+            f"SFX preset '{preset}' at {duration:.3f}s cannot meet the final-media floor "
+            f"({required_duration:.1f}s at {sample_rate} Hz); short preset export is blocked. "
+            "Do not run the short preset CLI command expecting a deliverable."
+        )
+    if duration > 20:
+        raise ValueError("duration must be finite and in 0.05..=20 seconds")
+    pcm, metadata = synthesize(preset, duration, sample_rate, seed, volume, pitch, engine)
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     wav_path = out_dir / f"{preset}.wav"
@@ -151,9 +170,9 @@ def generate_sound(preset: str, output_dir: str | Path, duration: float | None =
         handle.writeframes(pcm)
     json_path = out_dir / f"{preset}.json"
     json_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-    return {"wav": str(wav_path), "metadata": str(json_path),
+    return {"wav": str(wav_path), "metadata": str(json_path), "layers": [str(wav_path)],
             "durationSeconds": metadata["durationSeconds"], "sampleRate": sample_rate,
-            "frames": metadata["frames"]}
+            "frames": metadata["frames"], "engine": engine}
 
 
 def main(argv: Iterable[str] | None = None) -> int:

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .glb_inspector import inspect_glb
+from ..media_policy import validate_final_media
 
 MAX_SOURCE_CHARS = 1_000_000
 
@@ -88,17 +89,30 @@ def generate_model(
                 result["status"] = "generated"
                 for filename in ("asset.glb", "preview.png", "blueprint.svg"):
                     path = root / filename
-                    if path.is_file() and path.stat().st_size:
+                    if filename == "asset.glb":
+                        if path.is_file() and path.stat().st_size:
+                            try:
+                                validate_final_media(path, "Sculta 3D GLB deliverable")
+                            except ValueError:
+                                # An undersized GLB is rejected and removed; supporting
+                                # outputs (preview, blueprint) are retained for debugging.
+                                path.unlink(missing_ok=True)
+                                result["status"] = "incomplete"
+                                result["warning"] = "Generated GLB did not meet the final-media floor and was removed."
+                                continue
+                            result["outputs"].append(_receipt(path, root))
+                        else:
+                            result["status"] = "incomplete"
+                            result["warning"] = "Sculta exited successfully but did not write a non-empty asset.glb."
+                    elif path.is_file() and path.stat().st_size:
                         result["outputs"].append(_receipt(path, root))
                 glb_path = root / "asset.glb"
-                if not glb_path.is_file() or not glb_path.stat().st_size:
-                    result["status"] = "incomplete"
-                    result["warning"] = "Sculta exited successfully but did not write a non-empty asset.glb."
-                else:
+                if glb_path.is_file() and glb_path.stat().st_size:
                     validation = inspect_glb(glb_path)
                     result["glb_validation"] = validation
                     if validation["status"] != "valid":
-                        result["status"] = "incomplete"
+                        if result["status"] == "generated":
+                            result["status"] = "incomplete"
                         result["warning"] = "GLB structural inspection failed; the artifact was retained for debugging."
             else:
                 result["status"] = "failed"

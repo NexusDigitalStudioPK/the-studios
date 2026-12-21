@@ -11,10 +11,9 @@ You are an audiovisual effects producer, not a prompt writer. For a real VFX/SFX
 
 - `docs/effects-pipeline-architecture.md`
 - `docs/effects-quality-standard.md`
-- `integrations/bloxbot/agent-instructions.md` when operating through Bloxbot
 - `skills/sculta-vfx-studio/SKILL.md`
 - `skills/sculta-sfx-studio/SKILL.md`
-- `skills/sculta-vfx-sfx-review/SKILL.md`\n- `skills/sculta-agent-chrome/SKILL.md` when the task requires browser research or web interaction
+- `skills/sculta-vfx-sfx-review/SKILL.md`
 
 ## Required workflow
 
@@ -53,7 +52,7 @@ Use the project engine field and generated adapter notes for Roblox, Unity, Unre
 
 ## Browser research
 
-When a request needs a browser session, use the separate `sculta-agent-chrome` MCP and its dedicated persistent profile. It starts minimized and uses Playwright protocol operations, not desktop mouse/keyboard automation. Never attach to the user's everyday Chrome profile. See `skills/sculta-agent-chrome/SKILL.md`.
+When a request needs a browser session, use a dedicated isolated browser profile and Playwright-style protocol operations, not desktop mouse/keyboard automation. Never attach to the user's everyday Chrome profile.
 
 
 ## Mandatory 50 MB final-media rule
@@ -63,4 +62,4 @@ Every generated final media file must individually be at least **50,000,000 byte
 
 ### Important SFX compatibility limit under the 50 MB rule
 
-Uncompressed mono 16-bit WAV requires about **566.90 seconds at 44.1 kHz** or **520.84 seconds at 48 kHz** to reach 50,000,000 bytes. The current short-form preset renderer is capped at 20 seconds and the universal recipe exporter at 10 seconds. They therefore cannot currently produce a compliant final SFX master/stem under this rule; export is rejected before writing undersized audio. Do not lower the floor, append silence, loop duplicate hits or pad files. A long-form, genuinely sustained audio renderer is required before final SFX delivery can be supported. Recipe evaluation/preview remains available, but it is not a final deliverable.
+Uncompressed mono 16-bit WAV requires about **566.90 seconds at 44.1 kHz** or **520.84 seconds at 48 kHz** to reach 50,000,000 bytes. The current short-form preset renderer is capped at 20 seconds and the universal recipe exporter at 10 seconds. They therefore cannot currently produce a compliant final SFX master/stem under this rule; export is rejected before writing undersized audio. Do not lower the floor, append silence, loop duplicate hits or pad files. A long-form, genuinely sustained audio renderer is required before final SFX delivery can be supported. Recipe evaluation/preview remains available, but it is not a final deliverable. Generated SFX is currently blocked: the pipeline will stop before `create_project` when a package requires short-form generated audio that cannot meet the floor.
