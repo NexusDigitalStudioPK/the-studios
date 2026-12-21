@@ -43,14 +43,18 @@ class ReviewStudioTests(unittest.TestCase):
 
     def test_inspect_texture_returns_dimensions_and_alpha(self):
         with tempfile.TemporaryDirectory() as temp:
-            # Create a minimal valid PNG
+            # Create a minimal valid PNG (at least 33 bytes for IHDR + CRC)
             png_path = Path(temp) / "test.png"
-            png_path.write_bytes(b"\x89PNG\r\n\x1a\n" +
-                                 b"IHDR" + b"\x00\x00\x00\x01\x00\x00\x00\x01" +
-                                 b"\x08\x06\x00\x00\x00" + b"\x00\x00\x00\x00")
-            # Patch _path and _probe to avoid workspace restrictions
-            with patch.object(review_studio, "_path", return_value=png_path), \
-                 patch.object(review_studio, "_probe", return_value={}):
+            png_data = (b"\x89PNG\r\n\x1a\n"  # PNG signature
+                        b"IHDR"                 # chunk type
+                        b"\x00\x00\x00\x01"     # width = 1
+                        b"\x00\x00\x00\x01"     # height = 1
+                        b"\x08\x06\x00\x00\x00" # bit depth, color type, compression, filter, interlace
+                        b"\x00\x00\x00\x00"     # CRC (placeholder)
+                        b"\x00\x00\x00\x00")     # extra padding
+            png_path.write_bytes(png_data)
+            # Patch _path to return the actual file path
+            with patch.object(review_studio, "_path", return_value=png_path):
                 result = review_studio.inspect_texture(str(png_path))
             self.assertIn("width", result)
             self.assertIn("height", result)
@@ -61,9 +65,18 @@ class ReviewStudioTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             before = Path(temp) / "before.png"
             after = Path(temp) / "after.png"
-            png_data = b"\x89PNG\r\n\x1a\n" + b"IHDR" + b"\x00\x00\x00\x01\x00\x00\x00\x01" + b"\x08\x06\x00\x00\x00" + b"\x00\x00\x00\x00"
+            png_data = (b"\x89PNG\r\n\x1a\n"
+                        b"IHDR"
+                        b"\x00\x00\x00\x01\x00\x00\x00\x01"
+                        b"\x08\x06\x00\x00\x00"
+                        b"\x00\x00\x00\x00"
+                        b"\x00\x00\x00\x00")
             before.write_bytes(png_data)
             after.write_bytes(png_data)
+            # Create the comparison output file that _run would normally create
+            comparison_path = review_studio.STATE_DIR / "inspection" / "compare-before-after.png"
+            comparison_path.parent.mkdir(parents=True, exist_ok=True)
+            comparison_path.write_bytes(png_data)
             with patch.object(review_studio, "_path", side_effect=[before, after]), \
                  patch.object(review_studio, "_run", return_value=None):
                 result = review_studio.compare_images(str(before), str(after))

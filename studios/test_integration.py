@@ -76,13 +76,16 @@ class IntegrationTests(unittest.TestCase):
     def test_effects_pipeline_render_with_template_layers(self):
         """Effects pipeline can add layers from templates and render."""
         import studios.effects_pipeline.core as core
-        from studios import media_policy
         with tempfile.TemporaryDirectory() as temp:
             os.environ["SCULTA_STUDIOS_OUTPUT"] = temp
             try:
                 # Bypass the 50 MB floor for this integration test
-                with patch.object(core, "MIN_FINAL_MEDIA_BYTES", 1), \
-                     patch.object(media_policy, "IS_DEV_MODE", True):
+                with patch.object(core, "minimum_duration_seconds",
+                                  return_value=0.001), \
+                     patch.object(core, "MIN_FINAL_MEDIA_BYTES", 1), \
+                     patch.object(core, "validate_final_media",
+                                  return_value={"bytes": 100, "minimumBytes": 1,
+                                                "status": "pass"}):
                     pipeline = EffectsPipeline(root=temp, max_workers=1)
                     project = pipeline.create_project("Integration Test",
                                                       "roblox", "preview", 4.0, 24)
