@@ -21,7 +21,7 @@
 
 ## Verification truth
 
-The files have been copied into the destination Git tree. The first GitHub Actions run exposed three migration issues (a missing SFX duration-compatibility constant, missing event template catalog files, and an f-string escaping bug in the review tool). The compatibility constant, all 37 template/catalog files, and the escaping issue have been patched. A clean rerun is pending. Roblox Studio runtime checks have not been run.
+The files have been copied into the destination Git tree. The first GitHub Actions run exposed three migration issues (a missing SFX duration-compatibility constant, missing event template catalog files, and an f-string escaping bug in the review tool). The compatibility constant, all 37 template/catalog files, and the escaping issue have been patched. A clean rerun is pending after the template catalog and compatibility fixes were committed. Roblox Studio runtime checks have not been run.
 
 ## Constraints
 
