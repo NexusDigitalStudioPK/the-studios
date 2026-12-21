@@ -44,6 +44,15 @@ class RobloxSpecialistRegistryTests(unittest.TestCase):
         self.assertTrue((ROOT / "studios/effects_pipeline/mcp_server.py").is_file())
         self.assertTrue((ROOT / "studios/review/mcp_server.py").is_file())
 
+    def test_environment_scatter_helper_is_deterministic_and_non_destructive(self) -> None:
+        helper = (ROOT / "integrations/roblox/environment/DeterministicScatterPlanner.luau").read_text(encoding="utf-8")
+        self.assertIn("local random = Random.new(math.floor(config.Seed))", helper)
+        self.assertIn("function ScatterPlanner.Plan(config: Config)", helper)
+        self.assertIn("MaxAttempts", helper)
+        self.assertNotIn("Instance.new", helper)
+        self.assertNotIn(":Destroy()", helper)
+        self.assertNotIn(":Clone()", helper)
+
     def test_dash_presentation_helper_is_cosmetic_and_bounded(self) -> None:
         helper = (ROOT / "integrations/roblox/movement/DashPresentationController.luau").read_text(encoding="utf-8")
         self.assertIn("MAX_SNAPSHOTS = 4", helper)
