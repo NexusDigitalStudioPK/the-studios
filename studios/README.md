@@ -1,6 +1,6 @@
 # Sculta Studios
 
-Optional production systems layered above the pure-Rust geometry kernel. Keep media dependencies, project persistence and artist-facing interfaces outside `crates/sculta-core`.
+Standalone Python production toolkit for 3D, VFX and SFX game assets. Optional agent and human interfaces layered above the studio generators. No external runtime, paid dependency or Rust toolchain is required for basic VFX/SFX workflows; 3D GLB generation optionally uses the Sculta CLI when installed.
 
 ## Studio map
 
@@ -23,16 +23,17 @@ Optional production systems layered above the pure-Rust geometry kernel. Keep me
 
 The Effects Pipeline is the project/workspace layer and must call the standalone studios rather than reimplement their renderers. Review Studio inspects immutable revisions and reports findings; it must not silently approve or overwrite source media.
 
-## Distribution packages
+## Distribution
 
-Build both current distribution files from the repository root:
+No PyPI package or portable zipapp is published. Run the tools directly from the repository root:
 
 ```bash
-python scripts/build_effects_production_zip.py
-python scripts/build_universal_studios_zipapp.py
+python -m studios.vfx.vfx_studio --help
+python -m studios.sfx.sfx_studio --help
+python -m studios.creative_studio --help
 ```
 
-The source ZIP includes the Effects Pipeline, standalone VFX/SFX, Review Studio, 3D/Creative Studio, Bloxbot and generic agent integrations, specialist skills, docs and tests. The `sculta-studios.pyz` portable bundle includes the shared 50 MB policy. CI publishes both as `sculta-effects-production-bundles`.
+Python 3.10+ is required. FFmpeg/FFprobe-dependent capabilities (Review Studio video rendering, audio clipping analysis) must detect missing binaries and provide actionable errors; basic PNG/WAV workflows remain usable without them.
 
 ## Canonical commands
 
@@ -51,35 +52,31 @@ python -m studios.effects_pipeline.mcp_server
 # Standalone VFX and SFX MCP
 python -m studios.vfx.mcp_server
 python -m studios.sfx.mcp_server
-
-# Portable bundle
-python scripts/build_universal_studios_zipapp.py
 ```
 
-Install the optional package with `python -m pip install -e .`. Python 3.10+ is required. FFmpeg/FFprobe-dependent capabilities must detect missing binaries and provide actionable errors; basic PNG/WAV workflows should remain usable without them.
+Installation is not required — run directly from the repository root. Python 3.10+ is required. FFmpeg/FFprobe-dependent capabilities (Review Studio video rendering, audio clipping analysis) must detect missing binaries and provide actionable errors; basic PNG/WAV workflows remain usable without them.
 
 ## Storage and delivery
 
 - `SCULTA_STUDIOS_OUTPUT` selects the persistent output root.
 - Effects Pipeline defaults: 4 GiB/project, 2 GiB/upload. Configure via `SCULTA_EFFECTS_MAX_PROJECT_BYTES` and `SCULTA_EFFECTS_MAX_UPLOAD_BYTES`.
 - `SCULTA_EFFECTS_ALLOWED_IMPORT_ROOTS` permits additional local import directories.
-- `SCULTA_VFX_MAX_PIXELS` controls the atlas pixel budget.
-- Non-loopback server deployments require `SCULTA_EFFECTS_API_TOKEN`.
+- `SCULTA_EFFECTS_API_TOKEN` is required for non-loopback server binds.
+- `SCULTA_STUDIOS_DEV_MODE=1` bypasses the 50 MB final-media floor for development and preview workflows (short SFX, quick iterations). Not for production delivery.
 
 Stream large media to disk. Return receipts (relative path, MIME, byte size, SHA-256, dimensions/frame rate or sample rate/duration) instead of embedding binary data in model messages. ZIP64 packages preserve source masters, rendered assets, stems, mixdowns, manifests and review records.
 
 ## Architecture and agent docs
 
-- [Repository map and architecture boundaries](../docs/repository-map-and-architecture.md)
 - [Effects Pipeline architecture](../docs/effects-pipeline-architecture.md)
 - [VFX/SFX quality standard](../docs/effects-quality-standard.md)
 - [Production runbook](../docs/agent-vfx-sfx-studios.md)
 - [Creative Studio runbook](../docs/agent-creative-studio.md)
+- [Migration notes](../docs/MIGRATION_FROM_SCULTA.md)
 - [Effects Pipeline skill](../skills/sculta-effects-pipeline/SKILL.md)
 - [Human Studio skill](../skills/sculta-effects-human-studio/SKILL.md)
 - [Review skill](../skills/sculta-vfx-sfx-review/SKILL.md)
 - [Template catalog](templates/README.md)
-- [Bloxbot adapter boundary](../integrations/bloxbot/README.md)
 
 ## Capability boundary
 
@@ -88,4 +85,8 @@ These tools generate procedural, engine-neutral assets and starter adapters. The
 
 ## Mandatory 50 MB final-media rule
 
-Every generated final media file must individually be at least **50,000,000 bytes (50 MB)**. This applies to final VFX atlases/flipbooks, generated audio masters, every generated audio stem, event mixdowns, and supported final video/3D deliverables. Preview-only images/HTML, manifests, reports, scripts, adapters and imported human-created source files are exempt. The rule is enforced in both standalone VFX/SFX generators and the unified Effects Pipeline through `studios.media_policy`; MCP configs set `SCULTA_EFFECTS_MIN_MEDIA_BYTES=50000000` (override only deliberately). An undersized generated file is a failed deliverable. Never append dummy bytes, duplicate content, inflate metadata or otherwise pad files. Increase genuine resolution/detail, frame content, audio duration/quality or model detail, then render again. ZIP/source packages are software distribution artifacts, not media assets, and are not subject to the 50 MB-per-media-file floor. Human visual review, audio audition and target-engine validation remain mandatory.
+Every generated final media file must individually be at least **50,000,000 bytes (50 MB)**. This applies to final VFX atlases/flipbooks, generated audio masters, every generated audio stem, event mixdowns, and supported final video/3D deliverables. Preview-only images/HTML, manifests, reports, scripts, adapters and imported human-created source files are exempt. The rule is enforced in both standalone VFX/SFX generators and the unified Effects Pipeline through `studios.media_policy`; MCP configs set `SCULTA_EFFECTS_MIN_MEDIA_BYTES=50000000` (override only deliberately). An undersized generated file is a failed deliverable. Never append dummy bytes, duplicate content, inflate metadata or otherwise pad files. Increase genuine resolution/detail, frame content, audio duration/quality or model detail, then render again.
+
+Set `SCULTA_STUDIOS_DEV_MODE=1` to bypass the floor for development and preview workflows (short SFX, quick iterations). The dev mode is not for production delivery.
+
+ZIP/source packages are software distribution artifacts, not media assets, and are not subject to the 50 MB-per-media-file floor. Human visual review, audio audition and target-engine validation remain mandatory.

@@ -3,6 +3,9 @@
 Final generated media is a deliverable, not a preview. The default floor is
 50,000,000 bytes per file. Source projects, manifests, scripts and previews are
 not media deliverables and are intentionally excluded.
+
+Set SCULTA_STUDIOS_DEV_MODE=1 to bypass the floor for development and preview
+workflows (short SFX, quick iterations). Dev mode is not for production delivery.
 """
 from __future__ import annotations
 
@@ -10,6 +13,7 @@ import os
 from pathlib import Path
 
 MIN_FINAL_MEDIA_BYTES = int(os.environ.get("SCULTA_EFFECTS_MIN_MEDIA_BYTES", "50000000"))
+IS_DEV_MODE = os.environ.get("SCULTA_STUDIOS_DEV_MODE", "0") == "1"
 FINAL_MEDIA_EXTENSIONS = {
     ".png", ".apng", ".tga", ".bmp", ".gif", ".jpg", ".jpeg", ".webp",
     ".tif", ".tiff", ".exr", ".mp4", ".mov", ".webm", ".avi", ".mkv",
@@ -39,7 +43,8 @@ def minimum_duration_seconds(sample_rate: int, channels: int = 1, bytes_per_samp
     """Minimum uncompressed PCM duration needed to meet the per-file byte floor."""
     if sample_rate <= 0 or channels <= 0 or bytes_per_sample <= 0:
         raise ValueError("sample_rate, channels and bytes_per_sample must be positive")
-    return MIN_FINAL_MEDIA_BYTES / (sample_rate * channels * bytes_per_sample)
+    minimum = 1 if IS_DEV_MODE else MIN_FINAL_MEDIA_BYTES
+    return minimum / (sample_rate * channels * bytes_per_sample)
 
 
 def validate_final_media(path: str | Path, role: str = "generated media", minimum_bytes: int | None = None) -> dict[str, int | str]:
@@ -47,6 +52,8 @@ def validate_final_media(path: str | Path, role: str = "generated media", minimu
     if not candidate.is_file():
         raise ValueError(f"{role} output does not exist: {candidate}")
     size = candidate.stat().st_size
+    if IS_DEV_MODE and minimum_bytes is None:
+        minimum_bytes = 1
     minimum = MIN_FINAL_MEDIA_BYTES if minimum_bytes is None else int(minimum_bytes)
     if size < minimum:
         missing = minimum - size

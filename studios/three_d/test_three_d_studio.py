@@ -19,13 +19,17 @@ def valid_glb():
 
 
 class ThreeDStudioTests(unittest.TestCase):
-    def test_saves_source_and_reports_source_only_without_binary(self):
+    def test_saves_source_and_generates_standalone_glb_without_binary(self):
         with tempfile.TemporaryDirectory() as temp:
             with patch("studios.three_d.three_d_studio._resolve_sculta_binary", return_value=None):
                 result = generate_model('units("m")\nbody = box(1, 2, 3)', temp)
-            self.assertEqual(result["status"], "source_only")
+            self.assertEqual(result["status"], "generated")
+            self.assertTrue(result.get("standalone"), "standalone fallback should be used")
             self.assertTrue(Path(temp, "model.sculta").is_file())
+            self.assertTrue(Path(temp, "asset.glb").is_file())
             self.assertTrue(Path(temp, "3d_manifest.json").is_file())
+            self.assertGreater(len(result["outputs"]), 0)
+            self.assertEqual(result["outputs"][0]["path"], "asset.glb")
 
     def test_cli_success_requires_valid_non_empty_glb(self):
         with tempfile.TemporaryDirectory() as temp:
