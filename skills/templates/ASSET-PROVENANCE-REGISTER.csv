@@ -1,0 +1,2 @@
+asset_key,asset_name,asset_type,source_creator,source_url_or_project_path,asset_id,license_or_terms,permission_evidence,modification_notes,intended_use,owner_or_group,moderation_status,last_verified_utc,redistribution_allowed,release_status,notes
+[stable_key],[name],[mesh|texture|image|audio|animation|model|script|other],[creator],[url_or_path],[verified_id_or_NA],[license_name_and_version],[evidence_or_unknown],[changes],[exact_use],[owner],[not_checked|approved|rejected],[YYYY-MM-DD],[yes|no|unknown],[draft|approved|blocked],[notes]

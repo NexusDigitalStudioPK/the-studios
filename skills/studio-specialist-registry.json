@@ -1,0 +1,387 @@
+{
+  "schema": "the-studios.roblox-specialist-registry/1",
+  "source_repository": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills",
+  "source_ref": "feat/procedural-environment-spellcraft-skills",
+  "contract": "AGENT_EXECUTION_CONTRACT.md",
+  "studio_entrypoints": {
+    "three_d": "python -m studios.three_d.three_d_studio",
+    "vfx": "python -m studios.vfx.vfx_studio",
+    "sfx": "python -m studios.sfx.sfx_studio",
+    "creative": "python -m studios.creative_studio",
+    "effects_pipeline": "python -m studios.effects_pipeline.mcp_server",
+    "review": "python -m studios.review.mcp_server"
+  },
+  "specialist_count": 23,
+  "specialists": [
+    {
+      "id": "roblox-ai-anime-vfx",
+      "skill_path": "roblox-ai-anime-vfx/SKILL.md",
+      "title": "VFX",
+      "studio_domains": [
+        "vfx"
+      ],
+      "trigger": "Create original 2D/2.5D anime-style attack art, impact frames and transparent flipbooks.",
+      "route": "AI artwork/flipbook brief → VFX Studio → native image inspection → Roblox import handoff.",
+      "related_templates": [
+        "templates/VFX-SFX-CUE-SHEET.csv",
+        "templates/ANIMATION-BEAT-SHEET.csv",
+        "templates/ASSET-PROVENANCE-REGISTER.csv"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-ai-anime-vfx/SKILL.md"
+    },
+    {
+      "id": "roblox-ai-vfx-effect-forge",
+      "skill_path": "roblox-ai-vfx-effect-forge/SKILL.md",
+      "title": "VFX",
+      "studio_domains": [
+        "vfx"
+      ],
+      "trigger": "Turn a visual reference into an original, layered Roblox effect with validated assets and a critique loop.",
+      "route": "Effect brief → VFX recipe/flipbook → Studio assembly handoff → Review Studio iteration.",
+      "related_templates": [
+        "templates/VFX-REVIEW-LOOP.md",
+        "templates/LAYERED-VFX-LAYER-INVENTORY.md",
+        "templates/SPRITESHEET-TECH-SPEC.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-ai-vfx-effect-forge/SKILL.md"
+    },
+    {
+      "id": "roblox-animation-rig",
+      "skill_path": "roblox-animation-rig/SKILL.md",
+      "title": "Animation and 3D",
+      "studio_domains": [
+        "three_d"
+      ],
+      "trigger": "Prepare character/prop rigs, animation beats, Blender exports and Roblox animation handoff.",
+      "route": "Blender mesh/armature preparation → selected export helper → Roblox import and animation QA.",
+      "related_templates": [
+        "templates/ANIMATION-BEAT-SHEET.csv",
+        "templates/ASSET-IMPORT-CHECKLIST.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-animation-rig/SKILL.md"
+    },
+    {
+      "id": "roblox-asset-pipeline-engineer",
+      "skill_path": "roblox-asset-pipeline-engineer/SKILL.md",
+      "title": "3D/VFX/SFX pipeline",
+      "studio_domains": [
+        "three_d",
+        "vfx",
+        "sfx"
+      ],
+      "trigger": "Own source provenance, import settings, versions, receipts, hashes and cross-studio packaging.",
+      "route": "All three studios → receipts/provenance → Creative Studio or Effects Pipeline → verified handoff.",
+      "related_templates": [
+        "templates/ASSET-IMPORT-CHECKLIST.md",
+        "templates/ASSET-PROVENANCE-REGISTER.csv"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-asset-pipeline-engineer/SKILL.md"
+    },
+    {
+      "id": "roblox-blender-creature",
+      "skill_path": "roblox-blender-creature/SKILL.md",
+      "title": "Blender and 3D",
+      "studio_domains": [
+        "three_d"
+      ],
+      "trigger": "Model and prepare original creatures/pets with safe scene handling, topology and export checks.",
+      "route": "Blender source → selected mesh/rig export → GLB/FBX inspection → Roblox import.",
+      "related_templates": [
+        "templates/CHARACTER-ART-BRIEF.md",
+        "templates/ASSET-IMPORT-CHECKLIST.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-blender-creature/SKILL.md"
+    },
+    {
+      "id": "roblox-boss-defeat-game-feel",
+      "skill_path": "roblox-boss-defeat-game-feel/SKILL.md",
+      "title": "Combined event",
+      "studio_domains": [
+        "three_d",
+        "vfx",
+        "sfx"
+      ],
+      "trigger": "Coordinate boss defeat choreography, hit-confirmed VFX, SFX cues, camera beats and reward handoff.",
+      "route": "One event ID → Creative Studio → Effects Pipeline for persistent visual/audio timing → Review Studio.",
+      "related_templates": [
+        "templates/COMBAT-TUNING-SHEET.md",
+        "templates/VFX-REVIEW-LOOP.md",
+        "templates/AUDIO-CINEMATIC-CUE-SHEET.csv"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-boss-defeat-game-feel/SKILL.md"
+    },
+    {
+      "id": "roblox-character-artist",
+      "skill_path": "roblox-character-artist/SKILL.md",
+      "title": "Character and 3D",
+      "studio_domains": [
+        "three_d"
+      ],
+      "trigger": "Produce readable Roblox-ready characters, pets and NPC source assets with rig/import readiness.",
+      "route": "Character brief → Blender/3D source → Asset Pipeline → Roblox importer/rig QA.",
+      "related_templates": [
+        "templates/CHARACTER-ART-BRIEF.md",
+        "templates/ASSET-IMPORT-CHECKLIST.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-character-artist/SKILL.md"
+    },
+    {
+      "id": "roblox-chest-reward-reveal",
+      "skill_path": "roblox-chest-reward-reveal/SKILL.md",
+      "title": "Combined event and prop",
+      "studio_domains": [
+        "three_d",
+        "vfx",
+        "sfx"
+      ],
+      "trigger": "Build multipart chest props, lid/lock rigs and synchronize a satisfying reward reveal with VFX/SFX.",
+      "route": "Blender chest blockout → Creative Studio event package → server-owned reward handoff.",
+      "related_templates": [
+        "templates/CHARACTER-ART-BRIEF.md",
+        "templates/VFX-SFX-CUE-SHEET.csv",
+        "templates/AUDIO-CINEMATIC-CUE-SHEET.csv"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-chest-reward-reveal/SKILL.md"
+    },
+    {
+      "id": "roblox-custom-vfx",
+      "skill_path": "roblox-custom-vfx/SKILL.md",
+      "title": "VFX",
+      "studio_domains": [
+        "vfx"
+      ],
+      "trigger": "Design custom gameplay VFX with purposeful silhouette, timing, runtime ownership and cleanup.",
+      "route": "VFX Studio/recipe authoring → VFX runtime handoff → Review Studio.",
+      "related_templates": [
+        "templates/VFX-SFX-CUE-SHEET.csv",
+        "templates/VFX-REVIEW-LOOP.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-custom-vfx/SKILL.md"
+    },
+    {
+      "id": "roblox-cutscene-director",
+      "skill_path": "roblox-cutscene-director/SKILL.md",
+      "title": "Cinematics and combined asset",
+      "studio_domains": [
+        "three_d",
+        "vfx",
+        "sfx"
+      ],
+      "trigger": "Coordinate prop/character asset needs with cinematic visual/audio timing and Roblox cutscene lifecycle handoff.",
+      "route": "3D prop/character source + VFX/SFX cues → Creative Studio event bundle → in-game camera/animation validation.",
+      "related_templates": [
+        "templates/CUTSCENE-DESIGN-SHEET.md",
+        "templates/ANIMATION-BEAT-SHEET.csv",
+        "templates/AUDIO-CINEMATIC-CUE-SHEET.csv"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-cutscene-director/SKILL.md"
+    },
+    {
+      "id": "roblox-detailed-modeling",
+      "skill_path": "roblox-detailed-modeling/SKILL.md",
+      "title": "3D modeling",
+      "studio_domains": [
+        "three_d"
+      ],
+      "trigger": "Design detailed props, weapons, buildings, vehicles and meshes with silhouette, component and topology discipline.",
+      "route": "Model brief → Sculta source/Blender bridge → GLB inspection → Roblox import and LOD handoff.",
+      "related_templates": [
+        "templates/ASSET-IMPORT-CHECKLIST.md",
+        "templates/ASSET-PROVENANCE-REGISTER.csv"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-detailed-modeling/SKILL.md"
+    },
+    {
+      "id": "roblox-environment-lighting-artist",
+      "skill_path": "roblox-environment-lighting-artist/SKILL.md",
+      "title": "Environment lookdev",
+      "studio_domains": [
+        "three_d",
+        "vfx"
+      ],
+      "trigger": "Plan coherent lighting, atmosphere and post-processing for environment and asset presentation.",
+      "route": "Environment Art Brief → lookdev matrix → Roblox Lighting/Atmosphere handoff.",
+      "related_templates": [
+        "templates/ENVIRONMENT-LIGHTING-BRIEF.md",
+        "templates/PROCEDURAL-ENVIRONMENT-ART-BRIEF.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-environment-lighting-artist/SKILL.md"
+    },
+    {
+      "id": "roblox-layered-3d-vfx-pipeline",
+      "skill_path": "roblox-layered-3d-vfx-pipeline/SKILL.md",
+      "title": "Layered VFX and geometry",
+      "studio_domains": [
+        "three_d",
+        "vfx"
+      ],
+      "trigger": "Reconstruct a layered 3D VFX reference using Roblox-supported geometry, textures, emitters and depth cues.",
+      "route": "Layer inventory → 3D model/texture source + VFX assets → multi-angle Review Studio and Roblox runtime QA.",
+      "related_templates": [
+        "templates/LAYERED-VFX-LAYER-INVENTORY.md",
+        "templates/LAYERED-VFX-IMPORT-CHECKLIST.md",
+        "templates/LAYERED-VFX-REVIEW-MATRIX.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-layered-3d-vfx-pipeline/SKILL.md"
+    },
+    {
+      "id": "roblox-procedural-content-engineer",
+      "skill_path": "roblox-procedural-content-engineer/SKILL.md",
+      "title": "Procedural geometry/world",
+      "studio_domains": [
+        "three_d"
+      ],
+      "trigger": "Plan deterministic, seeded procedural geometry and constraint-checked world/prop placement.",
+      "route": "Generation spec → 3D Studio/backend preflight → seeded outputs/manifest → QA.",
+      "related_templates": [
+        "templates/PROCEDURAL-CONTENT-GENERATION-SPEC.md",
+        "templates/FOLIAGE-AND-ENVIRONMENT-LOD-PLAN.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-procedural-content-engineer/SKILL.md"
+    },
+    {
+      "id": "roblox-procedural-environment-lookdev",
+      "skill_path": "roblox-procedural-environment-lookdev/SKILL.md",
+      "title": "Procedural environments",
+      "studio_domains": [
+        "three_d",
+        "vfx"
+      ],
+      "trigger": "Translate floating-island and procedural-rendering techniques into Roblox terrain, foliage, materials, lighting, water and atmosphere.",
+      "route": "Environment Art Brief → Technique Mapping Matrix → 3D/Blender source → VFX accents → low-end performance handoff.",
+      "related_templates": [
+        "templates/PROCEDURAL-ENVIRONMENT-ART-BRIEF.md",
+        "templates/ENVIRONMENT-RENDERING-MAPPING-MATRIX.md",
+        "templates/FOLIAGE-AND-ENVIRONMENT-LOD-PLAN.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-procedural-environment-lookdev/SKILL.md"
+    },
+    {
+      "id": "roblox-quality-fiver",
+      "skill_path": "roblox-quality-fiver/SKILL.md",
+      "title": "3D/VFX visual quality",
+      "studio_domains": [
+        "three_d",
+        "vfx"
+      ],
+      "trigger": "Audit environment polish, mesh/material fidelity, lighting, composition and visible VFX quality.",
+      "route": "Fixed-view quality brief → GLB/PNG preview inspection → Review Studio comparison → target game QA.",
+      "related_templates": [
+        "templates/ENVIRONMENT-LIGHTING-BRIEF.md",
+        "templates/LAYERED-VFX-REVIEW-MATRIX.md",
+        "templates/ASSET-IMPORT-CHECKLIST.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-quality-fiver/SKILL.md"
+    },
+    {
+      "id": "roblox-sfx-designer",
+      "skill_path": "roblox-sfx-designer/SKILL.md",
+      "title": "SFX",
+      "studio_domains": [
+        "sfx"
+      ],
+      "trigger": "Design, synthesize and evaluate game sounds with transient/body/texture/tail roles and mix context.",
+      "route": "SFX Mix Plan → SFX Studio recipes/WAV telemetry → human audition → Roblox Audio API handoff.",
+      "related_templates": [
+        "templates/SFX-MIX-PLAN.md",
+        "templates/AUDIO-CINEMATIC-CUE-SHEET.csv"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-sfx-designer/SKILL.md"
+    },
+    {
+      "id": "roblox-sprite-art-director",
+      "skill_path": "roblox-sprite-art-director/SKILL.md",
+      "title": "Sprites and flipbooks",
+      "studio_domains": [
+        "vfx"
+      ],
+      "trigger": "Author consistent spritesheets/flipbooks with frame, alpha, atlas and runtime memory constraints.",
+      "route": "Sprite tech spec → VFX Studio flipbook → Review Studio frame/alpha check → Roblox emitter handoff.",
+      "related_templates": [
+        "templates/SPRITESHEET-TECH-SPEC.md",
+        "templates/VFX-REVIEW-LOOP.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-sprite-art-director/SKILL.md"
+    },
+    {
+      "id": "roblox-terrain-builder",
+      "skill_path": "roblox-terrain-builder/SKILL.md",
+      "title": "Terrain and environment",
+      "studio_domains": [
+        "three_d"
+      ],
+      "trigger": "Plan terrain sculpt, biome materials, water and terrain QA for Roblox worlds.",
+      "route": "Terrain Biome Spec → 3D/world handoff; voxel/terrain editing still requires Roblox Studio.",
+      "related_templates": [
+        "templates/TERRAIN-BIOME-SPEC.md",
+        "templates/PHYSICS-SYSTEM-DESIGN.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-terrain-builder/SKILL.md"
+    },
+    {
+      "id": "roblox-vfx-qa-engineer",
+      "skill_path": "roblox-vfx-qa-engineer/SKILL.md",
+      "title": "VFX QA",
+      "studio_domains": [
+        "vfx"
+      ],
+      "trigger": "Run evidence-based VFX inspection, compare revisions and enforce cleanup/performance review.",
+      "route": "VFX generation → Review Studio inspect/compare → focused patch → human/target-engine review.",
+      "related_templates": [
+        "templates/VFX-REVIEW-LOOP.md",
+        "templates/LAYERED-VFX-REVIEW-MATRIX.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-vfx-qa-engineer/SKILL.md"
+    },
+    {
+      "id": "roblox-audio-cinematic-director",
+      "skill_path": "roblox-audio-cinematic-director/SKILL.md",
+      "title": "SFX and audiovisual sync",
+      "studio_domains": [
+        "sfx",
+        "vfx"
+      ],
+      "trigger": "Coordinate sound cues with cinematic beats, spatial context and gameplay transitions.",
+      "route": "Audio cue sheet → SFX Studio → Creative Studio/Effects Pipeline timeline → human audition.",
+      "related_templates": [
+        "templates/AUDIO-CINEMATIC-CUE-SHEET.csv",
+        "templates/SFX-MIX-PLAN.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-audio-cinematic-director/SKILL.md"
+    },
+    {
+      "id": "roblox-spellcraft-game-feel",
+      "skill_path": "roblox-spellcraft-game-feel/SKILL.md",
+      "title": "Spell combat presentation",
+      "studio_domains": [
+        "vfx",
+        "sfx"
+      ],
+      "trigger": "Design expressive spell casting, confirmed-hit impact, target reactions and persistent spell-zone presentation.",
+      "route": "Spell beat sheet → VFX/SFX Studio → shared event ID/timeline → Review Studio; gameplay damage stays server-owned.",
+      "related_templates": [
+        "templates/SPELL-ABILITY-BEAT-SHEET.md",
+        "templates/SPELL-HIT-CONTRACT-AND-STATE-MACHINE.md",
+        "templates/SPELL-AREA-DENIAL-AND-REACTION-QA.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-spellcraft-game-feel/SKILL.md"
+    },
+    {
+      "id": "roblox-dash-game-feel",
+      "skill_path": "roblox-dash-game-feel/SKILL.md",
+      "title": "Movement presentation",
+      "studio_domains": [
+        "vfx",
+        "sfx"
+      ],
+      "trigger": "Make dashes feel fast through responsive movement design, animation timing, afterimages, speed lines, camera and audio cues.",
+      "route": "Dash Feel Tuning Sheet → VFX/SFX Studio → local presentation helper → performance/latency QA in Roblox.",
+      "related_templates": [
+        "templates/DASH-FEEL-TUNING-SHEET.md",
+        "templates/DASH-PRESENTATION-MATRIX.md",
+        "templates/DASH-MULTIPLAYER-PERFORMANCE-QA.md"
+      ],
+      "source_skill": "https://github.com/NexusDigitalStudioPK/roblox-studio-pro-skills/blob/feat/procedural-environment-spellcraft-skills/roblox-dash-game-feel/SKILL.md"
+    }
+  ]
+}

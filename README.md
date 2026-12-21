@@ -36,3 +36,13 @@ Read [Studios guide](studios/README.md), [agent skills](skills/README.md), and [
 ## Status
 
 Migration complete on `main`. All 67 unit tests, `scripts/validate_skills.py` and `scripts/validate_skill_behavior.py` pass. The 3D generator can use the Sculta CLI when installed; without it, it preserves the source script and reports `source_only` rather than pretending a model was generated. Standalone decoupling (removing optional Sculta CLI integration) and Roblox Studio runtime verification remain follow-up work.
+
+
+## Roblox specialist integration
+
+THE STUDIOS includes a routed library of 23 Roblox specialists for 3D modeling/Blender/environment, VFX/sprites/review, SFX/cinematics and combined spell/dash/game-event presentation. Start at [the skill index](skills/README.md), [the specialist router](skills/STUDIO-ROUTER.md), and [the machine-readable registry](skills/studio-specialist-registry.json). The skills are wired to local 3D, VFX, SFX, Creative, Effects Pipeline and Review entry points; live Roblox Studio editing/import/publishing still requires a separate connected Studio session.
+
+
+## Roblox specialist integration status
+
+The 23-specialist integration is proposed in [PR #2](https://github.com/NexusDigitalStudioPK/the-studios/pull/2). Registry, template and router structure has been rechecked. The first CI run exposed a setuptools package-data TOML syntax issue, which has been fixed. A follow-up run got past TOML parsing but reported existing repo-wide Ruff diagnostics and integration/review fixture failures as described in [progress.md](progress.md). The three missing routes in the new registry were also fixed after that run; a fresh CI run for the latest head is not yet available. Roblox Studio runtime/import checks remain unperformed.

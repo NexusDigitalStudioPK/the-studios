@@ -1,0 +1,2 @@
+animation_key,rig_type,action,beat_index,beat_name,animation_marker,planned_time_seconds,root_motion_owner,hitbox_active,visual_readability,sound_cue,transition_or_cancel,restore_state,device_notes,verified_in_studio,notes
+[action_key],[R6|R15|custom],[action],[1],[anticipation],[marker_name],[time],[server_or_animation],[no],[describe],[cue_key],[transition],[restore_previous_state],[mobile_gamepad_notes],[no],[notes]

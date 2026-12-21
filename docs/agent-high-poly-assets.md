@@ -120,3 +120,12 @@ Report:
 - checks actually run and any unresolved limitations.
 
 A deliverable is not complete merely because a script was written. The geometry must be evaluated, inspected, exported, and verified in the tools available to the agent.
+
+
+## Roblox-focused specialist routing and local Blender helpers
+
+For Roblox-specific hard-surface assets, multipart props, weapons and mesh import constraints, load `skills/roblox-detailed-modeling/SKILL.md` and `skills/roblox-asset-pipeline-engineer/SKILL.md`. For characters/creatures use `skills/roblox-character-artist/SKILL.md` or `skills/roblox-blender-creature/SKILL.md`; for rigs and animated props use `skills/roblox-animation-rig/SKILL.md`.
+
+Optional Blender-only helpers are in `studios/three_d/blender_helpers/`. They create named starter collections and export selected objects; they do not clear the scene, automatically sculpt/retopologize or prove Roblox import compatibility. Read that folder's README and inspect the scene/selection before running any script.
+
+The standalone 3D backend in THE STUDIOS generates a basic primitive GLB when the Sculta CLI is absent. Its manifest marks `standalone: true`; treat it as a prototype placeholder, not a high-poly deliverable. The existing 50 MB final-media rule and visual/topology/import gates still apply.

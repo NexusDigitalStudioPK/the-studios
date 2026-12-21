@@ -34,3 +34,14 @@ When `sculta` is not installed, `generate_model` parses the source script for pr
 See [GLB inspection and Roblox handoff](GLB_INSPECTION.md) for validation scope and research references.
 
 For a coordinated event with VFX and SFX, use [Sculta Creative Studio](../creative_studio.py) and its [agent skill](../../skills/sculta-creative-studio/SKILL.md).
+
+
+## Blender helper scripts
+
+Optional non-destructive examples live in `blender_helpers/`:
+
+- `generate_katana_blockout.py` creates a named katana blockout collection; it does not clear the scene or export automatically.
+- `build_chest_rig_anim.py` creates a multipart chest rig/animation example in a new collection; inspect hinge axes and weights before export.
+- `export_selected_fbx.py` and `export_selected_rig.py` export only selected mesh/armature objects, without clearing the scene or applying arbitrary transforms automatically.
+
+Run these inside Blender's Python environment (Text Editor/Python Console), not ordinary CPython. Review the scene, selected objects, scale, origins, armature and export settings manually. Exporting is not proof of Roblox import compatibility.
