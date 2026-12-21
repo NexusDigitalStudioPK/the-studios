@@ -283,7 +283,6 @@
       "should_trigger": false,
       "competing_skill": "sculta-vfx-sfx-review"
     },
-
     {
       "id": "creative-01",
       "prompt": "Build a complete boss-death package with a 3D trophy, VFX burst and synchronized sound",
@@ -479,6 +478,650 @@
       "expected_skill": "sculta-vfx-studio",
       "should_trigger": false,
       "competing_skill": "sculta-vfx-sfx-review"
+    },
+    {
+      "id": "aianimevfx-01",
+      "expected_skill": "roblox-ai-anime-vfx",
+      "prompt": "Make an original 16-frame anime-style sword impact flipbook with transparent alpha.",
+      "should_trigger": true,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "aianimevfx-02",
+      "expected_skill": "roblox-ai-anime-vfx",
+      "prompt": "Create a stylized 2D/2.5D magic attack sprite atlas for Roblox.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "aianimevfx-03",
+      "expected_skill": "roblox-ai-anime-vfx",
+      "prompt": "Build a high-poly 3D katana mesh in Blender.",
+      "should_trigger": false,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "aianimevfx-04",
+      "expected_skill": "roblox-ai-anime-vfx",
+      "prompt": "Synthesize and mix a footstep WAV.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "aivfxeffectforge-01",
+      "expected_skill": "roblox-ai-vfx-effect-forge",
+      "prompt": "Turn this reference into original layered Roblox VFX and export the atlas plus configuration.",
+      "should_trigger": true,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "aivfxeffectforge-02",
+      "expected_skill": "roblox-ai-vfx-effect-forge",
+      "prompt": "Create a procedural fallback for a portal effect and iterate its visual read.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "aivfxeffectforge-03",
+      "expected_skill": "roblox-ai-vfx-effect-forge",
+      "prompt": "Make a detailed creature mesh and UV unwrap it.",
+      "should_trigger": false,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "aivfxeffectforge-04",
+      "expected_skill": "roblox-ai-vfx-effect-forge",
+      "prompt": "Write a layered explosion sound recipe and export audio.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "animationrig-01",
+      "expected_skill": "roblox-animation-rig",
+      "prompt": "Rig a multipart chest lid and author the opening animation beats for Roblox.",
+      "should_trigger": true,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "animationrig-02",
+      "expected_skill": "roblox-animation-rig",
+      "prompt": "Prepare an R15-compatible prop/character animation handoff from Blender.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "animationrig-03",
+      "expected_skill": "roblox-animation-rig",
+      "prompt": "Create a rock material with PBR textures only.",
+      "should_trigger": false,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "animationrig-04",
+      "expected_skill": "roblox-animation-rig",
+      "prompt": "Design a thunder sound effect with WAV stems.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "assetpipelineengineer-01",
+      "expected_skill": "roblox-asset-pipeline-engineer",
+      "prompt": "Audit these GLB, PNG and WAV assets for provenance, import settings, manifests and checksums.",
+      "should_trigger": true,
+      "competing_skill": "roblox-custom-vfx"
+    },
+    {
+      "id": "assetpipelineengineer-02",
+      "expected_skill": "roblox-asset-pipeline-engineer",
+      "prompt": "Package the model, flipbook and sound together without overwriting the source masters.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "assetpipelineengineer-03",
+      "expected_skill": "roblox-asset-pipeline-engineer",
+      "prompt": "Create a new fire particle effect from scratch.",
+      "should_trigger": false,
+      "competing_skill": "roblox-custom-vfx"
+    },
+    {
+      "id": "assetpipelineengineer-04",
+      "expected_skill": "roblox-asset-pipeline-engineer",
+      "prompt": "Write a new sound design recipe only.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "blendercreature-01",
+      "expected_skill": "roblox-blender-creature",
+      "prompt": "Create an original stylized creature/pet mesh in Blender and prepare its Roblox import.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sprite-art-director"
+    },
+    {
+      "id": "blendercreature-02",
+      "expected_skill": "roblox-blender-creature",
+      "prompt": "Clean and export a rigged fantasy companion model from Blender.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "blendercreature-03",
+      "expected_skill": "roblox-blender-creature",
+      "prompt": "Make a 4x4 2D explosion spritesheet.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sprite-art-director"
+    },
+    {
+      "id": "blendercreature-04",
+      "expected_skill": "roblox-blender-creature",
+      "prompt": "Synthesize a magical pickup sound.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "bossdefeatgamefeel-01",
+      "expected_skill": "roblox-boss-defeat-game-feel",
+      "prompt": "Coordinate a boss death pose, camera beat, impact VFX, audio stinger and reward handoff.",
+      "should_trigger": true,
+      "competing_skill": "roblox-combat-systems-engineer"
+    },
+    {
+      "id": "bossdefeatgamefeel-02",
+      "expected_skill": "roblox-boss-defeat-game-feel",
+      "prompt": "Design the complete boss-defeat payoff across geometry, VFX and SFX.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "bossdefeatgamefeel-03",
+      "expected_skill": "roblox-boss-defeat-game-feel",
+      "prompt": "Implement boss hitboxes, damage and aggro rules only.",
+      "should_trigger": false,
+      "competing_skill": "roblox-combat-systems-engineer"
+    },
+    {
+      "id": "bossdefeatgamefeel-04",
+      "expected_skill": "roblox-boss-defeat-game-feel",
+      "prompt": "Create a single isolated whoosh WAV with no event timing.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "characterartist-01",
+      "expected_skill": "roblox-character-artist",
+      "prompt": "Create a Roblox-ready fantasy pet character with a readable silhouette and rig-ready parts.",
+      "should_trigger": true,
+      "competing_skill": "roblox-animation-rig"
+    },
+    {
+      "id": "characterartist-02",
+      "expected_skill": "roblox-character-artist",
+      "prompt": "Prepare an original NPC character art brief, mesh and import checklist.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sprite-art-director"
+    },
+    {
+      "id": "characterartist-03",
+      "expected_skill": "roblox-character-artist",
+      "prompt": "Animate a hinged chest lid and retarget the rig.",
+      "should_trigger": false,
+      "competing_skill": "roblox-animation-rig"
+    },
+    {
+      "id": "characterartist-04",
+      "expected_skill": "roblox-character-artist",
+      "prompt": "Make a transparent flame flipbook.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sprite-art-director"
+    },
+    {
+      "id": "chestrewardreveal-01",
+      "expected_skill": "roblox-chest-reward-reveal",
+      "prompt": "Build a multipart treasure chest prop and stage a synchronized opening/reward reveal.",
+      "should_trigger": true,
+      "competing_skill": "roblox-inventory-systems-engineer"
+    },
+    {
+      "id": "chestrewardreveal-02",
+      "expected_skill": "roblox-chest-reward-reveal",
+      "prompt": "Coordinate lid animation, reveal light, particles, sound and the secure loot-claim handoff.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "chestrewardreveal-03",
+      "expected_skill": "roblox-chest-reward-reveal",
+      "prompt": "Write the server inventory transaction for chest rewards only.",
+      "should_trigger": false,
+      "competing_skill": "roblox-inventory-systems-engineer"
+    },
+    {
+      "id": "chestrewardreveal-04",
+      "expected_skill": "roblox-chest-reward-reveal",
+      "prompt": "Create a standalone wood creak WAV with no chest asset or reveal sequencing.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "customvfx-01",
+      "expected_skill": "roblox-custom-vfx",
+      "prompt": "Create a stylized fire slash effect with a trail, impact flash and cleanup lifecycle.",
+      "should_trigger": true,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "customvfx-02",
+      "expected_skill": "roblox-custom-vfx",
+      "prompt": "Design custom Roblox gameplay particles and their trigger/ownership contract.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "customvfx-03",
+      "expected_skill": "roblox-custom-vfx",
+      "prompt": "Model a detailed low-poly hammer as a GLB.",
+      "should_trigger": false,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "customvfx-04",
+      "expected_skill": "roblox-custom-vfx",
+      "prompt": "Create a procedural laser WAV.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "cutscenedirector-01",
+      "expected_skill": "roblox-cutscene-director",
+      "prompt": "Plan a short intro cutscene with camera beats, character animation, prop reveal and synced audio.",
+      "should_trigger": true,
+      "competing_skill": "roblox-combat-systems-engineer"
+    },
+    {
+      "id": "cutscenedirector-02",
+      "expected_skill": "roblox-cutscene-director",
+      "prompt": "Coordinate a cinematic portal transition and restore player controls safely afterward.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "cutscenedirector-03",
+      "expected_skill": "roblox-cutscene-director",
+      "prompt": "Create only a single enemy hitbox and server damage system.",
+      "should_trigger": false,
+      "competing_skill": "roblox-combat-systems-engineer"
+    },
+    {
+      "id": "cutscenedirector-04",
+      "expected_skill": "roblox-cutscene-director",
+      "prompt": "Create a standalone UI confirmation chime.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "detailedmodeling-01",
+      "expected_skill": "roblox-detailed-modeling",
+      "prompt": "Model a detailed fantasy sword with guard, blade, grip and named components.",
+      "should_trigger": true,
+      "competing_skill": "roblox-custom-vfx"
+    },
+    {
+      "id": "detailedmodeling-02",
+      "expected_skill": "roblox-detailed-modeling",
+      "prompt": "Create a multipart building prop with scale, material, collision and LOD plans.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "detailedmodeling-03",
+      "expected_skill": "roblox-detailed-modeling",
+      "prompt": "Create a particle flipbook for a magic explosion.",
+      "should_trigger": false,
+      "competing_skill": "roblox-custom-vfx"
+    },
+    {
+      "id": "detailedmodeling-04",
+      "expected_skill": "roblox-detailed-modeling",
+      "prompt": "Mix a footstep and ambient sound set.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "environmentlightingartist-01",
+      "expected_skill": "roblox-environment-lighting-artist",
+      "prompt": "Art-direct an alien island's sun direction, sky, Atmosphere, shadows and bloom.",
+      "should_trigger": true,
+      "competing_skill": "roblox-procedural-content-engineer"
+    },
+    {
+      "id": "environmentlightingartist-02",
+      "expected_skill": "roblox-environment-lighting-artist",
+      "prompt": "Tune Lighting and atmosphere so a forest route remains readable at mobile quality.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "environmentlightingartist-03",
+      "expected_skill": "roblox-environment-lighting-artist",
+      "prompt": "Generate a procedural forest placement algorithm and seed.",
+      "should_trigger": false,
+      "competing_skill": "roblox-procedural-content-engineer"
+    },
+    {
+      "id": "environmentlightingartist-04",
+      "expected_skill": "roblox-environment-lighting-artist",
+      "prompt": "Create a waterfall splash sound WAV only.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "layered3dvfxpipeline-01",
+      "expected_skill": "roblox-layered-3d-vfx-pipeline",
+      "prompt": "Rebuild this layered Unreal Niagara explosion as Roblox meshes, Beams, textures and particles.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sprite-art-director"
+    },
+    {
+      "id": "layered3dvfxpipeline-02",
+      "expected_skill": "roblox-layered-3d-vfx-pipeline",
+      "prompt": "Separate a spell effect into depth layers and validate it from several camera angles.",
+      "should_trigger": true,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "layered3dvfxpipeline-03",
+      "expected_skill": "roblox-layered-3d-vfx-pipeline",
+      "prompt": "Create a flat 4x4 particle spritesheet only.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sprite-art-director"
+    },
+    {
+      "id": "layered3dvfxpipeline-04",
+      "expected_skill": "roblox-layered-3d-vfx-pipeline",
+      "prompt": "Build a low-poly chest mesh without any VFX layers.",
+      "should_trigger": false,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "proceduralcontentengineer-01",
+      "expected_skill": "roblox-procedural-content-engineer",
+      "prompt": "Create a deterministic seeded prop scatter with slope, spacing and exclusion constraints.",
+      "should_trigger": true,
+      "competing_skill": "roblox-terrain-builder"
+    },
+    {
+      "id": "proceduralcontentengineer-02",
+      "expected_skill": "roblox-procedural-content-engineer",
+      "prompt": "Design a reproducible procedural dungeon room generator and evaluate seed diversity.",
+      "should_trigger": true,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "proceduralcontentengineer-03",
+      "expected_skill": "roblox-procedural-content-engineer",
+      "prompt": "Hand-sculpt the terrain and paint biome materials directly in Roblox Studio.",
+      "should_trigger": false,
+      "competing_skill": "roblox-terrain-builder"
+    },
+    {
+      "id": "proceduralcontentengineer-04",
+      "expected_skill": "roblox-procedural-content-engineer",
+      "prompt": "Model one fixed handcrafted sword with no procedural generation.",
+      "should_trigger": false,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "proceduralenvironmentlookdev-01",
+      "expected_skill": "roblox-procedural-environment-lookdev",
+      "prompt": "Polish a procedural floating island with cliff displacement, foliage clusters, waterfall flow, fog and light rays.",
+      "should_trigger": true,
+      "competing_skill": "roblox-procedural-content-engineer"
+    },
+    {
+      "id": "proceduralenvironmentlookdev-02",
+      "expected_skill": "roblox-procedural-environment-lookdev",
+      "prompt": "Translate a Three.js environment rendering stack into supported Roblox materials, TerrainDetail, Atmosphere and post effects.",
+      "should_trigger": true,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "proceduralenvironmentlookdev-03",
+      "expected_skill": "roblox-procedural-environment-lookdev",
+      "prompt": "Design a seeded dungeon-room generator without environment look development.",
+      "should_trigger": false,
+      "competing_skill": "roblox-procedural-content-engineer"
+    },
+    {
+      "id": "proceduralenvironmentlookdev-04",
+      "expected_skill": "roblox-procedural-environment-lookdev",
+      "prompt": "Create a single 3D katana prop with no environment.",
+      "should_trigger": false,
+      "competing_skill": "roblox-detailed-modeling"
+    },
+    {
+      "id": "qualityfiver-01",
+      "expected_skill": "roblox-quality-fiver",
+      "prompt": "Audit this forest map's materials, lighting, atmosphere, composition and visual polish.",
+      "should_trigger": true,
+      "competing_skill": "roblox-procedural-environment-lookdev"
+    },
+    {
+      "id": "qualityfiver-02",
+      "expected_skill": "roblox-quality-fiver",
+      "prompt": "Review this environment's lighting/shadows and identify the highest-value visual defects.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "qualityfiver-03",
+      "expected_skill": "roblox-quality-fiver",
+      "prompt": "Generate a new procedural biome and scatter all its trees.",
+      "should_trigger": false,
+      "competing_skill": "roblox-procedural-environment-lookdev"
+    },
+    {
+      "id": "qualityfiver-04",
+      "expected_skill": "roblox-quality-fiver",
+      "prompt": "Synthesize an explosion WAV and inspect its frequency spectrum.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "sfxdesigner-01",
+      "expected_skill": "roblox-sfx-designer",
+      "prompt": "Design a layered laser sound with transient, body, texture and tail, then evaluate clipping and loudness.",
+      "should_trigger": true,
+      "competing_skill": "roblox-ai-anime-vfx"
+    },
+    {
+      "id": "sfxdesigner-02",
+      "expected_skill": "roblox-sfx-designer",
+      "prompt": "Create several deterministic impact WAV variations and define their mix/attenuation plan.",
+      "should_trigger": true,
+      "competing_skill": "roblox-character-artist"
+    },
+    {
+      "id": "sfxdesigner-03",
+      "expected_skill": "roblox-sfx-designer",
+      "prompt": "Make a transparent fire flipbook and inspect its alpha channel.",
+      "should_trigger": false,
+      "competing_skill": "roblox-ai-anime-vfx"
+    },
+    {
+      "id": "sfxdesigner-04",
+      "expected_skill": "roblox-sfx-designer",
+      "prompt": "Build a high-poly character mesh and rig.",
+      "should_trigger": false,
+      "competing_skill": "roblox-character-artist"
+    },
+    {
+      "id": "spriteartdirector-01",
+      "expected_skill": "roblox-sprite-art-director",
+      "prompt": "Create a seamless 4x4 magic flipbook atlas with alpha and documented frame rate/grid.",
+      "should_trigger": true,
+      "competing_skill": "roblox-layered-3d-vfx-pipeline"
+    },
+    {
+      "id": "spriteartdirector-02",
+      "expected_skill": "roblox-sprite-art-director",
+      "prompt": "Review sprite frame order, atlas gutters, alpha fringes and flipbook playback budget.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "spriteartdirector-03",
+      "expected_skill": "roblox-sprite-art-director",
+      "prompt": "Rebuild a layered 3D Niagara effect using multiple MeshParts.",
+      "should_trigger": false,
+      "competing_skill": "roblox-layered-3d-vfx-pipeline"
+    },
+    {
+      "id": "spriteartdirector-04",
+      "expected_skill": "roblox-sprite-art-director",
+      "prompt": "Synthesize a WAV boom and mix the layers.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "terrainbuilder-01",
+      "expected_skill": "roblox-terrain-builder",
+      "prompt": "Plan a Roblox mountain biome with terrain materials, water, slope transitions and traversable paths.",
+      "should_trigger": true,
+      "competing_skill": "roblox-character-artist"
+    },
+    {
+      "id": "terrainbuilder-02",
+      "expected_skill": "roblox-terrain-builder",
+      "prompt": "Create a terrain biome spec and terrain water treatment for a floating island.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sprite-art-director"
+    },
+    {
+      "id": "terrainbuilder-03",
+      "expected_skill": "roblox-terrain-builder",
+      "prompt": "Make a rigged humanoid character mesh in Blender.",
+      "should_trigger": false,
+      "competing_skill": "roblox-character-artist"
+    },
+    {
+      "id": "terrainbuilder-04",
+      "expected_skill": "roblox-terrain-builder",
+      "prompt": "Create a magic particle flipbook only.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sprite-art-director"
+    },
+    {
+      "id": "vfxqaengineer-01",
+      "expected_skill": "roblox-vfx-qa-engineer",
+      "prompt": "Inspect this VFX PNG atlas for alpha, frame consistency, loop seam and visual defects, then compare revisions.",
+      "should_trigger": true,
+      "competing_skill": "roblox-custom-vfx"
+    },
+    {
+      "id": "vfxqaengineer-02",
+      "expected_skill": "roblox-vfx-qa-engineer",
+      "prompt": "Run an evidence-based generate-inspect-critique-patch-rerender loop on the VFX effect.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "vfxqaengineer-03",
+      "expected_skill": "roblox-vfx-qa-engineer",
+      "prompt": "Create a fresh visual effect from a concept with no review or QA request.",
+      "should_trigger": false,
+      "competing_skill": "roblox-custom-vfx"
+    },
+    {
+      "id": "vfxqaengineer-04",
+      "expected_skill": "roblox-vfx-qa-engineer",
+      "prompt": "Mix and export a WAV sound effect only.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "audiocinematicdirector-01",
+      "expected_skill": "roblox-audio-cinematic-director",
+      "prompt": "Synchronize a cinematic sequence's audio cues to camera/animation beats and mix transitions.",
+      "should_trigger": true,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "audiocinematicdirector-02",
+      "expected_skill": "roblox-audio-cinematic-director",
+      "prompt": "Design the audio cue plan for a boss intro, attack and death sequence with timing and spatialization.",
+      "should_trigger": true,
+      "competing_skill": "roblox-ai-vfx-effect-forge"
+    },
+    {
+      "id": "audiocinematicdirector-03",
+      "expected_skill": "roblox-audio-cinematic-director",
+      "prompt": "Create a flipbook texture for the boss's magical projectile only.",
+      "should_trigger": false,
+      "competing_skill": "roblox-sfx-designer"
+    },
+    {
+      "id": "audiocinematicdirector-04",
+      "expected_skill": "roblox-audio-cinematic-director",
+      "prompt": "Design a standalone footstep sound without cinematic/event cue timing.",
+      "should_trigger": false,
+      "competing_skill": "roblox-ai-vfx-effect-forge"
+    },
+    {
+      "id": "spellcraftgamefeel-01",
+      "expected_skill": "roblox-spellcraft-game-feel",
+      "prompt": "Make a fire spell feel powerful with cast commitment, projectile telegraph, server-confirmed impact and target reaction.",
+      "should_trigger": true,
+      "competing_skill": "roblox-custom-vfx"
+    },
+    {
+      "id": "spellcraftgamefeel-02",
+      "expected_skill": "roblox-spellcraft-game-feel",
+      "prompt": "Design a persistent ice wall spell with bounded zone ticks, visible counterplay and coordinated VFX/SFX.",
+      "should_trigger": true,
+      "competing_skill": "roblox-combat-systems-engineer"
+    },
+    {
+      "id": "spellcraftgamefeel-03",
+      "expected_skill": "roblox-spellcraft-game-feel",
+      "prompt": "Create a fireball flipbook asset only; do not design the ability mechanics.",
+      "should_trigger": false,
+      "competing_skill": "roblox-custom-vfx"
+    },
+    {
+      "id": "spellcraftgamefeel-04",
+      "expected_skill": "roblox-spellcraft-game-feel",
+      "prompt": "Implement a generic hitbox/damage system without spell casting or magic presentation.",
+      "should_trigger": false,
+      "competing_skill": "roblox-combat-systems-engineer"
+    },
+    {
+      "id": "dashgamefeel-01",
+      "expected_skill": "roblox-dash-game-feel",
+      "prompt": "My dash is fast but feels like ice sliding; improve input response, launch pose, afterimages, camera and audio.",
+      "should_trigger": true,
+      "competing_skill": "roblox-character-artist"
+    },
+    {
+      "id": "dashgamefeel-02",
+      "expected_skill": "roblox-dash-game-feel",
+      "prompt": "Profile and reduce afterimage transparency cost while making dash direction read clearly in multiplayer.",
+      "should_trigger": true,
+      "competing_skill": "roblox-spellcraft-game-feel"
+    },
+    {
+      "id": "dashgamefeel-03",
+      "expected_skill": "roblox-dash-game-feel",
+      "prompt": "Create a character's high-poly 3D model and export FBX.",
+      "should_trigger": false,
+      "competing_skill": "roblox-character-artist"
+    },
+    {
+      "id": "dashgamefeel-04",
+      "expected_skill": "roblox-dash-game-feel",
+      "prompt": "Design a charge-up spell with persistent area denial.",
+      "should_trigger": false,
+      "competing_skill": "roblox-spellcraft-game-feel"
     }
   ]
 }
