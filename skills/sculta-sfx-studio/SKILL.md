@@ -1,6 +1,6 @@
 ---
 name: sculta-sfx-studio
-description: Create procedural game sound effects as actual WAV assets with Sculta's SFX Studio, including impacts, explosions, lasers, whooshes, magic, powerups, pickups, footsteps and electricity; export Roblox's modern Audio API wiring.
+description: Create procedural game sound effects as actual WAV assets with Sculta's SFX Studio, including impacts, explosions, lasers, whooshes, magic, powerups, pickups, footsteps, electricity, shield hits, coins, sword slashes, ricochets, poison, water splashes, heals, gunshots and UI confirmations; export Roblox's modern Audio API wiring.
 ---
 
 # Sculta SFX Studio
@@ -13,7 +13,7 @@ Generate a real PCM audio file:
 python3 -m studios.sfx.sfx_studio generate --preset impact --sample-rate 44100 --seed 7 --output-dir output/sfx/impact
 ```
 
-Presets: `laser`, `explosion`, `impact`, `whoosh`, `magic`, `powerup`, `pickup`, `footstep`, `electric`.
+Presets: `laser`, `explosion`, `impact`, `whoosh`, `magic`, `powerup`, `pickup`, `footstep`, `electric`, `shield_hit`, `coin`, `sword_slash`, `ricochet`, `poison`, `water_splash`, `heal`, `gunshot`, `ui_confirm`.
 
 The tool writes a mono 16-bit PCM `.wav` and a JSON metadata sidecar. Set `--duration`, `--volume`, `--sample-rate` and `--seed` to create variations.
 

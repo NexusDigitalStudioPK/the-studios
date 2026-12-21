@@ -18,7 +18,6 @@ This folder contains portable Agent Skills. Each skill is a focused, reusable wo
 |---|---|---|
 | [sculta-3d-studio](sculta-3d-studio/SKILL.md) | Parametric/hard-surface geometry, strict checks and exports | Unsupported organic sculpting |
 | [sculta-high-poly-asset](sculta-high-poly-asset/SKILL.md) | Dense props, multi-part scenes, high-poly planning and optimization | Claims of unlimited native sculpt capability |
-| [sculta-sculpt-studio](sculta-sculpt-studio/SKILL.md) | Capability-gated sculpt, displacement, UV, baking and LOD workflows | Assuming unfinished APIs exist |
 
 ### VFX, SFX and review
 | Skill | Use it for | Not for |
@@ -29,13 +28,11 @@ This folder contains portable Agent Skills. Each skill is a focused, reusable wo
 | [sculta-universal-sfx-mcp](sculta-universal-sfx-mcp/SKILL.md) | Engine-neutral SFX recipe authoring via headless MCP | Human studio UI workflow |
 | [sculta-vfx-sfx-review](sculta-vfx-sfx-review/SKILL.md) | Evidence-based inspection, patching and before/after comparison | Human approval or target-engine approval by proxy |
 | [sculta-effects-human-studio](sculta-effects-human-studio/SKILL.md) | Human artist UI, imports, timeline editing, audition and export | Agent-only MCP orchestration |
-| [sculta-bloxbot-effects](sculta-bloxbot-effects/SKILL.md) | Bloxbot integration and shared Effects MCP entry point | General effects production instructions duplicated from pipeline |
 
 ### Integration and skill maintenance
 | Skill | Use it for | Not for |
 |---|---|---|
 | [sculta-engine-handoff](sculta-engine-handoff/SKILL.md) | Translating verified assets into Roblox/Unity/Unreal/Godot/web handoff and integration checks | Claiming in-engine tests without executing them |
-| [sculta-agent-chrome](sculta-agent-chrome/SKILL.md) | Isolated persistent browser research/automation | Controlling the user's normal browser |
 | [sculta-skill-engineering](sculta-skill-engineering/SKILL.md) | Auditing, authoring, testing and iteratively refining this skill library | Generating a skill from generic assumptions alone |
 
 ## Routing rules
@@ -43,7 +40,7 @@ This folder contains portable Agent Skills. Each skill is a focused, reusable wo
 1. Start with the narrowest skill matching the user's actual deliverable.
 2. Use a planning/orchestration skill only when the task spans multiple production domains.
 3. Load specialist skills only for the stages actually required.
-4. The Effects Pipeline is the single source of truth for shared VFX/SFX project operations; Bloxbot skill adds only its integration-specific setup.
+4. The Effects Pipeline is the single source of truth for shared VFX/SFX project operations.
 5. The review skill reports evidence; it cannot approve for a human or substitute for target-engine testing.
 6. If the task is ambiguous, ask for the one missing production-critical detail rather than loading every skill.
 7. Do not create a new skill if an existing skill can be improved without broadening its purpose.

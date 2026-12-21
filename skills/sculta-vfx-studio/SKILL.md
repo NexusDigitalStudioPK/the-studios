@@ -1,6 +1,6 @@
 ---
 name: sculta-vfx-studio
-description: Generate procedural game VFX assets with Sculta's VFX Studio: transparent animated flipbook textures, effect manifests, layered bursts, fire, smoke, explosions, magic, energy and lightning.
+description: Generate procedural game VFX assets with Sculta's VFX Studio: transparent animated flipbook textures, effect manifests, layered bursts, fire, smoke, explosions, magic, energy, lightning, spark, muzzle_flash, heal, shield, poison, water_splash and dust.
 ---
 
 # Sculta VFX Studio
@@ -13,7 +13,7 @@ Generate actual asset files:
 python3 -m studios.vfx.vfx_studio generate --preset explosion --frames 16 --resolution 128 --columns 4 --fps 24 --seed 7 --engine generic --output-dir output/vfx/explosion
 ```
 
-Presets: `fire`, `explosion`, `impact`, `smoke`, `energy`, `magic`, `portal`, `lightning`, `spark`. The tool writes an RGBA flipbook PNG and `effect.json`; `--engine roblox` also writes an `EffectConfig.lua` scaffold. Target labels for Unity and Unreal provide integration-oriented settings, not native project files.
+Presets: `fire`, `explosion`, `impact`, `smoke`, `energy`, `magic`, `portal`, `lightning`, `spark`, `muzzle_flash`, `heal`, `shield`, `poison`, `water_splash`, `dust`. The tool writes an RGBA flipbook PNG and `effect.json`; `--engine roblox` also writes an `EffectConfig.lua` scaffold. Target labels for Unity and Unreal provide integration-oriented settings, not native project files.
 
 ## Production rules
 
