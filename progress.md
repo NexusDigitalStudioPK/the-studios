@@ -58,3 +58,20 @@ The files have been copied into the destination Git tree. The first GitHub Actio
 - Short generated SFX cannot meet the 50 MB final-media rule with the current 20-second limit. Creative Studio rejects short SFX bundles before writing partial assets. Do not pad media.
 - Spell/dash skills document the gameplay handoff; THE STUDIOS helpers do not change hitboxes, damage, velocity, cooldowns, live places or Roblox publishing.
 
+
+
+## Latest CI findings for Roblox specialist PR #2
+
+- [x] Fixed the package-data TOML syntax so quoted dotted package names are valid keys.
+- [x] Fixed the new specialist registry router omissions for `roblox-ai-vfx-effect-forge`, `roblox-asset-pipeline-engineer` and `roblox-quality-fiver`.
+- [x] Rechecked all 23 registry entries: every specialist SKILL.md exists, every associated template exists, and each specialist ID is present in `skills/STUDIO-ROUTER.md`.
+- [x] Confirmed the environment scatter and dash presentation helpers are present and the registry test checks their non-destructive/cosmetic boundaries.
+- [ ] Re-run CI after the latest router/helper fixes; the GitHub connector has not returned a new workflow run for the latest head yet.
+
+### What the first PR CI run actually reported
+
+Run `50846778324` was triggered before the latest router fix. On that earlier head it reported 114 tests with 4 failures and 2 errors. Three registry failures were caused by the missing route entries listed above and have been fixed. The remaining failures/errors were in existing integration/review tests: the template render test did not create its expected layers; review audio used a `/tmp` path rejected by the repository workspace-confinement check; and review texture inspection rejected an invalid PNG lacking an IHDR header. These tests/fixtures are not present as tracked files on this branch, so their source could not be reconciled here. Do not weaken path confinement or PNG validation to bypass those errors.
+
+The same run's lint job reported 211 Ruff diagnostics across the existing Python source tree, including unused imports, import sorting, unused variables and bugbear checks. These affect existing source files and were not caused by the newly added Markdown/JSON/Luau specialists. Do not blanket-disable Ruff or silently claim lint passed. The repo-wide lint baseline needs a separate focused cleanup.
+
+No live Roblox Studio import, playtest, target-device profiling or publication has been performed. The PR is open and unmerged.
