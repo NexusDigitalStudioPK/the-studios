@@ -49,7 +49,7 @@
     },
     {
       "name": "crystal-release",
-      "preset": "ice_burst",
+      "preset": "energy",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -91,7 +91,7 @@
     },
     {
       "name": "ice-release",
-      "preset": "ice",
+      "preset": "magic",
       "duration": 0.4,
       "sample_rate": 44100,
       "seed": 32,
@@ -101,7 +101,7 @@
     },
     {
       "name": "crystal-tail",
-      "preset": "ricochet",
+      "preset": "impact",
       "duration": 0.52,
       "sample_rate": 44100,
       "seed": 45,

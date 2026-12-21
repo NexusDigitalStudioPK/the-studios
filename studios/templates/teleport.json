@@ -63,7 +63,7 @@
   "sfx": [
     {
       "name": "phase-shift",
-      "preset": "teleport",
+      "preset": "magic",
       "duration": 1.0,
       "sample_rate": 44100,
       "seed": 7,

@@ -19,7 +19,7 @@
   "vfx": [
     {
       "name": "resurrection-core",
-      "preset": "heal",
+      "preset": "magic",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -81,7 +81,7 @@
   "sfx": [
     {
       "name": "restoration-bed",
-      "preset": "heal",
+      "preset": "magic",
       "duration": 1.05,
       "sample_rate": 44100,
       "seed": 19,

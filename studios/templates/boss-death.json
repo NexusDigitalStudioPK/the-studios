@@ -77,7 +77,7 @@
   "sfx": [
     {
       "name": "death-sting",
-      "preset": "death",
+      "preset": "impact",
       "duration": 1.35,
       "sample_rate": 44100,
       "seed": 7,

@@ -37,6 +37,21 @@ class SfxStudioTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             synthesize("explosion", 0.01)
 
+    def test_dev_mode_bypasses_final_media_floor(self):
+        import os
+        from unittest.mock import patch
+        from studios import media_policy
+        # Patch IS_DEV_MODE directly so minimum_duration_seconds and
+        # validate_final_media observe dev mode without touching env vars.
+        with patch.object(media_policy, "IS_DEV_MODE", True):
+            self.assertTrue(media_policy.IS_DEV_MODE)
+            # Dev mode minimum duration is 1 byte / rate, not 50MB floor
+            duration = media_policy.minimum_duration_seconds(44100)
+            self.assertLess(duration, 1.0, "dev mode should reduce minimum duration drastically")
+            # Undersized file should pass in dev mode
+            result = media_policy.validate_final_media(__file__, "test", minimum_bytes=1)
+            self.assertEqual(result["status"], "pass")
+
 
 if __name__ == "__main__":
     unittest.main()

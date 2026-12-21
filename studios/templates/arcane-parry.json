@@ -19,7 +19,7 @@
   "vfx": [
     {
       "name": "guard-rune",
-      "preset": "shield",
+      "preset": "impact",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -91,7 +91,7 @@
     },
     {
       "name": "blade-catch",
-      "preset": "shield_block",
+      "preset": "impact",
       "duration": 0.34,
       "sample_rate": 44100,
       "seed": 32,

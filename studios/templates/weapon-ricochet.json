@@ -19,7 +19,7 @@
   "vfx": [
     {
       "name": "incoming-streak",
-      "preset": "projectile_trail",
+      "preset": "spark",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -76,7 +76,7 @@
     },
     {
       "name": "metal-contact",
-      "preset": "impact_metal",
+      "preset": "impact",
       "duration": 0.28,
       "sample_rate": 44100,
       "seed": 32,
@@ -86,7 +86,7 @@
     },
     {
       "name": "ricochet-ping",
-      "preset": "ricochet",
+      "preset": "impact",
       "duration": 0.62,
       "sample_rate": 44100,
       "seed": 45,

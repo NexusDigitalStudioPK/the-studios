@@ -34,7 +34,7 @@
     },
     {
       "name": "projectile-trail",
-      "preset": "projectile_trail",
+      "preset": "spark",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -111,7 +111,7 @@
     },
     {
       "name": "debris-air",
-      "preset": "wind",
+      "preset": "whoosh",
       "duration": 0.62,
       "sample_rate": 44100,
       "seed": 58,

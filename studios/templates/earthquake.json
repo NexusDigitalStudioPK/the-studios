@@ -19,7 +19,7 @@
   "vfx": [
     {
       "name": "ground-pulse",
-      "preset": "shockwave",
+      "preset": "explosion",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -34,7 +34,7 @@
     },
     {
       "name": "rolling-dust",
-      "preset": "dust",
+      "preset": "smoke",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -66,7 +66,7 @@
   "sfx": [
     {
       "name": "ground-crack",
-      "preset": "impact_stone",
+      "preset": "impact",
       "duration": 0.5,
       "sample_rate": 44100,
       "seed": 19,
@@ -76,7 +76,7 @@
     },
     {
       "name": "deep-rumble",
-      "preset": "thunder",
+      "preset": "explosion",
       "duration": 1.8,
       "sample_rate": 44100,
       "seed": 32,

@@ -33,7 +33,7 @@
     },
     {
       "name": "pressure-ring",
-      "preset": "shockwave",
+      "preset": "explosion",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -47,7 +47,7 @@
     },
     {
       "name": "ground-dust",
-      "preset": "dust",
+      "preset": "smoke",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -86,7 +86,7 @@
     },
     {
       "name": "contact-crack",
-      "preset": "impact_stone",
+      "preset": "impact",
       "duration": 0.28,
       "sample_rate": 44100,
       "seed": 29,

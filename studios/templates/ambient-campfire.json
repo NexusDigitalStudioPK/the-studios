@@ -66,7 +66,7 @@
   "sfx": [
     {
       "name": "fire-air",
-      "preset": "wind",
+      "preset": "whoosh",
       "duration": 2.0,
       "sample_rate": 44100,
       "seed": 19,
@@ -76,7 +76,7 @@
     },
     {
       "name": "wood-ticks",
-      "preset": "impact_wood",
+      "preset": "impact",
       "duration": 0.32,
       "sample_rate": 44100,
       "seed": 32,

@@ -109,6 +109,27 @@ class ThreeDStudioTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 generate_model("body = box(1,1,1)", temp, timeout=0)
 
+    def test_standalone_sphere_and_cylinder_generate_glb(self):
+        for kind, script in (("sphere", 'units("m")\nball = icosphere(1.0, subdiv=2)'),
+                             ("cylinder", 'units("mm")\ncan = cyl(1.0, 2.0, segs=12)')):
+            with tempfile.TemporaryDirectory() as temp:
+                with patch("studios.three_d.three_d_studio._resolve_sculta_binary", return_value=None):
+                    result = generate_model(script, temp)
+                self.assertEqual(result["status"], "generated", f"{kind} should generate")
+                self.assertTrue(result.get("standalone"), f"{kind} should use standalone fallback")
+                self.assertEqual(result.get("standaloneKind"), kind)
+                self.assertTrue(Path(temp, "asset.glb").is_file())
+                self.assertGreater(result["outputs"][0]["bytes"], 0)
+
+    def test_standalone_glb_has_valid_header(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("studios.three_d.three_d_studio._resolve_sculta_binary", return_value=None):
+                result = generate_model('units("m")\nbody = box(1, 1, 1)', temp)
+            glb_path = Path(temp, "asset.glb")
+            data = glb_path.read_bytes()
+            self.assertEqual(data[:4], b"glTF", "GLB magic number missing")
+            self.assertEqual(struct.unpack("<I", data[4:8])[0], 2, "GLB version must be 2")
+
 
 if __name__ == "__main__":
     unittest.main()

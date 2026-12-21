@@ -33,7 +33,7 @@
     },
     {
       "name": "projectile-tail",
-      "preset": "projectile_trail",
+      "preset": "spark",
       "frames": 24,
       "resolution": 128,
       "columns": 4,

@@ -66,7 +66,7 @@
   "sfx": [
     {
       "name": "inhale-rush",
-      "preset": "wind",
+      "preset": "whoosh",
       "duration": 0.42,
       "sample_rate": 44100,
       "seed": 19,

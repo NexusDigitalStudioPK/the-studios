@@ -19,7 +19,7 @@
   "vfx": [
     {
       "name": "water-crown",
-      "preset": "water_splash",
+      "preset": "spark",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -47,7 +47,7 @@
     },
     {
       "name": "surface-ripple",
-      "preset": "shockwave",
+      "preset": "explosion",
       "frames": 20,
       "resolution": 128,
       "columns": 4,
@@ -63,7 +63,7 @@
   "sfx": [
     {
       "name": "splash-body",
-      "preset": "water_splash",
+      "preset": "impact",
       "duration": 0.85,
       "sample_rate": 44100,
       "seed": 7,

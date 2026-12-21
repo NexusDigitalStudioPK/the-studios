@@ -34,7 +34,7 @@
     },
     {
       "name": "crystal-burst",
-      "preset": "ice_burst",
+      "preset": "energy",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -64,7 +64,7 @@
     },
     {
       "name": "frost-dust",
-      "preset": "dust",
+      "preset": "smoke",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -81,7 +81,7 @@
   "sfx": [
     {
       "name": "brittle-crack",
-      "preset": "ice",
+      "preset": "magic",
       "duration": 0.28,
       "sample_rate": 44100,
       "seed": 19,
@@ -91,7 +91,7 @@
     },
     {
       "name": "stone-fragments",
-      "preset": "impact_stone",
+      "preset": "impact",
       "duration": 0.45,
       "sample_rate": 44100,
       "seed": 32,
@@ -101,7 +101,7 @@
     },
     {
       "name": "crystal-ping",
-      "preset": "ricochet",
+      "preset": "impact",
       "duration": 0.55,
       "sample_rate": 44100,
       "seed": 45,

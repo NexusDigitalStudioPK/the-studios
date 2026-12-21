@@ -19,7 +19,7 @@
   "vfx": [
     {
       "name": "liquid-pulse",
-      "preset": "water_splash",
+      "preset": "spark",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -66,7 +66,7 @@
   "sfx": [
     {
       "name": "underwater-rush",
-      "preset": "wind",
+      "preset": "whoosh",
       "duration": 1.1,
       "sample_rate": 44100,
       "seed": 19,
@@ -76,7 +76,7 @@
     },
     {
       "name": "liquid-displacement",
-      "preset": "water_splash",
+      "preset": "impact",
       "duration": 0.7,
       "sample_rate": 44100,
       "seed": 32,

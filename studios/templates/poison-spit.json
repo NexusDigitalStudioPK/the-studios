@@ -19,7 +19,7 @@
   "vfx": [
     {
       "name": "spit-trail",
-      "preset": "projectile_trail",
+      "preset": "spark",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -34,7 +34,7 @@
     },
     {
       "name": "toxic-splat",
-      "preset": "water_splash",
+      "preset": "spark",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -49,7 +49,7 @@
     },
     {
       "name": "poison-cloud",
-      "preset": "poison",
+      "preset": "smoke",
       "frames": 24,
       "resolution": 128,
       "columns": 4,
@@ -91,7 +91,7 @@
     },
     {
       "name": "wet-splat",
-      "preset": "water_splash",
+      "preset": "impact",
       "duration": 0.38,
       "sample_rate": 44100,
       "seed": 32,
@@ -101,7 +101,7 @@
     },
     {
       "name": "toxic-bubbles",
-      "preset": "poison",
+      "preset": "magic",
       "duration": 0.8,
       "sample_rate": 44100,
       "seed": 45,

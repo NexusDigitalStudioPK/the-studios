@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sculta-studios"
+version = "1.0.0"
+description = "Standalone 3D, VFX and SFX game-asset studios with Effects Pipeline, Review Studio and agent skills."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "NexusDigitalStudioPK"}]
+keywords = ["roblox", "vfx", "sfx", "3d", "game-assets", "mcp", "glb", "wav", "flipbook"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+]
+
+[project.scripts]
+sculta-vfx = "studios.vfx.vfx_studio:main"
+sculta-sfx = "studios.sfx.sfx_studio:main"
+sculta-3d = "studios.three_d.three_d_studio:main"
+sculta-creative = "studios.creative_studio:main"
+sculta-effects = "studios.effects_pipeline.server:main"
+sculta-effects-mcp = "studios.effects_pipeline.mcp_server:main"
+sculta-vfx-mcp = "studios.vfx.mcp_server:main"
+sculta-sfx-mcp = "studios.sfx.mcp_server:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "black>=23.0",
+    "ruff>=0.1.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["studios*", "scripts*", "skill-evals*", "skills*"]
+exclude = ["tests*", "tests.*", "__pycache__", "*.pyc", "output*", ".sculta-review*"]
+
+[tool.setuptools.package-data]
+studios = ["*.py", "*.json", "*.html", "*.md"]
+studios.effects_pipeline = ["ui/*"]
+studios.templates = ["*.json"]
+studios.three_d = ["*.md"]
+studios.sfx = ["*.md"]
+studios.vfx = ["*.md"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501"]
+
+[tool.black]
+line-length = 100
+target-version = ['py310']

@@ -81,7 +81,7 @@
   "sfx": [
     {
       "name": "boss-roar",
-      "preset": "monster_growl",
+      "preset": "whoosh",
       "duration": 1.3,
       "sample_rate": 44100,
       "seed": 19,
@@ -91,7 +91,7 @@
     },
     {
       "name": "phase-resonance",
-      "preset": "portal_open",
+      "preset": "magic",
       "duration": 1.8,
       "sample_rate": 44100,
       "seed": 32,
@@ -101,7 +101,7 @@
     },
     {
       "name": "phase-surge",
-      "preset": "thunder",
+      "preset": "explosion",
       "duration": 1.1,
       "sample_rate": 44100,
       "seed": 45,
