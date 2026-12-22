@@ -13,12 +13,12 @@ class SfxStudioTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             result = generate_sound("impact", temp, duration=0.12,
                                     sample_rate=12000, seed=4)
-        self.assertTrue(Path(result["wav"]).is_file())
-        self.assertTrue(Path(result["metadata"]).is_file())
-        with wave.open(result["wav"], "rb") as wav:
-            self.assertEqual(wav.getnchannels(), 1)
-            self.assertEqual(wav.getsampwidth(), 2)
-            self.assertGreater(wav.getnframes(), 0)
+            self.assertTrue(Path(result["wav"]).is_file())
+            self.assertTrue(Path(result["metadata"]).is_file())
+            with wave.open(result["wav"], "rb") as wav:
+                self.assertEqual(wav.getnchannels(), 1)
+                self.assertEqual(wav.getsampwidth(), 2)
+                self.assertGreater(wav.getnframes(), 0)
 
     def test_output_is_deterministic_for_same_seed(self):
         first, meta1 = synthesize("laser", 0.1, sample_rate=8000, seed=21)
