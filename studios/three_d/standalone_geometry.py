@@ -81,8 +81,8 @@ def _sphere_mesh(radius: float, segments: int = 16) -> tuple[list[float], list[i
         for j in range(segments):
             first = i * (segments + 1) + j
             second = first + segments + 1
-            indices.extend([first, first + 1, second])
-            indices.extend([second, first + 1, second + 1])
+            indices.extend([first, second, first + 1])
+            indices.extend([second, second + 1, first + 1])
     return positions, indices
 
 
@@ -114,12 +114,12 @@ def _cylinder_mesh(radius: float, height: float, segments: int = 16) -> tuple[li
     for i in range(segments):
         i0 = i * 2
         i1 = ((i + 1) % segments) * 2
-        indices.extend([top_center, i0, i1])
+        indices.extend([top_center, i1, i0])
     # Bottom cap triangles
     for i in range(segments):
         i0 = i * 2 + 1
         i1 = ((i + 1) % segments) * 2 + 1
-        indices.extend([bottom_center, i1, i0])
+        indices.extend([bottom_center, i0, i1])
     return positions, indices
 
 

@@ -100,7 +100,7 @@ class StandaloneGeometryTests(unittest.TestCase):
         positions, indices = _box_mesh([2.0, 2.0, 2.0])
         # Face vertex groups (each face has 2 triangles = 6 indices)
         faces = {
-            "+X": [1, 5, 6, 1, 2, 6],   # right face
+            "+X": [1, 6, 5, 1, 2, 6],   # right face
             "-X": [0, 7, 3, 0, 4, 7],   # left face
             "+Y": [3, 6, 2, 3, 7, 6],   # top face
             "-Y": [0, 5, 4, 0, 1, 5],   # bottom face
