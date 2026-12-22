@@ -46,20 +46,21 @@ def _box_mesh(size: list[float]) -> tuple[list[float], list[int]]:
         -sx, -sy, -sz,  sx, -sy, -sz,  sx,  sy, -sz, -sx,  sy, -sz,
         -sx, -sy,  sz,  sx, -sy,  sz,  sx,  sy,  sz, -sx,  sy,  sz,
     ]
-    # 12 triangles (2 per face), indices CCW when viewed from outside
+    # 12 triangles (2 per face), indices CW when viewed from outside
+    # (reversed so face normals point outward in a right-handed system)
     indices = [
-        # -Z face
-        0, 1, 2, 0, 2, 3,
-        # +Z face
-        4, 6, 5, 4, 7, 6,
-        # -X face
-        0, 3, 7, 0, 7, 4,
-        # +X face
-        1, 5, 6, 1, 6, 2,
-        # -Y face
-        0, 4, 5, 0, 5, 1,
-        # +Y face
-        3, 2, 6, 3, 6, 7,
+        # -Z face (back)
+        0, 2, 1, 0, 3, 2,
+        # +Z face (front)
+        4, 5, 6, 4, 6, 7,
+        # -X face (left)
+        0, 7, 3, 0, 4, 7,
+        # +X face (right)
+        1, 6, 5, 1, 2, 6,
+        # -Y face (bottom)
+        0, 5, 4, 0, 1, 5,
+        # +Y face (top)
+        3, 6, 2, 3, 7, 6,
     ]
     return positions, indices
 
@@ -80,8 +81,8 @@ def _sphere_mesh(radius: float, segments: int = 16) -> tuple[list[float], list[i
         for j in range(segments):
             first = i * (segments + 1) + j
             second = first + segments + 1
-            indices.extend([first, second, first + 1])
-            indices.extend([second, second + 1, first + 1])
+            indices.extend([first, first + 1, second])
+            indices.extend([second, first + 1, second + 1])
     return positions, indices
 
 
@@ -107,18 +108,18 @@ def _cylinder_mesh(radius: float, height: float, segments: int = 16) -> tuple[li
     for i in range(segments):
         i0 = i * 2
         i1 = ((i + 1) % segments) * 2
-        indices.extend([i0, i0 + 1, i1])
-        indices.extend([i1, i0 + 1, i1 + 1])
+        indices.extend([i0, i1, i0 + 1])
+        indices.extend([i1, i1 + 1, i0 + 1])
     # Top cap triangles
     for i in range(segments):
         i0 = i * 2
         i1 = ((i + 1) % segments) * 2
-        indices.extend([top_center, i1, i0])
+        indices.extend([top_center, i0, i1])
     # Bottom cap triangles
     for i in range(segments):
         i0 = i * 2 + 1
         i1 = ((i + 1) % segments) * 2 + 1
-        indices.extend([bottom_center, i0, i1])
+        indices.extend([bottom_center, i1, i0])
     return positions, indices
 
 
