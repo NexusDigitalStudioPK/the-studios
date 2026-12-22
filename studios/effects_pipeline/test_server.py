@@ -70,6 +70,69 @@ class EffectsServerTests(unittest.TestCase):
         self.assertEqual(data, b"large-asset-data")
         self.assertEqual(self.request("/api/health", headers={"Authorization": "Bearer test-secret"}).status, 200)
 
+    def _post_json(self, path, data):
+        body = json.dumps(data).encode("utf-8")
+        req = urllib.request.Request(self.base + path, data=body, method="POST",
+                                     headers={"Content-Type": "application/json"})
+        return urllib.request.urlopen(req, timeout=10)
+
+    def test_project_lifecycle_create_add_layer_render(self):
+        # Create project
+        resp = self._post_json("/api/projects", {
+            "name": "Integration Test", "engine": "roblox",
+            "qualityProfile": "preview", "durationSeconds": 4.0, "fps": 24})
+        self.assertEqual(resp.status, 201)
+        project = json.loads(resp.read().decode("utf-8"))
+        project_id = project["id"]
+        self.assertEqual(project["name"], "Integration Test")
+        self.assertEqual(project["engine"], "roblox")
+
+        # Add VFX layer
+        resp = self._post_json(f"/api/projects/{project_id}/layers", {
+            "kind": "vfx", "preset": "explosion", "name": "explosion-layer",
+            "startSeconds": 0.0, "durationSeconds": 0.5,
+            "params": {"frames": 8, "resolution": 64, "columns": 2, "fps": 12, "seed": 7}})
+        self.assertEqual(resp.status, 201)
+
+        # Add SFX layer
+        resp = self._post_json(f"/api/projects/{project_id}/layers", {
+            "kind": "sfx", "preset": "impact", "name": "impact-layer",
+            "startSeconds": 0.1, "durationSeconds": 0.32,
+            "params": {"sample_rate": 22050, "seed": 7, "volume": 0.7, "pitch": 1.0}})
+        self.assertEqual(resp.status, 201)
+
+        # Get project and verify layers
+        resp = self.request(f"/api/projects/{project_id}")
+        project = json.loads(resp.read().decode("utf-8"))
+        self.assertEqual(len(project["layers"]), 2)
+
+        # Render project
+        resp = self._post_json(f"/api/projects/{project_id}/render", {})
+        self.assertEqual(resp.status, 202)
+        job = json.loads(resp.read().decode("utf-8"))
+        job_id = job["id"]
+
+        # Poll for completion
+        import time
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            resp = self.request(f"/api/jobs/{job_id}")
+            job = json.loads(resp.read().decode("utf-8"))
+            if job["status"] in {"completed", "failed"}:
+                break
+            time.sleep(0.05)
+
+        self.assertEqual(job["status"], "completed", job.get("error"))
+
+        # Get result
+        resp = self.request(f"/api/projects/{project_id}/result")
+        self.assertEqual(resp.status, 200)
+        result = json.loads(resp.read().decode("utf-8"))
+        self.assertEqual(len(result["vfx"]), 1)
+        self.assertEqual(len(result["sfx"]), 1)
+        self.assertTrue(result["mixdown"])
+        self.assertGreater(result["assetBytes"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

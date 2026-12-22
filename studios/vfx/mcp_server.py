@@ -10,6 +10,7 @@ from studios.mcp_stdio import ProjectStore, run_stdio
 from studios.vfx.universal_vfx import (
     DEFAULT_RECIPE, compile_recipe, export_recipe, inspect_png, inspect_recipe, validate_recipe,
 )
+from studios.vfx.vfx_studio import PRESETS as VFX_PRESETS
 
 TOOLS = [
     {"name": "eval", "description": "Validate and simulate an engine-neutral VFX JSON recipe; returns a project_id.",
@@ -30,6 +31,8 @@ TOOLS = [
          "formats": {"type": "array", "items": {"type": "string", "enum": ["png", "json", "preview"]}},
          "target": {"type": "string", "enum": ["roblox", "godot", "unity", "unreal", "threejs"]}},
          "required": ["project_id", "output_dir"]}},
+    {"name": "list_presets", "description": "List all available VFX preset IDs with descriptions and blend modes.",
+     "inputSchema": {"type": "object", "properties": {}}},
 ]
 
 
@@ -56,6 +59,10 @@ def main() -> int:
         if name == "export":
             recipe = store.recipe(args.get("project_id"))
             return export_recipe(recipe, args["output_dir"], args.get("formats"), args.get("target"))
+        if name == "list_presets":
+            return {"presets": [
+                {"id": k, "description": v.get("description", ""), "blend": v.get("blend", "additive")}
+                for k, v in sorted(VFX_PRESETS.items())]}
         raise ValueError("unknown tool: " + name)
 
     run_stdio("sculta-universal-vfx", TOOLS, call_tool,

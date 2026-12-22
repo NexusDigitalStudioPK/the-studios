@@ -7,6 +7,7 @@ from typing import Any
 
 from studios.mcp_stdio import ProjectStore, run_stdio
 from studios.sfx.universal_sfx import inspect_ogg, inspect_recipe, inspect_wav, synthesize_recipe, validate_recipe, export_recipe
+from studios.sfx.sfx_studio import PRESETS as SFX_PRESETS, DEFAULTS as SFX_DEFAULTS
 
 TOOLS = [
     {"name": "eval", "description": "Validate and synthesize an engine-neutral audio recipe; returns a project_id and audio metrics.",
@@ -21,6 +22,8 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {"project_id": {"type": "string"}, "output_dir": {"type": "string"},
          "formats": {"type": "array", "items": {"type": "string", "enum": ["wav", "ogg", "json"]}}},
          "required": ["project_id", "output_dir"]}},
+    {"name": "list_presets", "description": "List all available SFX preset IDs with descriptions and default durations.",
+     "inputSchema": {"type": "object", "properties": {}}},
 ]
 
 
@@ -46,6 +49,10 @@ def main() -> int:
             return store.tx(args.get("action", ""), args.get("project_id"), args.get("checkpoint_id"))
         if name == "export":
             return export_recipe(store.recipe(args.get("project_id")), args["output_dir"], args.get("formats"))
+        if name == "list_presets":
+            return {"presets": [
+                {"id": k, "description": v, "default_duration": SFX_DEFAULTS.get(k)}
+                for k, v in sorted(SFX_PRESETS.items())]}
         raise ValueError("unknown tool: " + name)
 
     run_stdio("sculta-universal-sfx", TOOLS, call_tool,
