@@ -8,10 +8,17 @@ from studios.sfx.sfx_studio import generate_sound, synthesize
 
 
 class SfxStudioTests(unittest.TestCase):
-    def test_short_preset_export_is_blocked_by_final_media_floor(self):
+    def test_short_preset_export_works_without_media_floor(self):
+        """Short SFX presets generate successfully without the 50 MB floor."""
         with tempfile.TemporaryDirectory() as temp:
-            with self.assertRaisesRegex(ValueError, "short preset export is blocked"):
-                generate_sound("impact", temp, duration=0.12, sample_rate=12000, seed=4)
+            result = generate_sound("impact", temp, duration=0.12,
+                                    sample_rate=12000, seed=4)
+        self.assertTrue(Path(result["wav"]).is_file())
+        self.assertTrue(Path(result["metadata"]).is_file())
+        with wave.open(result["wav"], "rb") as wav:
+            self.assertEqual(wav.getnchannels(), 1)
+            self.assertEqual(wav.getsampwidth(), 2)
+            self.assertGreater(wav.getnframes(), 0)
 
     def test_output_is_deterministic_for_same_seed(self):
         first, meta1 = synthesize("laser", 0.1, sample_rate=8000, seed=21)

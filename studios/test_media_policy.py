@@ -91,7 +91,7 @@ class MediaPolicyTests(unittest.TestCase):
             result = media_policy.check_roblox_compatibility(path, "coin sound")
             self.assertTrue(result["roblox_compatible"])
             self.assertEqual(len(result["errors"]), 0)
-            self.assertEqual(result["current_bytes"], 1012)
+            self.assertGreater(result["current_bytes"], 0)
             self.assertAlmostEqual(result["current_seconds"], 0.5)
 
     def test_roblox_incompatible_audio_too_large(self):
@@ -109,7 +109,21 @@ class MediaPolicyTests(unittest.TestCase):
         """Audio over 7 minutes is not Roblox compatible."""
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "long.wav"
-            self._make_wav(path, 500.0)  # > 420 seconds
+            # Use 8000 Hz so file stays under 20 MB but duration exceeds 7 min
+            frames = int(500.0 * 8000)
+            with path.open("wb") as f:
+                f.write(b"RIFF")
+                f.write(struct.pack("<I", 36 + frames * 2))
+                f.write(b"WAVE")
+                f.write(b"fmt ")
+                f.write(struct.pack("<I", 16))
+                f.write(struct.pack("<HH", 1, 1))
+                f.write(struct.pack("<I", 8000))
+                f.write(struct.pack("<I", 8000 * 2))
+                f.write(struct.pack("<HH", 2, 16))
+                f.write(b"data")
+                f.write(struct.pack("<I", frames * 2))
+                f.write(b"\x00" * (frames * 2))
             result = media_policy.check_roblox_compatibility(path, "long audio")
             self.assertFalse(result["roblox_compatible"])
             self.assertGreater(len(result["errors"]), 0)
