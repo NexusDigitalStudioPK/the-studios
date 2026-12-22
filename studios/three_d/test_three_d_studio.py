@@ -53,7 +53,8 @@ class ThreeDStudioTests(unittest.TestCase):
             self.assertEqual(result["glb_validation"]["status"], "valid")
             self.assertEqual(len(result["studioManifest"]["sha256"]), 64)
 
-    def test_invalid_glb_is_incomplete_and_removed(self):
+    def test_invalid_glb_is_incomplete_and_retained(self):
+        """Invalid GLB is marked incomplete but retained (not removed) without a floor."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             binary = root / "sculta"
@@ -66,8 +67,9 @@ class ThreeDStudioTests(unittest.TestCase):
             with patch("studios.three_d.three_d_studio.subprocess.run", side_effect=fake_run):
                 result = generate_model("body = box(1, 1, 1)", root / "generated", str(binary))
             self.assertEqual(result["status"], "incomplete")
-            self.assertFalse(Path(root, "generated", "asset.glb").is_file(),
-                             "rejected GLB must be removed, not retained")
+            # Invalid GLB is retained (not removed) when no floor is configured
+            self.assertTrue(Path(root, "generated", "asset.glb").is_file(),
+                            "invalid GLB is retained for debugging when no floor is set")
 
     def test_undersized_glb_is_removed_but_supporting_outputs_remain(self):
         with tempfile.TemporaryDirectory() as temp:

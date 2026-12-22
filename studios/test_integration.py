@@ -75,40 +75,32 @@ class IntegrationTests(unittest.TestCase):
 
     def test_effects_pipeline_render_with_template_layers(self):
         """Effects pipeline can add layers from templates and render."""
-        import studios.effects_pipeline.core as core
         with tempfile.TemporaryDirectory() as temp:
             os.environ["SCULTA_STUDIOS_OUTPUT"] = temp
             try:
-                # Bypass the 50 MB floor for this integration test
-                with patch.object(core, "minimum_duration_seconds",
-                                  return_value=0.001), \
-                     patch.object(core, "MIN_FINAL_MEDIA_BYTES", 1), \
-                     patch.object(core, "validate_final_media",
-                                  return_value={"bytes": 100, "minimumBytes": 1,
-                                                "status": "pass"}):
-                    pipeline = EffectsPipeline(root=temp, max_workers=1)
-                    project = pipeline.create_project("Integration Test",
-                                                      "roblox", "preview", 4.0, 24)
+                pipeline = EffectsPipeline(root=temp, max_workers=1)
+                project = pipeline.create_project("Integration Test",
+                                                  "roblox", "preview", 4.0, 24)
 
-                    # Add VFX layer from a known preset
-                    vfx_layer = pipeline.add_layer(project["id"], "vfx", "explosion",
-                                                   "explosion-layer", 0.0, 0.5,
-                                                   {"frames": 8, "resolution": 64,
-                                                    "columns": 2, "fps": 12,
-                                                    "seed": 7})
+                # Add VFX layer from a known preset
+                vfx_layer = pipeline.add_layer(project["id"], "vfx", "explosion",
+                                               "explosion-layer", 0.0, 0.5,
+                                               {"frames": 8, "resolution": 64,
+                                                "columns": 2, "fps": 12,
+                                                "seed": 7})
 
-                    # Add SFX layer from a known preset
-                    sfx_layer = pipeline.add_layer(project["id"], "sfx", "impact",
-                                                   "impact-layer", 0.1, 0.32,
-                                                   {"sample_rate": 22050,
-                                                    "seed": 7, "volume": 0.7,
-                                                    "pitch": 1.0})
+                # Add SFX layer from a known preset
+                sfx_layer = pipeline.add_layer(project["id"], "sfx", "impact",
+                                               "impact-layer", 0.1, 0.32,
+                                               {"sample_rate": 22050,
+                                                "seed": 7, "volume": 0.7,
+                                                "pitch": 1.0})
 
-                    # Re-read project from disk (add_layer saves to disk)
-                    project = pipeline.get_project(project["id"])
-                    self.assertEqual(len(project["layers"]), 2)
-                    self.assertEqual(vfx_layer["kind"], "vfx")
-                    self.assertEqual(sfx_layer["kind"], "sfx")
+                # Re-read project from disk (add_layer saves to disk)
+                project = pipeline.get_project(project["id"])
+                self.assertEqual(len(project["layers"]), 2)
+                self.assertEqual(vfx_layer["kind"], "vfx")
+                self.assertEqual(sfx_layer["kind"], "sfx")
 
                 # Render and verify completion
                 job = pipeline.render_project(project["id"])

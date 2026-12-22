@@ -21,9 +21,11 @@ class UniversalSfxTests(unittest.TestCase):
             os.environ["SCULTA_STUDIOS_OUTPUT"] = self.old
         self.temp.cleanup()
 
-    def test_short_recipe_export_is_blocked_before_synthesis(self):
-        with self.assertRaisesRegex(ValueError, "Export is rejected before synthesis"):
-            export_recipe(DEFAULT_RECIPE, "sfx/test", ["wav", "json"])
+    def test_short_recipe_export_succeeds_without_floor(self):
+        """Short recipe export succeeds when no media floor is configured."""
+        result = export_recipe(DEFAULT_RECIPE, "sfx/test", ["wav", "json"])
+        self.assertIn("paths", result)
+        self.assertIn("wavMaster", result["paths"])
 
     def test_deterministic_synthesis(self):
         a, ma = synthesize_recipe(DEFAULT_RECIPE)

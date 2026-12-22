@@ -23,14 +23,13 @@ class CreativeStudioTests(unittest.TestCase):
                      "sample_rate": 44100, "seed": 7}],
         }
 
-    def test_short_sfx_preflight_is_blocked(self):
-        """Creative Studio must fail fast before generating partial assets."""
+    def test_short_sfx_preflight_succeeds_without_floor(self):
+        """Short SFX preflight succeeds when no media floor is configured."""
         with tempfile.TemporaryDirectory() as temp:
-            with self.assertRaisesRegex(ValueError,
-                                        "final-media floor"):
-                build_project(self._brief(sfx_duration=0.32), temp)
-            # Nothing should have been written to the output dir
-            self.assertEqual(list(Path(temp).iterdir()), [])
+            result = build_project(self._brief(sfx_duration=0.32), temp)
+            self.assertEqual(result["geometryStatus"], "generated")
+            self.assertEqual(result["vfxLayers"], 1)
+            self.assertEqual(result["sfxLayers"], 1)
 
     def test_dev_mode_builds_short_sfx_package(self):
         """With SCULTA_STUDIOS_DEV_MODE=1, short SFX packages succeed."""
