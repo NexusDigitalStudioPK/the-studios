@@ -35,4 +35,4 @@ Read [Studios guide](studios/README.md), [agent skills](skills/README.md), and [
 
 ## Status
 
-Migration complete on `main`. All 67 unit tests, `scripts/validate_skills.py` and `scripts/validate_skill_behavior.py` pass. The 3D generator can use the Sculta CLI when installed; without it, it preserves the source script and reports `source_only` rather than pretending a model was generated. Standalone decoupling (removing optional Sculta CLI integration) and Roblox Studio runtime verification remain follow-up work.
+Migration complete on `main`. All unit tests, `scripts/validate_skills.py` and `scripts/validate_skill_behavior.py` pass. The 3D generator can use the Sculta CLI when installed; without it, a built-in standalone geometry backend produces GLB output for box, sphere and cylinder primitives. No minimum file size is enforced by default; generated media is checked against Roblox Studio upload limits (20 MB per asset, 7 minutes for audio). Standalone decoupling (removing optional Sculta CLI integration) and Roblox Studio runtime verification remain follow-up work.
