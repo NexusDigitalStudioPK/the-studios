@@ -42,4 +42,11 @@ The exporter creates an `AudioPlayer`, a `Wire`, and either an `AudioDeviceOutpu
 
 ## Final-media floor
 
-The short-form preset renderer is capped at 20 seconds and cannot produce a compliant final SFX master under the 50,000,000-byte per-file floor; it does **not** produce a playable preview file that can be shipped as final audio. Do not run the short preset CLI command expecting a deliverable. The universal recipe exporter is capped at 10 seconds and returns metadata/metrics only; recipe evaluation and preview remain available, but they are not a final deliverable. Increase genuine audio duration/quality with a long-form renderer before final SFX delivery.
+No minimum file size is enforced by default. Short SFX presets (under 20
+seconds) generate successfully but may not meet Roblox Studio upload limits
+(20 MB per asset, 7 minutes of audio) for final delivery. Use
+`studios.media_policy.check_roblox_compatibility()` to verify outputs before
+importing into Roblox Studio. Use verified long-form audio for production SFX
+delivery. Set `SCULTA_EFFECTS_MIN_MEDIA_BYTES` to opt into a per-file floor
+if your pipeline requires it; `SCULTA_STUDIOS_DEV_MODE=1` bypasses any
+configured floor for development and preview workflows.
