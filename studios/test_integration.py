@@ -104,9 +104,11 @@ class IntegrationTests(unittest.TestCase):
                                                     "seed": 7, "volume": 0.7,
                                                     "pitch": 1.0})
 
-                self.assertEqual(len(project["layers"]), 2)
-                self.assertEqual(vfx_layer["kind"], "vfx")
-                self.assertEqual(sfx_layer["kind"], "sfx")
+                    # Re-read project from disk (add_layer saves to disk)
+                    project = pipeline.get_project(project["id"])
+                    self.assertEqual(len(project["layers"]), 2)
+                    self.assertEqual(vfx_layer["kind"], "vfx")
+                    self.assertEqual(sfx_layer["kind"], "sfx")
 
                 # Render and verify completion
                 job = pipeline.render_project(project["id"])
