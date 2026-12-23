@@ -276,7 +276,7 @@ def generate_flipbook(preset: str, output_dir: str | Path, frames: int = 16,
     png_path = out_dir / f"{preset}_flipbook.png"
     png_path.write_bytes(encode_rgba_png(width, height, sheet))
     # Final-media integrity gate: a rejected atlas is removed, never shipped.
-    validate_final_media(path, "sculta-vfx flipbook atlas", minimum_bytes=1)
+    validate_final_media(png_path, "sculta-vfx flipbook atlas", minimum_bytes=1)
     # Only presets whose procedural field is phase-periodic are marked loopable.
     loop = preset in {"energy", "magic", "portal"}
     manifest = {

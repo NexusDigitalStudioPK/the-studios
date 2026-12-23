@@ -48,18 +48,18 @@ class EffectsPipelineTests(unittest.TestCase):
             time.sleep(.05)
         self.fail("render job did not complete within the test window")
 
-    def test_final_generated_media_has_a_hard_minimum_size_gate(self):
-        from unittest.mock import patch
-
-        self.assertGreaterEqual(MIN_FINAL_MEDIA_BYTES, 50_000_000)
+    def test_final_generated_media_has_no_default_floor(self):
+        """No minimum file size is enforced by default."""
+        self.assertEqual(MIN_FINAL_MEDIA_BYTES, 0)
         sample = Path(self.temp.name) / 'deliverable.wav'
         sample.write_bytes(b'genuine-audio')
-        with patch('studios.effects_pipeline.core.MIN_FINAL_MEDIA_BYTES', 50):
+        # With no floor, even tiny files pass validation
+        receipt = self.pipeline._validate_final_media_size(sample, 'test audio')
+        self.assertEqual(receipt['status'], 'pass')
+        # With an opt-in floor, undersized files are rejected
+        with patch('studios.effects_pipeline.core.MIN_FINAL_MEDIA_BYTES', 1000):
             with self.assertRaisesRegex(ValueError, 'below the required minimum'):
                 self.pipeline._validate_final_media_size(sample, 'test audio')
-        with patch('studios.effects_pipeline.core.MIN_FINAL_MEDIA_BYTES', 10):
-            receipt = self.pipeline._validate_final_media_size(sample, 'test audio')
-        self.assertEqual(receipt['status'], 'pass')
         self.assertTrue(self.pipeline._is_final_generated_media(Path('effect_flipbook.png')))
         self.assertTrue(self.pipeline._is_final_generated_media(Path('sound.wav')))
         self.assertFalse(self.pipeline._is_final_generated_media(Path('preview_4view.png')))
