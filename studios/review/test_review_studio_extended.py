@@ -23,7 +23,8 @@ class ReviewStudioTests(unittest.TestCase):
     def test_revision_limit_is_five(self):
         self.assertEqual(review_studio.MAX_ITERATIONS, 5)
 
-    def test_undersized_final_video_is_removed_before_revision(self):
+    def test_undersized_final_video_not_removed_without_floor(self):
+        """Without a configured floor, undersized video is NOT removed."""
         with tempfile.TemporaryDirectory() as temp:
             source = Path(temp) / "source.mp4"
             source.write_bytes(b"source")
@@ -36,10 +37,10 @@ class ReviewStudioTests(unittest.TestCase):
 
             with patch.object(review_studio, "plan_lint", return_value={"ok": True}), \
                  patch.object(review_studio, "_render", side_effect=fake_render):
-                with self.assertRaises(ValueError):
-                    review_studio.render_final({"input_video": str(source)}, output=output)
-            self.assertFalse(Path(output).is_file(),
-                             "an undersized final video must be removed before revision")
+                result = review_studio.render_final({"input_video": str(source)}, output=output)
+            self.assertTrue(Path(output).is_file(),
+                            "video without floor should NOT be removed")
+            self.assertEqual(result["path"], output)
 
     def test_inspect_texture_returns_dimensions_and_alpha(self):
         with tempfile.TemporaryDirectory() as temp:
