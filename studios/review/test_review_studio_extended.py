@@ -25,22 +25,27 @@ class ReviewStudioTests(unittest.TestCase):
 
     def test_undersized_final_video_not_removed_without_floor(self):
         """Without a configured floor, undersized video is NOT removed."""
+        import os
         with tempfile.TemporaryDirectory() as temp:
-            source = Path(temp) / "source.mp4"
-            source.write_bytes(b"source")
-            output = str(Path(temp) / "final.mp4")
-            Path(output).write_bytes(b"small")
-
-            def fake_render(script, output, fast):
+            os.environ["SCULTA_STUDIOS_OUTPUT"] = temp
+            try:
+                source = Path(temp) / "source.mp4"
+                source.write_bytes(b"source")
+                output = str(Path(temp) / "final.mp4")
                 Path(output).write_bytes(b"small")
-                return {"path": output}
 
-            with patch.object(review_studio, "plan_lint", return_value={"ok": True}), \
-                 patch.object(review_studio, "_render", side_effect=fake_render):
-                result = review_studio.render_final({"input_video": str(source)}, output=output)
-            self.assertTrue(Path(output).is_file(),
-                            "video without floor should NOT be removed")
-            self.assertEqual(result["path"], output)
+                def fake_render(script, output, fast):
+                    Path(output).write_bytes(b"small")
+                    return {"path": output}
+
+                with patch.object(review_studio, "plan_lint", return_value={"ok": True}), \
+                     patch.object(review_studio, "_render", side_effect=fake_render):
+                    result = review_studio.render_final({"input_video": str(source)}, output=output)
+                self.assertTrue(Path(output).is_file(),
+                                "video without floor should NOT be removed")
+                self.assertEqual(result["path"], output)
+            finally:
+                os.environ.pop("SCULTA_STUDIOS_OUTPUT", None)
 
     def test_inspect_texture_returns_dimensions_and_alpha(self):
         with tempfile.TemporaryDirectory() as temp:
