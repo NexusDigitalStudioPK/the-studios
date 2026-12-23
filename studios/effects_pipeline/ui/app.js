@@ -790,5 +790,3 @@ function draw3D(){
   state.three.camera.lookAt(0,0,0);
 }
 window.update3D = draw3D;
-</script>
-</body></html>

@@ -41,8 +41,10 @@ class EffectsServerTests(unittest.TestCase):
 
     def test_studio_page_and_catalog_are_served(self):
         page = self.request("/").read().decode("utf-8")
-        self.assertIn("Sculta", page)
-        self.assertIn("Human source import", page)
+        self.assertIn("THE STUDIOS", page)
+        self.assertIn("VFX", page)
+        self.assertIn("SFX", page)
+        self.assertIn("3D", page)
         catalog = self.request("/api/catalog").read().decode("utf-8")
         self.assertIn("cinematic", catalog)
 

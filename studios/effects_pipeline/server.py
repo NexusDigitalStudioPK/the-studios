@@ -130,6 +130,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/" or path == "/index.html":
             data = importlib.resources.files("studios.effects_pipeline").joinpath("ui/index.html").read_bytes()
             self._headers(200, "text/html; charset=utf-8", len(data)); self.wfile.write(data); return
+        if path == "/app.js":
+            data = importlib.resources.files("studios.effects_pipeline.ui").joinpath("app.js").read_bytes()
+            self._headers(200, "application/javascript; charset=utf-8", len(data)); self.wfile.write(data); return
         if path.startswith("/files/"):
             if not self._authorized(parsed.query):
                 self._json(401, {"error": "unauthorized file request"}); return
