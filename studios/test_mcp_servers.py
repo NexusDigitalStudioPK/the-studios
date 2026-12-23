@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from studios.vfx.mcp_server import TOOLS as VFX_TOOLS, call_tool as vfx_call_tool
-from studios.sfx.mcp_server import TOOLS as SFX_TOOLS, call_tool as sfx_call_tool
+from studios.vfx.mcp_server import TOOLS as VFX_TOOLS
+from studios.sfx.mcp_server import TOOLS as SFX_TOOLS
 from studios.mcp_stdio import ProjectStore
 
 

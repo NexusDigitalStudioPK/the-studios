@@ -9,6 +9,7 @@ import unittest
 import wave
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from studios.effects_pipeline.core import EffectsPipeline, MIN_FINAL_MEDIA_BYTES, SCHEMA
 from studios.vfx.vfx_studio import encode_rgba_png
@@ -19,7 +20,6 @@ class EffectsPipelineTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.old_output = os.environ.get("SCULTA_STUDIOS_OUTPUT")
         os.environ["SCULTA_STUDIOS_OUTPUT"] = self.temp.name
-        from unittest.mock import patch
         self.media_size_patch = patch('studios.effects_pipeline.core.MIN_FINAL_MEDIA_BYTES', 1)
         self.media_size_patch.start()
         self.shared_media_size_patch = patch('studios.media_policy.MIN_FINAL_MEDIA_BYTES', 1)
