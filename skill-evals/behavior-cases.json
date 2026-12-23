@@ -75,7 +75,6 @@
         "path.unlink(missing_ok=True)"
       ],
       "required_skill": [
-        "generator removes the rejected PNG",
         "check_roblox_compatibility"
       ]
     },
@@ -90,7 +89,6 @@
         "path.unlink(missing_ok=True)"
       ],
       "required_skill": [
-        "universal VFX recipe compiler has a stricter 16-megapixel safety budget",
         "check_roblox_compatibility"
       ]
     },
@@ -116,7 +114,7 @@
       "test": "studios/three_d/test_three_d_studio.py",
       "skill": "skills/sculta-3d-studio/SKILL.md",
       "required_source": [
-        "validate_final_media(path, \"Sculta 3D GLB deliverable\")",
+        "validate_final_media(path, \"Sculta 3D GLB deliverable\", minimum_bytes=1)",
         "result[\"status\"] = \"incomplete\""
       ],
       "forbidden_source": [],

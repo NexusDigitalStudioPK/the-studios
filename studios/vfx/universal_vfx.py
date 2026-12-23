@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from studios.mcp_stdio import output_root, safe_path, write_json
+from studios.media_policy import validate_final_media
 from studios.vfx.vfx_studio import encode_rgba_png
 
 SCHEMA = "sculta.vfx/1"
@@ -236,6 +237,7 @@ def export_recipe(source: dict[str, Any], output_dir: str,
     if "png" in formats:
         path = out / "flipbook.png"
         path.write_bytes(encode_rgba_png(cols * size, rows * size, sheet))
+        validate_final_media(path, "sculta-universal-vfx flipbook atlas", minimum_bytes=1)
         paths["flipbook"] = str(path.relative_to(output_root()))
     if "preview" in formats:
         picks = [0, (len(frames) - 1) // 3, (2 * (len(frames) - 1)) // 3, len(frames) - 1]
