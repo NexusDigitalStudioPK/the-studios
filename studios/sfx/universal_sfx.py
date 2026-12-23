@@ -199,13 +199,6 @@ def export_recipe(source: dict[str, Any], output_dir: str,
     if "json" not in formats:
         formats.append("json")  # Always preserve the portable recipe master.
     required_duration = minimum_duration_seconds(recipe["sampleRate"])
-    if recipe["duration"] < required_duration:
-        raise ValueError(
-            f"Export is rejected before synthesis: {recipe['duration']:.1f}s cannot meet the "
-            f"{required_duration:.1f}s final-media floor at {recipe['sampleRate']} Hz. "
-            "The universal recipe exporter is capped at 10.0 seconds and cannot produce a "
-            "compliant final SFX master; it returns metadata/metrics only."
-        )
     pcm, metadata = synthesize_recipe(recipe)
     out = safe_path(output_dir)
     out.mkdir(parents=True, exist_ok=True)

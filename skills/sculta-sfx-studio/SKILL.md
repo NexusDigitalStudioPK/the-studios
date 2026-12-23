@@ -42,11 +42,4 @@ The exporter creates an `AudioPlayer`, a `Wire`, and either an `AudioDeviceOutpu
 
 ## Final-media floor
 
-No minimum file size is enforced by default. Short SFX presets (under 20
-seconds) generate successfully but may not meet Roblox Studio upload limits
-(20 MB per asset, 7 minutes of audio) for final delivery. Use
-`studios.media_policy.check_roblox_compatibility()` to verify outputs before
-importing into Roblox Studio. Use verified long-form audio for production SFX
-delivery. Set `SCULTA_EFFECTS_MIN_MEDIA_BYTES` to opt into a per-file floor
-if your pipeline requires it; `SCULTA_STUDIOS_DEV_MODE=1` bypasses any
-configured floor for development and preview workflows.
+No minimum file size is enforced by default. Short SFX presets (under 20 seconds) generate successfully but may not meet Roblox Studio upload limits (20 MB per asset, 7 minutes of audio) for final delivery. Use `studios.media_policy.check_roblox_compatibility()` to verify outputs before importing into Roblox Studio. Use verified long-form audio for production SFX delivery. Set `SCULTA_EFFECTS_MIN_MEDIA_BYTES` to opt into a per-file floor if your pipeline requires it; `SCULTA_STUDIOS_DEV_MODE=1` bypasses any configured floor for development and preview workflows.

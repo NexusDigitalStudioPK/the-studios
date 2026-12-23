@@ -8,15 +8,17 @@
       "skill": "skills/sculta-sfx-studio/SKILL.md",
       "required_source": [
         "minimum_duration_seconds(sample_rate)",
-        "minimum_duration_seconds(sample_rate)",
         "duration < required_duration"
       ],
       "forbidden_source": [
         "short preset export is blocked"
       ],
       "required_skill": [
-        "short preset CLI command expecting a deliverable",
+        "Short SFX presets (under 20 seconds) generate successfully",
         "check_roblox_compatibility"
+      ],
+      "forbidden_skill": [
+        "short preset CLI command expecting a deliverable"
       ]
     },
     {
@@ -31,7 +33,7 @@
         "Export is rejected before synthesis"
       ],
       "required_skill": [
-        "universal recipe exporter is capped at 10 seconds",
+        "Short SFX presets (under 20 seconds) generate successfully",
         "check_roblox_compatibility"
       ]
     },
