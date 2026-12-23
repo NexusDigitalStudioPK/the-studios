@@ -45,8 +45,7 @@
         "generate_sound("
       ],
       "required_skill": [
-        "short SFX preflight succeeds",
-        "final-media floor"
+        "short-form SFX renderer cannot meet the per-file final-media floor"
       ]
     },
     {
@@ -57,12 +56,9 @@
         "generate_sound("
       ],
       "required_skill": [
-        "Generated SFX is currently blocked",
-        "stop before `create_project`"
+        "Short SFX presets (under 20 seconds) generate successfully"
       ],
-      "forbidden_source": [
-        "stop before `create_project`"
-      ]
+      "forbidden_source": []
     },
     {
       "id": "vfx-atlas-not-removed-without-floor",
