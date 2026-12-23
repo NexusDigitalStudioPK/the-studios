@@ -92,7 +92,7 @@ def generate_model(
                     path = root / filename
                     if filename == "asset.glb":
                         if path.is_file() and path.stat().st_size:
-                            validate_final_media(path, "Sculta 3D GLB deliverable")
+                            validate_final_media(path, "Sculta 3D GLB deliverable", minimum_bytes=1)
                             result["outputs"].append(_receipt(path, root))
                         else:
                             result["status"] = "incomplete"

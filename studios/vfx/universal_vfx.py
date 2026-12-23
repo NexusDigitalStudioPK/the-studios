@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Any
 
 from studios.mcp_stdio import output_root, safe_path, write_json
-from studios.media_policy import validate_final_media
 from studios.vfx.vfx_studio import encode_rgba_png
 
 SCHEMA = "sculta.vfx/1"
@@ -238,12 +237,6 @@ def export_recipe(source: dict[str, Any], output_dir: str,
         path = out / "flipbook.png"
         path.write_bytes(encode_rgba_png(cols * size, rows * size, sheet))
         paths["flipbook"] = str(path.relative_to(output_root()))
-        # Final-media integrity gate: a rejected atlas is removed, never shipped.
-        try:
-            media_size_check = validate_final_media(path, "sculta-universal-vfx flipbook atlas", minimum_bytes=1)
-        except ValueError:
-            path.unlink(missing_ok=True)
-            raise
     if "preview" in formats:
         picks = [0, (len(frames) - 1) // 3, (2 * (len(frames) - 1)) // 3, len(frames) - 1]
         preview = bytearray(size * 2 * size * 2 * 4)

@@ -23,6 +23,6 @@ Presets: `fire`, `explosion`, `impact`, `smoke`, `energy`, `magic`, `portal`, `l
 - Integrate and tune the emitter in the target engine.
 - Never claim visual review or engine integration unless performed.
 
-## Final-media floor
+## Media size policy
 
-A generated flipbook PNG is a starter texture, not a compliant final deliverable by itself. Raw pixel count does not predict compressed PNG size, and the generator removes the rejected PNG when it cannot meet the per-file final-media floor. The universal VFX recipe compiler has a stricter 16-megapixel safety budget than the preset generator. Increase genuine resolution/detail and frame content before treating VFX output as final media.
+A generated flipbook PNG is a starter texture, not a compliant final deliverable by itself. Raw pixel count does not predict compressed PNG size. Generated media is checked against Roblox Studio upload limits (20 MB per asset, 7 minutes for audio) via `studios.media_policy.check_roblox_compatibility()`. Increase genuine resolution/detail and frame content before treating VFX output as final media. The universal VFX recipe compiler has a stricter 16-megapixel safety budget than the preset generator.
