@@ -1,10 +1,26 @@
-"""Tests for the Review Studio module."""
+"""Tests for the Review Studio Module."""
+import struct
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from studios.review import review_studio
+
+
+def _make_png(width=1, height=1):
+    """Create a minimal valid RGBA PNG."""
+    import zlib
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    ihdr_crc = struct.pack(">I", zlib.crc32(b"IHDR" + ihdr) & 0xFFFFFFFF)
+    ihdr_chunk = struct.pack(">I", 13) + b"IHDR" + ihdr + ihdr_crc
+    raw = b"\x00" + b"\x00\x00\x00\xff"
+    compressed = zlib.compress(raw)
+    idat_crc = struct.pack(">I", zlib.crc32(b"IDAT" + compressed) & 0xFFFFFFFF)
+    idat_chunk = struct.pack(">I", len(compressed)) + b"IDAT" + compressed + idat_crc
+    iend_crc = struct.pack(">I", zlib.crc32(b"IEND") & 0xFFFFFFFF)
+    iend_chunk = struct.pack(">I", 0) + b"IEND" + iend_crc
+    return b"\x89PNG\r\n\x1a\n" + ihdr_chunk + idat_chunk + iend_crc
 
 
 class ReviewStudioTests(unittest.TestCase):
@@ -38,8 +54,12 @@ class ReviewStudioTests(unittest.TestCase):
                     Path(output).write_bytes(b"small")
                     return {"path": output}
 
+                # Patch ROOT and STATE_DIR to temp dir so path checks pass
                 with patch.object(review_studio, "plan_lint", return_value={"ok": True}), \
-                     patch.object(review_studio, "_render", side_effect=fake_render):
+                     patch.object(review_studio, "_render", side_effect=fake_render), \
+                     patch.object(review_studio, "ROOT", Path(temp)), \
+                     patch.object(review_studio, "STATE_DIR", Path(temp) / ".sculta-review"), \
+                     patch("studios.mcp_stdio.output_root", return_value=Path(temp)):
                     result = review_studio.render_final({"input_video": str(source)}, output=output)
                 self.assertTrue(Path(output).is_file(),
                                 "video without floor should NOT be removed")
@@ -49,17 +69,8 @@ class ReviewStudioTests(unittest.TestCase):
 
     def test_inspect_texture_returns_dimensions_and_alpha(self):
         with tempfile.TemporaryDirectory() as temp:
-            # Create a minimal valid PNG (at least 33 bytes for IHDR + CRC)
             png_path = Path(temp) / "test.png"
-            png_data = (b"\x89PNG\r\n\x1a\n"  # PNG signature
-                        b"IHDR"                 # chunk type
-                        b"\x00\x00\x00\x01"     # width = 1
-                        b"\x00\x00\x00\x01"     # height = 1
-                        b"\x08\x06\x00\x00\x00" # bit depth, color type, compression, filter, interlace
-                        b"\x00\x00\x00\x00"     # CRC (placeholder)
-                        b"\x00\x00\x00\x00")     # extra padding
-            png_path.write_bytes(png_data)
-            # Patch _path to return the actual file path
+            png_path.write_bytes(_make_png())
             with patch.object(review_studio, "_path", return_value=png_path):
                 result = review_studio.inspect_texture(str(png_path))
             self.assertIn("width", result)
@@ -71,18 +82,8 @@ class ReviewStudioTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             before = Path(temp) / "before.png"
             after = Path(temp) / "after.png"
-            png_data = (b"\x89PNG\r\n\x1a\n"
-                        b"IHDR"
-                        b"\x00\x00\x00\x01\x00\x00\x00\x01"
-                        b"\x08\x06\x00\x00\x00"
-                        b"\x00\x00\x00\x00"
-                        b"\x00\x00\x00\x00")
-            before.write_bytes(png_data)
-            after.write_bytes(png_data)
-            # Create the comparison output file that _run would normally create
-            comparison_path = review_studio.STATE_DIR / "inspection" / "compare-before-after.png"
-            comparison_path.parent.mkdir(parents=True, exist_ok=True)
-            comparison_path.write_bytes(png_data)
+            before.write_bytes(_make_png())
+            after.write_bytes(_make_png())
             with patch.object(review_studio, "_path", side_effect=[before, after]), \
                  patch.object(review_studio, "_run", return_value=None):
                 result = review_studio.compare_images(str(before), str(after))
@@ -90,22 +91,28 @@ class ReviewStudioTests(unittest.TestCase):
             self.assertIn("path", result)
 
     def test_compare_audio_returns_rms_delta(self):
+        import os
         with tempfile.TemporaryDirectory() as temp:
-            before = Path(temp) / "before.wav"
-            after = Path(temp) / "after.wav"
-            # Create minimal WAV files
-            import wave, struct
-            for path, samples in ((before, [0] * 100), (after, [1000] * 100)):
-                with wave.open(str(path), "wb") as wav:
-                    wav.setnchannels(1)
-                    wav.setsampwidth(2)
-                    wav.setframerate(8000)
-                    wav.writeframes(b"".join(struct.pack("<h", s) for s in samples))
-            result = review_studio.compare_audio(str(before), str(after))
-            self.assertIn("before", result)
-            self.assertIn("after", result)
-            self.assertIn("delta", result)
-            self.assertIn("listening_required", result)
+            os.environ["SCULTA_STUDIOS_OUTPUT"] = temp
+            try:
+                before = Path(temp) / "before.wav"
+                after = Path(temp) / "after.wav"
+                import wave, struct
+                for path, samples in ((before, [0] * 100), (after, [1000] * 100)):
+                    with wave.open(str(path), "wb") as wav:
+                        wav.setnchannels(1)
+                        wav.setsampwidth(2)
+                        wav.setframerate(8000)
+                        wav.writeframes(b"".join(struct.pack("<h", s) for s in samples))
+                with patch.object(review_studio, "ROOT", Path(temp)), \
+                     patch.object(review_studio, "STATE_DIR", Path(temp) / ".sculta-review"):
+                    result = review_studio.compare_audio(str(before), str(after))
+                self.assertIn("before", result)
+                self.assertIn("after", result)
+                self.assertIn("delta", result)
+                self.assertIn("listening_required", result)
+            finally:
+                os.environ.pop("SCULTA_STUDIOS_OUTPUT", None)
 
 
 if __name__ == "__main__":

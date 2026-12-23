@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic VFX/SFX review loop helpers. Requires ffmpeg and ffprobe on PATH."""
 from __future__ import annotations
-import base64, json, math, re, shutil, struct, subprocess
+import base64, json, math, re, shutil, struct, subprocess, wave
 from pathlib import Path
 from typing import Any
 
