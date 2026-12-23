@@ -35,4 +35,4 @@ Include engine/version, platform, source receipts, import mapping, exact setting
 
 ## Media and approval gates
 
-Every generated final media file must individually be at least 50,000,000 bytes. Imported human-created sources and preview-only files are exempt. Never pad or duplicate media. Human visual approval, matched-level audio audition and target-engine verification are separate gates; one cannot stand in for another.
+No minimum file size is enforced by default. Set `SCULTA_EFFECTS_MIN_MEDIA_BYTES` to opt into a per-file floor. Generated media is checked against Roblox Studio upload limits (20 MB per asset, 7 minutes for audio) via `studios.media_policy.check_roblox_compatibility()`. Never pad or duplicate media. Human visual approval, matched-level audio audition and target-engine verification are separate gates; one cannot stand in for another.

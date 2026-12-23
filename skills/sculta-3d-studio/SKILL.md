@@ -15,7 +15,7 @@ python3 -m studios.three_d.three_d_studio generate --script model.sculta --outpu
 
 Use Sculta-Pipe to produce named solid components, run strict evaluation and craftsmanship critique, and create GLB, PNG preview and SVG blueprint files. Pass `--sculta-bin` when the CLI is installed outside PATH.
 
-When the Sculta CLI is unavailable, the built-in standalone geometry backend generates a basic primitive GLB (box, sphere or cylinder) so the repository can independently produce GLB deliverables without an external Rust toolchain. Standalone output is a development placeholder and is exempt from the 50 MB final-media floor.
+When the Sculta CLI is unavailable, the built-in standalone geometry backend generates a basic primitive GLB (box, sphere or cylinder) so the repository can independently produce GLB deliverables without an external Rust toolchain. Standalone output is a development placeholder and is not subject to any configured media floor.
 
 ## Production rules
 

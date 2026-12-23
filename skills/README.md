@@ -58,4 +58,4 @@ This folder contains portable Agent Skills. Each skill is a focused, reusable wo
 
 ## Global Sculta constraints
 
-Every generated final media file must individually satisfy the repository's 50,000,000-byte policy. Preview files and metadata are exempt; imported human-created sources are exempt. Never pad files or duplicate filler. Consult `studios/media_policy.py` and the relevant production skill for exact scope and current renderer limits.
+No minimum file size is enforced by default. Set `SCULTA_EFFECTS_MIN_MEDIA_BYTES` to opt into a per-file floor. Never pad files or duplicate filler. Generated media is checked against Roblox Studio upload limits (20 MB per asset, 7 minutes for audio) via `studios.media_policy.check_roblox_compatibility()`.

@@ -2,13 +2,13 @@
 
 This is the acceptance contract for generated game VFX and SFX. A PNG/WAV existing is not completion. A generated asset remains a draft until its visual read, sound, in-game scale and mix context have been reviewed.
 
-## 0. Mandatory final media delivery size
+## 0. Final media delivery size
 
-Every generated final media asset must be at least **50,000,000 bytes (50 MB)**. This applies individually to each final VFX atlas/flipbook, each generated audio master, each generated audio stem and the final event mixdown. It does not apply to preview-only images, preview HTML, manifests, scripts, reports or imported human source files.
+No minimum file size is enforced by default. Set `SCULTA_EFFECTS_MIN_MEDIA_BYTES` to opt into a per-file floor if your pipeline requires it.
 
-The pipeline enforces this before marking a render complete. An undersized file is a failed deliverable, not a pass with a warning. The agent must improve the real source output—texture resolution/detail/frame content or genuine audio duration/quality—and render again. Never append random bytes, duplicate media, inflate metadata or otherwise pad an asset to satisfy the threshold. File size is not a substitute for artistic quality; all visual, audio and target-engine review gates still apply.
+Generated media is checked against Roblox Studio upload limits (20 MB per asset, 7 minutes for audio) via `studios.media_policy.check_roblox_compatibility()`. An oversized file is a failed Roblox deliverable; reduce resolution/detail/duration and render again. Short SFX presets (under 20 seconds) generate successfully but may not meet Roblox upload limits for final delivery; use verified long-form audio for production SFX.
 
-The default is `SCULTA_EFFECTS_MIN_MEDIA_BYTES=50000000`. The 50 MB requirement can create very large textures and extremely long audio files; agents must account for memory, disk, project quota and render-time limits before choosing settings. If the requested effect cannot reasonably produce a useful 50 MB asset, report the constraint honestly instead of manufacturing filler.
+File size is not a substitute for artistic quality; all visual, audio and target-engine review gates still apply.
 
 ## 1. Art direction before generation
 
@@ -94,7 +94,7 @@ Required evidence:
 Use this exact sequence:
 
 1. **Brief:** record event meaning, camera/world scale, style, target engine, timing, performance and mix context.
-2. **Template:** copy the closest of the 34 event recipes. Change the event-specific composition; never blindly reuse every default.
+2. **Template:** copy the closest of the event recipes. Change the event-specific composition; never blindly reuse every default.
 3. **Generate:** create first pass with deterministic seed. Generate two alternate seeds for hero events.
 4. **Inspect:** call the Effects MCP `inspect_result`; examine its returned native image blocks at native and thumbnail scale. Read every QA warning, inspect WAV telemetry and audition master/stems.
 5. **Critique:** write no more than five concrete issues with evidence: frame/time, screen region, metric, layer or audible problem.
@@ -127,13 +127,3 @@ The renderer is a compact procedural authoring tool, not a solver implementing t
 - Zong, Garcia-Sihuay and Reiss, “A Machine learning method to evaluate and improve sound effects synthesis model design” (AES Audio for Games, 2024), explores systematic evaluation/parameter estimation for synthesis models. Sculta currently uses deterministic telemetry, not their learned evaluation method. [AES paper](https://aes.org/publications/elibrary/elibrary-page/?id=22417)
 
 These sources are guidance, not a claim that Sculta reproduces their simulations or models.
-
-
-## Mandatory 50 MB final-media rule
-
-Every generated final media file must individually be at least **50,000,000 bytes (50 MB)**. This applies to final VFX atlases/flipbooks, generated audio masters, every generated audio stem, event mixdowns, and supported final video/3D deliverables. Preview-only images/HTML, manifests, reports, scripts, adapters and imported human-created source files are exempt. The rule is enforced in both standalone VFX/SFX generators and the unified Effects Pipeline through `studios.media_policy`; MCP configs set `SCULTA_EFFECTS_MIN_MEDIA_BYTES=50000000` (override only deliberately). An undersized generated file is a failed deliverable. Never append dummy bytes, duplicate content, inflate metadata or otherwise pad files. Increase genuine resolution/detail, frame content, audio duration/quality or model detail, then render again. ZIP/source packages are software distribution artifacts, not media assets, and are not subject to the 50 MB-per-media-file floor. Human visual review, audio audition and target-engine validation remain mandatory.
-
-
-### Important SFX compatibility limit under the 50 MB rule
-
-Uncompressed mono 16-bit WAV requires about **566.90 seconds at 44.1 kHz** or **520.84 seconds at 48 kHz** to reach 50,000,000 bytes. The current short-form preset renderer is capped at 20 seconds and the universal recipe exporter at 10 seconds. They therefore cannot currently produce a compliant final SFX master/stem under this rule; export is rejected before writing undersized audio. Do not lower the floor, append silence, loop duplicate hits or pad files. A long-form, genuinely sustained audio renderer is required before final SFX delivery can be supported. Recipe evaluation/preview remains available, but it is not a final deliverable.

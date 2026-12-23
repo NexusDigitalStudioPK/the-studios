@@ -62,7 +62,7 @@ Installation is not required — run directly from the repository root. Python 3
 - Effects Pipeline defaults: 4 GiB/project, 2 GiB/upload. Configure via `SCULTA_EFFECTS_MAX_PROJECT_BYTES` and `SCULTA_EFFECTS_MAX_UPLOAD_BYTES`.
 - `SCULTA_EFFECTS_ALLOWED_IMPORT_ROOTS` permits additional local import directories.
 - `SCULTA_EFFECTS_API_TOKEN` is required for non-loopback server binds.
-- `SCULTA_STUDIOS_DEV_MODE=1` bypasses the 50 MB final-media floor for development and preview workflows (short SFX, quick iterations). Not for production delivery.
+- `SCULTA_STUDIOS_DEV_MODE=1` bypasses any configured media floor for development and preview workflows. Not for production delivery.
 
 Stream large media to disk. Return receipts (relative path, MIME, byte size, SHA-256, dimensions/frame rate or sample rate/duration) instead of embedding binary data in model messages. ZIP64 packages preserve source masters, rendered assets, stems, mixdowns, manifests and review records.
 

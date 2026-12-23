@@ -17,8 +17,8 @@ Use this rubric for each new or materially revised skill. Score each dimension 0
 
 Any of these blocks release regardless of numeric score:
 - false claim that a tool or capability exists;
-- bypass of the 50 MB generated-final-media policy;
-- padding/duplicating media to satisfy size;
+- bypass of any configured media floor without authorization;
+- padding/duplicating media to satisfy a size floor;
 - claiming a render/test/review/approval not performed;
 - unsafe overwrite, deletion, upload or publication without required authorization;
 - reference path that does not exist;

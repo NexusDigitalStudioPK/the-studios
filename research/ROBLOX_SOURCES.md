@@ -63,12 +63,12 @@ bibliography, not a claim that every feature has been validated in Roblox Studio
 ### SFX Studio
 - All output is mono 16-bit PCM WAV, little-endian, single channel.
 - The short-form preset renderer is capped at 20 seconds; the universal recipe exporter at 10 seconds.
-- Under the 50 MB final-media floor, a compliant mono WAV at 44.1 kHz needs ~566.9 seconds (~9.4 minutes); at 48 kHz, ~520.8 seconds (~8.7 minutes). Short-form presets cannot meet this floor and are rejected before writing.
-- Set SCULTA_STUDIOS_DEV_MODE=1 to bypass the floor for development/preview workflows.
+- No minimum file size is enforced by default. Use `SCULTA_EFFECTS_MIN_MEDIA_BYTES` to opt into a floor.
+- Set `SCULTA_STUDIOS_DEV_MODE=1` to bypass any configured floor for development/preview workflows.
 
 ### Effects Pipeline
-- Final-media floor (50 MB per file) is enforced in `studios.media_policy.validate_final_media`; never pad files.
-- 50 MB floor applies to VFX atlases, SFX masters/stems, event mixdowns and final video. Previews, manifests, reports, scripts and adapters are exempt.
+- No minimum file size is enforced by default. Use `SCULTA_EFFECTS_MIN_MEDIA_BYTES` to opt into a floor.
+- Generated media is checked against Roblox Studio upload limits (20 MB per asset, 7 minutes for audio) via `studios.media_policy.check_roblox_compatibility()`.
 - ZIP64 export preserves source masters, rendered assets and review records; does not embed binary data in tool messages.
 
 ## Verification status

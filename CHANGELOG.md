@@ -4,7 +4,7 @@
 
 ### Added
 - **Standalone 3D geometry backend** (`studios/three_d/standalone_geometry.py`): deterministic GLB 2.0 generation for box/sphere/cylinder primitives without requiring the external Sculta CLI. `generate_model()` falls back to this backend when `sculta` is not installed.
-- **Dev mode** (`SCULTA_STUDIOS_DEV_MODE=1`): bypasses the 50 MB final-media floor for development and preview workflows. Short SFX and quick iterations work without meeting the production floor.
+- **Media policy**: removed the mandatory 50 MB final-media floor; no minimum is enforced by default. Use `SCULTA_EFFECTS_MIN_MEDIA_BYTES` to opt into a floor. `SCULTA_STUDIOS_DEV_MODE=1` bypasses any configured floor for development and preview workflows.
 - **New VFX presets**: muzzle_flash, heal, shield, poison, water_splash, dust (9 total VFX presets).
 - **New SFX presets**: shield_hit, coin, sword_slash, ricochet, poison, water_splash, heal, gunshot, ui_confirm (17 total SFX presets).
 - **Packaging**: `pyproject.toml` with 8 console scripts (`sculta-vfx`, `sculta-sfx`, `sculta-3d`, `sculta-creative`, `sculta-effects`, `sculta-effects-mcp`, `sculta-vfx-mcp`, `sculta-sfx-mcp`).

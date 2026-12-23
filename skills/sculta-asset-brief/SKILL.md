@@ -62,7 +62,7 @@ risks:
 - For audio, capture mono/stereo, sample rate, target playback context and whether the user needs a short effect or sustained sound.
 - For 3D, capture units, dimensions, component breakdown, triangle/LOD/collision requirements and whether textures are actually required.
 - Ask for a reference image only when visual fidelity depends on it; do not block an original concept on optional references.
-- Every generated final media file must meet the repository's 50,000,000-byte minimum. Do not pad or duplicate content. If the requested asset type cannot currently meet the floor, disclose the blocker before promising final delivery.
+- Generated media is checked against Roblox Studio upload limits (20 MB per asset, 7 minutes for audio) via `studios.media_policy.check_roblox_compatibility()`. Never pad or duplicate content. If the requested asset type cannot currently meet a configured floor, disclose the blocker before promising final delivery.
 
 ## Handoff
 

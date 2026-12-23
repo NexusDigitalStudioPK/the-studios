@@ -35,9 +35,9 @@ If live model-trigger testing is unavailable, label routing cases as authored te
 ## Sculta-specific non-negotiables
 
 - Treat current source code, tests and MCP schemas as authoritative; docs can lag.
-- Preserve the 50,000,000-byte minimum for each generated final media file. Never pad or duplicate content.
+- No minimum file size is enforced by default; use `SCULTA_EFFECTS_MIN_MEDIA_BYTES` to opt into a floor. Never pad or duplicate content.
 - Keep previews, metadata and imported human-created source files distinct from generated final deliverables.
-- The short-form SFX renderers currently cannot meet the final-media floor; do not imply they can.
+- Generated media is checked against Roblox Studio upload limits (20 MB per asset, 7 minutes for audio) via `studios.media_policy.check_roblox_compatibility()`.
 - Separate automated QA, visual inspection, human audio audition, human approval and target-engine testing.
 - Do not state that a renderer, engine integration, sculpt/bake feature or MCP tool exists unless it is present in the checked-out branch.
 - Never overwrite unrelated user work or merge a PR without authorization and verified checks.

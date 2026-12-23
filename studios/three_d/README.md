@@ -18,7 +18,7 @@ The generator always saves the source script and a `3d_manifest.json` file. Its 
 
 ## Standalone geometry backend
 
-When `sculta` is not installed, `generate_model` parses the source script for primitive hints (`box(`, `sphere(`, `icosphere(`, `cyl(`, `cylinder(`) and emits a deterministic GLB using `studios/three_d/standalone_geometry.py`. Output kind is recorded in `manifest.standaloneKind`. Standalone output is a development placeholder: it is exempt from the 50 MB final-media floor (`minimum_bytes=1`) and is not a substitute for Sculta kernel output.
+When `sculta` is not installed, `generate_model` parses the source script for primitive hints (`box(`, `sphere(`, `icosphere(`, `cyl(`, `cylinder(`) and emits a deterministic GLB using `studios/three_d/standalone_geometry.py`. Output kind is recorded in `manifest.standaloneKind`. Standalone output is a development placeholder and is not a substitute for Sculta kernel output.
 
 ## Production workflow
 

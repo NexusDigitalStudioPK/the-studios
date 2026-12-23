@@ -43,7 +43,11 @@ Never claim success when the render job failed or a result group is empty. If on
 
 ## Large assets
 
-Default project quota is 4 GiB and per-upload limit 2 GiB. Both are configurable via `SCULTA_EFFECTS_MAX_PROJECT_BYTES` and `SCULTA_EFFECTS_MAX_UPLOAD_BYTES`. Use the browser upload or a local-path import for artist files. The API streams file bytes to disk, hashes in chunks and creates ZIP64 exports; do not return raw content in tool messages. Every generated final media asset must be at least 50,000,000 bytes (50 MB): each VFX atlas/flipbook, each generated audio master, every generated WAV stem and the event mixdown. Preview-only images/HTML, JSON manifests/reports, scripts and imported human sources are exempt. The render gate rejects undersized generated media and reports the deficit; increase genuine resolution/detail or genuine audio duration/quality. Never pad files, duplicate content or append dummy bytes. The floor is configurable with `SCULTA_EFFECTS_MIN_MEDIA_BYTES` (default `50000000`). A 50 MB floor is a delivery constraint, not a quality guarantee; continue visual/audio inspection and human approval.
+Default project quota is 4 GiB and per-upload limit 2 GiB. Both are configurable via `SCULTA_EFFECTS_MAX_PROJECT_BYTES` and `SCULTA_EFFECTS_MAX_UPLOAD_BYTES`. Use the browser upload or a local-path import for artist files. The API streams file bytes to disk, hashes in chunks and creates ZIP64 exports; do not return raw content in tool messages.
+
+No minimum file size is enforced by default. Set `SCULTA_EFFECTS_MIN_MEDIA_BYTES` to opt into a per-file floor if your pipeline requires it. Generated media is checked against Roblox Studio upload limits (20 MB per asset, 7 minutes for audio) via `studios.media_policy.check_roblox_compatibility()`. Short SFX presets (under 20 seconds) generate successfully but may not meet Roblox upload limits for final delivery; use verified long-form audio for production SFX.
+
+Never append dummy bytes, duplicate content, inflate metadata or otherwise pad files to satisfy a size floor. Increase genuine resolution/detail, frame content, audio duration/quality or model detail, then render again.
 
 ## Target engines
 
@@ -55,11 +59,10 @@ Use the project engine field and generated adapter notes for Roblox, Unity, Unre
 When a request needs a browser session, use a dedicated isolated browser profile and Playwright-style protocol operations, not desktop mouse/keyboard automation. Never attach to the user's everyday Chrome profile.
 
 
-## Mandatory 50 MB final-media rule
+## Media size policy
 
-Every generated final media file must individually be at least **50,000,000 bytes (50 MB)**. This applies to final VFX atlases/flipbooks, generated audio masters, every generated audio stem, event mixdowns, and supported final video/3D deliverables. Preview-only images/HTML, manifests, reports, scripts, adapters and imported human-created source files are exempt. The rule is enforced in both standalone VFX/SFX generators and the unified Effects Pipeline through `studios.media_policy`; MCP configs set `SCULTA_EFFECTS_MIN_MEDIA_BYTES=50000000`. An undersized generated file is a failed deliverable. Never append dummy bytes, duplicate content, inflate metadata or otherwise pad files. Increase genuine resolution/detail, frame content, audio duration/quality or model detail, then render again. ZIP/source packages are software distribution artifacts, not media assets, and are not subject to the 50 MB-per-media-file floor. Human visual review, audio audition and target-engine validation remain mandatory.
+No minimum file size is enforced by default. Set `SCULTA_EFFECTS_MIN_MEDIA_BYTES` to opt into a per-file floor if your pipeline requires it.
 
+Generated media is checked against Roblox Studio upload limits (20 MB per asset, 7 minutes for audio) via `studios.media_policy.check_roblox_compatibility()`. Short SFX presets (under 20 seconds) generate successfully but may not meet Roblox upload limits for final delivery; use verified long-form audio for production SFX.
 
-### Important SFX compatibility limit under the 50 MB rule
-
-Uncompressed mono 16-bit WAV requires about **566.90 seconds at 44.1 kHz** or **520.84 seconds at 48 kHz** to reach 50,000,000 bytes. The current short-form preset renderer is capped at 20 seconds and the universal recipe exporter at 10 seconds. They therefore cannot currently produce a compliant final SFX master/stem under this rule; export is rejected before writing undersized audio. Do not lower the floor, append silence, loop duplicate hits or pad files. A long-form, genuinely sustained audio renderer is required before final SFX delivery can be supported. Recipe evaluation/preview remains available, but it is not a final deliverable. Generated SFX is currently blocked: the pipeline will stop before `create_project` when a package requires short-form generated audio that cannot meet the floor.
+Never append dummy bytes, duplicate content, inflate metadata or otherwise pad files to satisfy a size floor. Increase genuine resolution/detail, frame content, audio duration/quality or model detail, then render again.
