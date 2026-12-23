@@ -92,15 +92,7 @@ def generate_model(
                     path = root / filename
                     if filename == "asset.glb":
                         if path.is_file() and path.stat().st_size:
-                            try:
-                                validate_final_media(path, "Sculta 3D GLB deliverable")
-                            except ValueError:
-                                # An undersized GLB is rejected and removed; supporting
-                                # outputs (preview, blueprint) are retained for debugging.
-                                path.unlink(missing_ok=True)
-                                result["status"] = "incomplete"
-                                result["warning"] = "Generated GLB did not meet the final-media floor and was removed."
-                                continue
+                            validate_final_media(path, "Sculta 3D GLB deliverable")
                             result["outputs"].append(_receipt(path, root))
                         else:
                             result["status"] = "incomplete"

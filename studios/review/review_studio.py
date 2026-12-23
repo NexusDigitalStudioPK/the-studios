@@ -144,7 +144,7 @@ def render_draft(script:dict[str,Any],output:str="output/review/draft.mp4")->dic
 def render_final(script:dict[str,Any],output:str="output/review/final.mp4")->dict[str,Any]:
     plan_lint(script); result=_render(script,output,False)
     final_path=Path(output)
-    validate_final_media(final_path,"review final composite video")
+    validate_final_media(final_path, "review final composite video")
     result["revision"] = record_revision(result["path"], "final",
                                          Path(str(script.get("input_video", ""))).stem); return result
 

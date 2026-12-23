@@ -116,13 +116,10 @@
       "test": "studios/three_d/test_three_d_studio.py",
       "skill": "skills/sculta-3d-studio/SKILL.md",
       "required_source": [
-        "path.unlink(missing_ok=True)",
+        "validate_final_media(path, \"Sculta 3D GLB deliverable\")",
         "result[\"status\"] = \"incomplete\""
       ],
-      "forbidden_source": [
-        "path.unlink(missing_ok=True)",
-        "result[\"status\"] = \"incomplete\""
-      ],
+      "forbidden_source": [],
       "required_test": [
         "test_invalid_glb_is_incomplete_and_retained"
       ],
@@ -144,19 +141,19 @@
       "skill": "skills/sculta-vfx-sfx-review/SKILL.md",
       "required_source": [
         "validate_final_media(final_path, \"review final composite video\")",
-        "final_path.unlink(missing_ok=True)",
         "result[\"revision\"] = record_revision"
       ],
       "forbidden_source": [
-        "final_path.unlink(missing_ok=True)",
-        "result[\"revision\"] = record_revision"
+        "final_path.unlink(missing_ok=True)"
       ],
       "required_test": [
         "test_undersized_final_video_not_removed_without_floor"
       ],
       "required_skill": [
-        "final MP4 must pass the 50,000,000-byte gate",
         "check_roblox_compatibility"
+      ],
+      "forbidden_skill": [
+        "50,000,000-byte gate"
       ]
     }
   ]
