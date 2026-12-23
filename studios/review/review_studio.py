@@ -144,12 +144,7 @@ def render_draft(script:dict[str,Any],output:str="output/review/draft.mp4")->dic
 def render_final(script:dict[str,Any],output:str="output/review/final.mp4")->dict[str,Any]:
     plan_lint(script); result=_render(script,output,False)
     final_path=Path(output)
-    try:
-        validate_final_media(final_path, "review final composite video")
-    except ValueError:
-        # An undersized final composite is rejected and deleted before revision is recorded.
-        final_path.unlink(missing_ok=True)
-        raise
+    validate_final_media(final_path,"review final composite video")
     result["revision"] = record_revision(result["path"], "final",
                                          Path(str(script.get("input_video", ""))).stem); return result
 
