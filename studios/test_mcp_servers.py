@@ -1,5 +1,6 @@
 """Tests for the VFX and SFX MCP servers."""
 import json
+import os
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -12,6 +13,12 @@ from studios.mcp_stdio import ProjectStore
 class VfxMcpServerTests(unittest.TestCase):
     def setUp(self):
         self.store = ProjectStore()
+        self.temp = tempfile.TemporaryDirectory()
+        os.environ["SCULTA_STUDIOS_OUTPUT"] = self.temp.name
+
+    def tearDown(self):
+        self.temp.cleanup()
+        os.environ.pop("SCULTA_STUDIOS_OUTPUT", None)
 
     def _make_call_tool(self):
         def call_tool(name, args):
@@ -73,16 +80,22 @@ class VfxMcpServerTests(unittest.TestCase):
         result = call_tool("eval", {"recipe": DEFAULT_RECIPE})
         self.assertEqual(result["status"], "evaluated")
         project_id = result["project_id"]
-        with tempfile.TemporaryDirectory() as temp:
-            out = call_tool("export", {"project_id": project_id, "output_dir": temp,
-                                       "formats": ["png", "json"]})
-            self.assertIn("paths", out)
-            self.assertIn("flipbook", out["paths"])
+        temp = self.temp.name
+        out = call_tool("export", {"project_id": project_id, "output_dir": temp,
+                                   "formats": ["png", "json"]})
+        self.assertIn("paths", out)
+        self.assertIn("flipbook", out["paths"])
 
 
 class SfxMcpServerTests(unittest.TestCase):
     def setUp(self):
         self.store = ProjectStore()
+        self.temp = tempfile.TemporaryDirectory()
+        os.environ["SCULTA_STUDIOS_OUTPUT"] = self.temp.name
+
+    def tearDown(self):
+        self.temp.cleanup()
+        os.environ.pop("SCULTA_STUDIOS_OUTPUT", None)
 
     def test_tools_list_includes_list_presets(self):
         tool_names = [t["name"] for t in SFX_TOOLS]
