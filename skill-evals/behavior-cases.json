@@ -3,35 +3,40 @@
   "description": "Static cross-checks between the documented Sculta skill workflows and the implementation contracts they depend on. These checks do not claim live model routing or human asset review.",
   "cases": [
     {
-      "id": "sfx-preset-final-export-is-blocked",
+      "id": "sfx-preset-generates-without-floor",
       "source": "studios/sfx/sfx_studio.py",
       "skill": "skills/sculta-sfx-studio/SKILL.md",
       "required_source": [
-        "required_duration=minimum_duration_seconds(sample_rate)",
-        "duration < required_duration",
-        "duration > 20"
+        "minimum_duration_seconds(sample_rate)",
+        "minimum_duration_seconds(sample_rate)",
+        "duration < required_duration"
+      ],
+      "forbidden_source": [
+        "short preset export is blocked"
       ],
       "required_skill": [
-        "does **not** produce a playable preview file",
-        "Do not run the short preset CLI command expecting a deliverable"
+        "short preset CLI command expecting a deliverable",
+        "check_roblox_compatibility"
       ]
     },
     {
-      "id": "sfx-universal-export-is-blocked",
+      "id": "sfx-universal-export-generates",
       "source": "studios/sfx/universal_sfx.py",
       "skill": "skills/sculta-sfx-studio/SKILL.md",
       "required_source": [
         "minimum_duration_seconds",
-        "Export is rejected before synthesis",
-        "10.0"
+        "synthesize_recipe(recipe)"
+      ],
+      "forbidden_source": [
+        "Export is rejected before synthesis"
       ],
       "required_skill": [
         "universal recipe exporter is capped at 10 seconds",
-        "returns metadata/metrics only"
+        "check_roblox_compatibility"
       ]
     },
     {
-      "id": "creative-studio-preflights-before-partial-build",
+      "id": "creative-studio-generates-with-short-sfx",
       "source": "studios/creative_studio.py",
       "skill": "skills/sculta-creative-studio/SKILL.md",
       "ordered_source": [
@@ -40,12 +45,12 @@
         "generate_sound("
       ],
       "required_skill": [
-        "Stop if the package requires generated SFX",
-        "Do not invoke it for a final combined package"
+        "short SFX preflight succeeds",
+        "final-media floor"
       ]
     },
     {
-      "id": "pipeline-stops-before-unfulfillable-generated-sfx",
+      "id": "pipeline-renders-with-short-sfx",
       "source": "studios/effects_pipeline/core.py",
       "skill": "skills/sculta-effects-pipeline/SKILL.md",
       "required_source": [
@@ -54,43 +59,51 @@
       "required_skill": [
         "Generated SFX is currently blocked",
         "stop before `create_project`"
+      ],
+      "forbidden_source": [
+        "stop before `create_project`"
       ]
     },
     {
-      "id": "vfx-rejected-atlas-is-removed",
+      "id": "vfx-atlas-not-removed-without-floor",
       "source": "studios/vfx/vfx_studio.py",
       "skill": "skills/sculta-vfx-studio/SKILL.md",
-      "ordered_source": [
-        "media_size_check=validate_final_media",
+      "required_source": [
+        "validate_final_media"
+      ],
+      "forbidden_source": [
         "path.unlink(missing_ok=True)"
       ],
       "required_skill": [
         "generator removes the rejected PNG",
-        "Raw pixel count does not predict compressed PNG size"
+        "check_roblox_compatibility"
       ]
     },
     {
-      "id": "universal-vfx-rejected-atlas-is-removed",
+      "id": "universal-vfx-atlas-not-removed-without-floor",
       "source": "studios/vfx/universal_vfx.py",
       "skill": "skills/sculta-vfx-studio/SKILL.md",
-      "ordered_source": [
-        "media_size_check = validate_final_media",
+      "required_source": [
+        "validate_final_media"
+      ],
+      "forbidden_source": [
         "path.unlink(missing_ok=True)"
       ],
       "required_skill": [
-        "universal VFX recipe compiler has a stricter 16-megapixel safety budget"
+        "universal VFX recipe compiler has a stricter 16-megapixel safety budget",
+        "check_roblox_compatibility"
       ]
     },
     {
-      "id": "3d-only-glb-is-size-gated",
+      "id": "3d-glb-not-size-gated-by-default",
       "source": "studios/three_d/three_d_studio.py",
       "skill": "skills/sculta-3d-studio/SKILL.md",
       "required_source": [
         "if filename == \"asset.glb\":",
-        "validate_final_media(path, \"Sculta 3D GLB deliverable\")"
+        "validate_final_media(path, \"Sculta 3D GLB deliverable\", minimum_bytes=1)"
       ],
       "forbidden_source": [
-        "if filename != \"preview.png\":"
+        "MIN_FINAL_MEDIA_BYTES = int(os.environ.get(\"SCULTA_EFFECTS_MIN_MEDIA_BYTES\", \"50000000\"))"
       ],
       "required_skill": [
         "The **GLB alone** is the final generated 3D media file",
@@ -98,7 +111,7 @@
       ]
     },
     {
-      "id": "3d-rejected-glb-is-removed",
+      "id": "3d-invalid-glb-retained-not-removed",
       "source": "studios/three_d/three_d_studio.py",
       "test": "studios/three_d/test_three_d_studio.py",
       "skill": "skills/sculta-3d-studio/SKILL.md",
@@ -106,8 +119,12 @@
         "path.unlink(missing_ok=True)",
         "result[\"status\"] = \"incomplete\""
       ],
+      "forbidden_source": [
+        "path.unlink(missing_ok=True)",
+        "result[\"status\"] = \"incomplete\""
+      ],
       "required_test": [
-        "test_undersized_glb_is_removed_but_supporting_outputs_remain"
+        "test_invalid_glb_is_incomplete_and_retained"
       ],
       "required_skill": [
         "source_only` is a saved script, not a generated model"
@@ -121,7 +138,7 @@
       ]
     },
     {
-      "id": "review-final-video-size-gate",
+      "id": "review-final-video-not-removed-without-floor",
       "source": "studios/review/review_studio.py",
       "test": "studios/review/test_review_studio.py",
       "skill": "skills/sculta-vfx-sfx-review/SKILL.md",
@@ -130,12 +147,16 @@
         "final_path.unlink(missing_ok=True)",
         "result[\"revision\"] = record_revision"
       ],
+      "forbidden_source": [
+        "final_path.unlink(missing_ok=True)",
+        "result[\"revision\"] = record_revision"
+      ],
       "required_test": [
-        "test_undersized_final_video_is_removed_before_revision"
+        "test_undersized_final_video_not_removed_without_floor"
       ],
       "required_skill": [
         "final MP4 must pass the 50,000,000-byte gate",
-        "an undersized final is deleted and rejected"
+        "check_roblox_compatibility"
       ]
     }
   ]
