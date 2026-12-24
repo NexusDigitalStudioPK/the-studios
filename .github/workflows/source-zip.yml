@@ -1,0 +1,52 @@
+name: Publish THE STUDIOS source ZIP
+
+on:
+  push:
+    branches:
+      - "quality/ui-rebuild-*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: source-zip-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the exact branch revision
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - name: Build clean source archive
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          root = Path.cwd()
+          destination = root / "dist" / "THE-STUDIOS-source.zip"
+          destination.parent.mkdir(parents=True, exist_ok=True)
+          excluded = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules", "output", "dist"}
+          with ZipFile(destination, "w", compression=ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file() or any(part in excluded for part in path.relative_to(root).parts):
+                      continue
+                  archive.write(path, path.relative_to(root).as_posix())
+          print(f"Created {destination} ({destination.stat().st_size} bytes)")
+          PY
+      - name: Commit source archive to the same branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/THE-STUDIOS-source.zip
+          if git diff --cached --quiet; then
+            echo "Archive is already current."
+            exit 0
+          fi
+          git commit -m "chore: publish tested source archive [skip ci]"
+          git push origin "HEAD:${{ github.ref_name }}"
