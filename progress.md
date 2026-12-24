@@ -21,7 +21,7 @@
 - [x] Removed mandatory 50 MB final-media floor; added Roblox compatibility checks (20 MB / 7 min).
 - [x] Added standalone geometry backend for 3D GLB output (box, sphere, cylinder) without Sculta CLI.
 - [x] Added 6 new VFX presets and 9 new SFX presets.
-- [x] Added web UI with shared shell, VFX/SFX/3D workspaces, export panel — `studios/effects_pipeline/ui/index.html` + `app.js`, served at `/` and `/app.js`
+- [ ] Added web UI with shared shell, VFX/SFX/3D workspaces, export panel — `studios/effects_pipeline/ui/index.html` + `app.js`, served at `/` and `/app.js`
 - [x] Added MCP server `list_presets` tool to VFX and SFX MCP servers
 - [x] Enhanced CI with Python version matrix (3.10, 3.12, 3.13) on ubuntu/windows + lint job (ruff + black)
 - [ ] Verify Roblox Studio import/playback and target-device performance.

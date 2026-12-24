@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>THE STUDIOS — VFX / SFX / 3D</title>
+<title>THE STUDIOS — SFX</title>
 <style>
 :root{--bg:#080b12;--panel:#101722;--line:#253246;--text:#eaf0fa;--muted:#8493aa;--blue:#73a9ff;--cyan:#54e0d0;--violet:#a88bff;--green:#79d6a1;--amber:#f2bd72;--red:#ff7b72;--radius:13px;--gap:8px}
 *{box-sizing:border-box}
@@ -43,13 +43,12 @@ input[type=color]{height:32px;padding:2px;border:none;background:none;cursor:poi
 .preview{display:flex;flex-direction:column;gap:8px;flex:1}
 .stage{position:relative;aspect-ratio:16/9;min-height:300px;max-height:560px;border-radius:10px;border:1px solid #31435b;background-color:#0a1019;overflow:hidden;display:flex;flex-direction:column}
 .stage canvas{width:100%;height:100%;display:block}
-.stage svg{width:100%;height:100%}
 .empty{z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);padding:24px;pointer-events:none}
 .empty b{font-size:19px;letter-spacing:-.03em;margin-bottom:7px;color:var(--text)}
 .empty p{max-width:260px;text-align:center}
 .playrow{display:flex;align-items:center;gap:8px;min-height:42px}
 .playrow button{min-width:42px}
-.playrow input{accent-color:#69b9ff;width:calc(100% - 140px)}
+.playrow input{accent-color:#69aaff;width:calc(100% - 140px)}
 .timeline{min-height:220px}
 .ruler{padding:5px 0 3px;border-bottom:1px solid #243247;display:flex;color:#8195b0;font-size:10px}
 .tracks{display:flex;flex-direction:column;gap:6px}
@@ -71,7 +70,6 @@ input[type=color]{height:32px;padding:2px;border:none;background:none;cursor:poi
 .asset a{color:#8ec6ff;text-decoration:none}
 .asset span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .asset b{white-space:nowrap;color:#8eabc9}
-.asset-link:hover{border-color:#5b9ee5;background:#11233a}
 .loader{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .hidden{display:none!important}
@@ -89,14 +87,13 @@ input[type=color]{height:32px;padding:2px;border:none;background:none;cursor:poi
 @media(max-width:730px){.top{padding:0 12px}.top .badge{display:none}.app{padding:8px;gap:8px}.panel{padding:11px}.stage{min-height:190px}.track{grid-template-columns:100px 1fr}.ruler{padding-left:108px}}
 </style></head><body>
 <header class="top">
-  <div class="brand">THE STUDIOS <span>◆</span></div>
+  <div class="brand">THE STUDIOS <span>◆</span> SFX</div>
   <span class="badge" id="projectTabLabel">Project</span>
   <div class="spacer"></div>
   <span class="muted tiny" id="serverStatus">Connecting…</span>
 </header>
 
 <div class="app">
-  <!-- LEFT: projects / templates / assets -->
   <aside class="panel side">
     <div class="head"><span>Projects</span><button id="newBtn" class="primary">+ New</button></div>
     <div id="projects" class="list">Loading…</div>
@@ -106,69 +103,22 @@ input[type=color]{height:32px;padding:2px;border:none;background:none;cursor:poi
     <button id="createTemplateBtn" style="width:100%">Create from template</button>
     <div class="divider"></div>
     <div class="head">Import asset</div>
-    <select id="importKind"><option value="visual">Visual / texture / video</option><option value="audio">Audio / recording</option><option value="source">Project source</option></select>
+    <select id="importKind"><option value="audio">Audio / recording</option></select>
     <input id="importFile" type="file" multiple style="display:none">
     <button id="browseBtn" style="width:100%">Browse files…</button>
-    <div id="drop" class="drop">Drop project files here</div>
-    <div class="foot">PNG · WAV · GLB · FBX · OBJ · MP4 · TGA · EXR · JSON · RBXM</div>
+    <div id="drop" class="drop">Drop WAV files here</div>
+    <div class="foot">WAV · MP3 · OGG · FLAC · M4A</div>
   </aside>
 
-  <!-- CENTER: workspaces -->
   <main class="center">
     <section class="panel toolbar">
-      <div class="title" id="wsTitle">THE STUDIOS</div>
-      <div class="tabs" style="display:flex;gap:6px">
-        <button id="tabVFX" class="tab active">VFX</button>
-        <button id="tabSFX" class="tab">SFX</button>
-        <button id="tab3D" class="tab">3D</button>
-      </div>
+      <div class="title" id="wsTitle">SFX Studio</div>
       <div class="spacer"></div>
       <button id="renderBtn" class="primary" disabled>▶ Render</button>
       <button id="exportBtn" disabled>↓ Export ZIP</button>
     </section>
 
-    <!-- VFX workspace -->
-    <section id="wsVFX" class="workspace active">
-      <section class="panel preview">
-        <div class="head"><span>Preview</span><div class="spacer"></span>
-          <button id="bgDark" style="padding:4px 8px">Dark</button>
-          <button id="bgLight" style="padding:4px 8px">Light</button>
-          <button id="bgCheck" style="padding:4px 8px">Checker</button>
-        </div>
-        <div class="stage">
-          <canvas id="vfxCanvas" width="1280" height="720"></canvas>
-          <div id="vfxEmpty" class="empty"><b>VFX preview appears here</b><p>Add a VFX layer and render to see animated flipbook.</p></div>
-        </div>
-        <div class="playrow">
-          <button id="vfxPlay" disabled>▶ Play</button>
-          <button id="vfxStop" disabled>■ Stop</button>
-          <input id="vfxScrub" type="range" min="0" max="100" step="1" value="0" disabled>
-          <span id="vfxTime" class="muted tiny">0 / 0s</span>
-        </div>
-      </section>
-      <section class="panel timeline">
-        <div class="head"><span>VFX layers</span><div class="spacer"></span><button id="addVfxLayer" class="primary">+ Layer</button></div>
-        <div id="vfxRuler" class="ruler"></div>
-        <div id="vfxTracks" class="tracks"><div class="muted tiny">No VFX layers yet.</div></div>
-      </section>
-      <section class="panel inspector">
-        <div class="head">VFX properties</div>
-        <div class="scroll">
-          <div id="vfxNoLayer" class="help">Select a VFX layer from the timeline.</div>
-          <div id="vfxEditor" class="hidden">
-            <div class="field"><label>Name</label><input id="vfxName"></div>
-            <div class="row"><div class="field"><label>Preset</label><select id="vfxPreset"></select></div><div class="field"><label>Frames</label><input id="vfxFrames" type="number" min="2" max="64"></div></div>
-            <div class="row"><div class="field"><label>Resolution</label><select id="vfxResolution"><option>64</option><option>128</option><option>192</option><option>256</option><option>384</option><option>512</option><option>768</option><option>1024</option></select></div><div class="field"><label>Columns</label><input id="vfxColumns" type="number" min="1" max="64"></div></div>
-            <div class="row"><div class="field"><label>FPS</label><input id="vfxFps" type="number" min="1" max="60"></div><div class="field"><label>Seed</label><input id="vfxSeed" type="number" min="0"></div></div>
-            <div class="field"><label>Tint</label><input id="vfxTint" type="color" value="#ffffff"></div>
-            <button id="saveVfxLayer" class="primary">Save layer</button><button id="deleteVfxLayer" class="danger">Remove</button>
-          </div>
-        </div>
-      </section>
-    </section>
-
-    <!-- SFX workspace -->
-    <section id="wsSFX" class="workspace">
+    <section id="wsSFX" class="workspace active">
       <section class="panel preview">
         <div class="head"><span>Waveform</span><div class="spacer"></span>
           <button id="sfxPlay" disabled>▶ Play</button><button id="sfxStop" disabled>■ Stop</button>
@@ -176,6 +126,11 @@ input[type=color]{height:32px;padding:2px;border:none;background:none;cursor:poi
         <div class="stage">
           <canvas id="sfxCanvas" width="1280" height="360"></canvas>
           <div id="sfxEmpty" class="empty"><b>SFX waveform appears here</b><p>Add an SFX layer and render to see waveform.</p></div>
+        </div>
+        <div class="playrow">
+          <button id="sfxPlayBtn" disabled>▶ Play</button><button id="sfxStopBtn" disabled>■ Stop</button>
+          <input id="sfxScrub" type="range" min="0" max="100" step="1" value="0" disabled>
+          <span id="sfxTime" class="muted tiny">0 / 0s</span>
         </div>
       </section>
       <section class="panel timeline">
@@ -193,46 +148,15 @@ input[type=color]{height:32px;padding:2px;border:none;background:none;cursor:poi
             <div class="row"><div class="field"><label>Sample rate</label><select id="sfxRate"><option>8000</option><option>16000</option><option>22050</option><option>44100</option><option>48000</option></select></div><div class="field"><label>Seed</label><input id="sfxSeed" type="number" min="0"></div></div>
             <div class="row"><div class="field"><label>Volume</label><input id="sfxVolume" type="range" min="0" max="1" step=".01"><span id="volVal" class="muted tiny"></span></div><div class="field"><label>Pitch</label><input id="sfxPitch" type="range" min=".25" max="4" step=".01"><span id="pitchVal" class="muted tiny"></span></div></div>
             <button id="saveSfxLayer" class="primary">Save layer</button><button id="deleteSfxLayer" class="danger">Remove</button>
-            <div class="divider"></div><div class="head">A/B compare last two renders</div>
+            <div class="divider"></div>
+            <div class="head">A/B compare last two renders</div>
             <div class="row"><button id="sfxABBtn" class="primary">Compare</button><span id="sfxABResult" class="muted tiny"></span></div>
-          </div>
-        </div>
-      </section>
-    </section>
-
-    <!-- 3D workspace -->
-    <section id="ws3D" class="workspace">
-      <section class="panel preview">
-        <div class="head"><span>3D viewport</span><div class="spacer"></span>
-          <button id="viewPersp" style="padding:4px 8px">Persp</button><button id="viewTop" style="padding:4px 8px">Top</button><button id="viewFront" style="padding:4px 8px">Front</button><button id="viewSide" style="padding:4px 8px">Side</button>
-          <button id="viewSolid" style="padding:4px 8px">Solid</button><button id="viewWire" style="padding:4px 8px">Wire</button><button id="viewNormals" style="padding:4px 8px">Normals</button>
-        </div>
-        <div class="stage" id="stage3D">
-          <canvas id="threeCanvas"></canvas>
-          <div id="threeEmpty" class="empty"><b>3D viewport appears here</b><p>Add a 3D object and render to see GLB export.</p></div>
-        </div>
-      </section>
-      <section class="panel timeline">
-        <div class="head"><span>3D objects</span><div class="spacer"></span><button id="add3DObj" class="primary">+ Object</button></div>
-        <div id="objOutliner" class="tracks"><div class="muted tiny">No 3D objects yet.</div></div>
-      </section>
-      <section class="panel inspector">
-        <div class="head">Object properties</div>
-        <div class="scroll">
-          <div id="objNoSel" class="help">Select a 3D object.</div>
-          <div id="objEditor" class="hidden">
-            <div class="field"><label>Name</label><input id="objName"></div>
-            <div class="row"><div class="field"><label>Position X</label><input id="objPosX" type="number" step=".01"></div><div class="field"><label>Position Y</label><input id="objPosY" type="number" step=".01"></div><div class="field"><label>Position Z</label><input id="objPosZ" type="number" step=".01"></div></div>
-            <div class="row"><div class="field"><label>Rotation X</label><input id="objRotX" type="number" step="1"></div><div class="field"><label>Rotation Y</label><input id="objRotY" type="number" step="1"></div><div class="field"><label>Rotation Z</label><input id="objRotZ" type="number" step="1"></div></div>
-            <div class="row"><div class="field"><label>Scale X</label><input id="objScaleX" type="number" step=".01" value="1"></div><div class="field"><label>Scale Y</label><input id="objScaleY" type="number" step=".01" value="1"></div><div class="field"><label>Scale Z</label><input id="objScaleZ" type="number" step=".01" value="1"></div></div>
-            <button id="saveObj" class="primary">Save object</button><button id="deleteObj" class="danger">Remove</button>
           </div>
         </div>
       </section>
     </section>
   </main>
 
-  <!-- RIGHT: inspector -->
   <aside class="panel inspector">
     <div class="head">Properties</div>
     <div class="scroll">
@@ -242,7 +166,6 @@ input[type=color]{height:32px;padding:2px;border:none;background:none;cursor:poi
   </aside>
 </div>
 
-<!-- Bottom panel -->
 <section class="panel bottom" id="bottomPanel" style="position:absolute;bottom:0;left:0;right:0;height:0;overflow:hidden;transition:height .2s;z-index:4;display:none">
   <div class="head">Export</div>
   <div style="padding:10px">
@@ -254,4 +177,7 @@ input[type=color]{height:32px;padding:2px;border:none;background:none;cursor:poi
 </section>
 
 <div id="toast" class="toast hidden"></div>
-<script src="app.js"></script></body></html>
+<script src="api.js" type="module"></script>
+<script src="state.js" type="module"></script>
+<script src="sfx.js" type="module"></script>
+<script src="main.js" type="module"></script></body></html>
