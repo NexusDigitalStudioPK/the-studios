@@ -1,41 +1,36 @@
-# THE STUDIOS — Migration Progress
+# THE STUDIOS — Quality Improvement Progress
 
-**Destination:** `NexusDigitalStudioPK/the-studios`  
-**Source:** `NexusDigitalStudioPK/sculta`  
-**Branch:** `migration/sculta-three-studios`
+**Repository:** `NexusDigitalStudioPK/the-studios`  
+**Working branch:** `quality/ui-rebuild-2026-12`  
+**Base branch:** `main`
 
-## Completed in this migration snapshot
+## This improvement pass
 
-- [x] Created the standalone destination branch.
-- [x] Migrated the 3D, VFX and SFX studio source, tests, READMEs and package structure.
-- [x] Migrated the unified Creative Studio coordinator and sample event.
-- [x] Migrated GLB inspection, Roblox flipbook, UI ParticleEmitter2D and Audio API exporters from their Sculta PR branches.
-- [x] Migrated Effects Pipeline, Review Studio and universal VFX/SFX MCP modules.
-- [x] Migrated relevant skills, skill-evaluation data, validators, runbooks and examples.
-- [x] Added provenance and exclusion notes.
-- [x] Re-ran the full Python test suite after fixing migration gaps found by the first CI run — all tests pass.
-- [x] Ran skill validators and fixed standalone path assumptions — `validate_skills.py` passes.
-- [x] Audited dependencies and package imports — removed references to non-existent build scripts, packaging files and BloxBot integration.
-- [x] Added standalone CI with supported GitHub Actions runtimes — `actions/checkout@v4`, `actions/setup-python@v5`.
-- [x] Added packaging (`pyproject.toml`) with 8 console scripts and Dockerfile.
-- [x] Removed mandatory 50 MB final-media floor; added Roblox compatibility checks (20 MB / 7 min).
-- [x] Added standalone geometry backend for 3D GLB output (box, sphere, cylinder) without Sculta CLI.
-- [x] Added 6 new VFX presets and 9 new SFX presets.
-- [ ] Added web UI with shared shell, VFX/SFX/3D workspaces, export panel — `studios/effects_pipeline/ui/index.html` + `app.js`, served at `/` and `/app.js`
-- [x] Added MCP server `list_presets` tool to VFX and SFX MCP servers
-- [x] Enhanced CI with Python version matrix (3.10, 3.12, 3.13) on ubuntu/windows + lint job (ruff + black)
-- [ ] Verify Roblox Studio import/playback and target-device performance.
+- [x] Preserved the existing repository history and started from the current `main` head.
+- [x] Rebuilt the Effects Pipeline browser workspace with a consistent responsive layout.
+- [x] Replaced mismatched/obsolete DOM IDs and removed broken controls that referenced elements absent from the page.
+- [x] Added project creation, template selection, VFX/SFX layer creation, layer editing/removal, render polling, result display, source imports and ZIP64 export wiring.
+- [x] Added accessible status messaging, clearer empty states, responsive layouts and reduced-motion support.
+- [x] Added Python UI contract regression tests for duplicate IDs, missing DOM references and missing JS modules.
+- [x] Updated the Effects Pipeline documentation to describe the actual supported browser workflow and its boundaries.
 
-## Verification truth
+## Important product boundaries
 
-CI runs on `main` with Python 3.10/3.12/3.13 on ubuntu/windows, all unit tests passing,
-`validate_skills.py` passing, and `validate_skill_behavior.py` passing (all 10 behavior contracts).
-Roblox Studio runtime checks have not been run.
+- The browser Effects Pipeline currently coordinates VFX and SFX. It is not a complete browser-based 3D modelling application.
+- The standalone 3D Studio remains a separate CLI/MCP production tool.
+- Automated inspection is not human artistic approval.
+- Local tests do not prove live Roblox Studio import, playback, publishing or target-device performance.
 
-## Constraints
+## Verification still required
 
-- Keep BloxBot untouched.
-- Do not modify or merge Sculta PRs.
-- No paid dependencies, APIs, subscriptions or Robux.
-- Preserve existing user assets; do not overwrite them.
-- Keep changes reviewable and use focused commits/PRs.
+- [ ] Run the full Windows/Linux Python test matrix.
+- [ ] Run Ruff and Black; fix verified project-wide failures without broad unrelated rewrites.
+- [ ] Exercise the browser UI against a live local server: create project, add/edit/remove layers, import files, render, play audio, inspect results and export ZIP64.
+- [ ] Validate VFX atlas and audio outputs in Roblox Studio.
+- [ ] Verify 3D GLB exports in Blender and Roblox Studio.
+- [ ] Review keyboard navigation, screen-reader labels and narrow-screen layouts in real browsers.
+- [ ] Build a versioned source ZIP from the tested commit and publish it in this repository.
+
+## Safety
+
+Existing user assets and previous repository changes are preserved. This work is isolated on a feature branch; do not merge it until checks and manual acceptance pass. No paid services or Robux are required for the repository changes.
