@@ -40,14 +40,21 @@ fn main() {
                             }
                             b.translate(Vec3::new(dx, 0.0, dz));
                             n += 1;
-                            let label = format!("kind={kind} sa={sa} sb={sb} rz={rz} d=({dx},{dz}) op={op:?}");
+                            let label = format!(
+                                "kind={kind} sa={sa} sb={sb} rz={rz} d=({dx},{dz}) op={op:?}"
+                            );
                             match with_tool_nudge_report(|| boolean_op(&a, &b, op, None, 3)) {
-                                Ok((_, rep)) if rep.is_empty() => *tally.entry("exact".into()).or_default() += 1,
+                                Ok((_, rep)) if rep.is_empty() => {
+                                    *tally.entry("exact".into()).or_default() += 1
+                                }
                                 Ok((_, rep)) => {
                                     for e in &rep {
                                         *tally.entry(format!("{:?}", e.kind)).or_default() += 1;
                                         if e.kind == ToolNudgeKind::BestEffort {
-                                            println!("BEST_EFFORT {label} displacement={:?}", e.displacement);
+                                            println!(
+                                                "BEST_EFFORT {label} displacement={:?}",
+                                                e.displacement
+                                            );
                                         }
                                     }
                                 }

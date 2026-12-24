@@ -123,7 +123,10 @@ fn layer_a_lint_detects_all_failure_modes() {
     let r_clash = s_clash.lint(LintOptions::default());
     assert!(!r_clash.clean);
     assert!(
-        r_clash.findings.iter().any(|f| f.code == "PART_INTERSECTION"),
+        r_clash
+            .findings
+            .iter()
+            .any(|f| f.code == "PART_INTERSECTION"),
         "{:?}",
         r_clash.findings
     );
@@ -137,7 +140,10 @@ fn layer_a_lint_detects_all_failure_modes() {
     );
     let r_pin_clash = s_pin_clash.lint(LintOptions::default());
     assert!(
-        r_pin_clash.findings.iter().any(|f| f.code == "PART_INTERSECTION"),
+        r_pin_clash
+            .findings
+            .iter()
+            .any(|f| f.code == "PART_INTERSECTION"),
         "{:?}",
         r_pin_clash.findings
     );
@@ -169,10 +175,14 @@ fn explicit_placements_only_excuse_the_requested_copies() {
             .iter()
             .any(|f| f.code == "FLOATING_SHELL")
     };
-    assert!(!floating("units(\"mm\")\np = cyl(0.3,0.32, at=[[0,0,0],[3,0,0],[6,0,0]])"));
+    assert!(!floating(
+        "units(\"mm\")\np = cyl(0.3,0.32, at=[[0,0,0],[3,0,0],[6,0,0]])"
+    ));
     assert!(!floating(&format!("p = {pair} | move(0,1,0)")));
     assert!(!floating(&format!("_p = {pair}\ninst(_p, at=(0,0,0))")));
-    assert!(floating("p = cyl(0.3,0.32) | add(cyl(0.3,0.32, at=(3,0,0)))"));
+    assert!(floating(
+        "p = cyl(0.3,0.32) | add(cyl(0.3,0.32, at=(3,0,0)))"
+    ));
     assert!(floating(&format!("p = {pair} | add({pair} | move(0,4,0))")));
 
     let thin = eval_clean_scene("p = box(10,10,0.02, at=[(0,0,0),(12,0,0)])");
@@ -223,7 +233,11 @@ fn sealed_cavities_are_not_floating_shells() {
         "_hollow = box(4, 4, 4) | cut(box(2, 2, 2))\ninst(_hollow, at=[(0, 0, 0), (10, 0, 0)])",
     ] {
         let report = eval_clean_scene(code).lint(LintOptions::default());
-        let floating: Vec<_> = report.findings.iter().filter(|f| f.code == "FLOATING_SHELL").collect();
+        let floating: Vec<_> = report
+            .findings
+            .iter()
+            .filter(|f| f.code == "FLOATING_SHELL")
+            .collect();
         assert!(floating.is_empty(), "{code}: {floating:?}");
     }
 
@@ -249,22 +263,35 @@ fn sealed_cavities_are_not_floating_shells() {
 
 #[test]
 fn contacts_cover_transformed_instances_and_large_assemblies() {
-    let mut code = String::from("body=box(3,3,3,at=(5,0,0))\n_pin=box(1,1,1)\ninst(_pin, at=(5,0,0), name=\"pin\")\n");
+    let mut code = String::from(
+        "body=box(3,3,3,at=(5,0,0))\n_pin=box(1,1,1)\ninst(_pin, at=(5,0,0), name=\"pin\")\n",
+    );
     for i in 0..64 {
         code.push_str(&format!("other{i}=box(1,1,1,at=({},0,0))\n", 20 + i * 2));
     }
     let report = eval_clean_scene(&code).lint(LintOptions::default());
     assert_eq!(report.contacts.len(), 1);
     assert_eq!(
-        (&*report.contacts[0].a, &*report.contacts[0].b, report.contacts[0].kind),
+        (
+            &*report.contacts[0].a,
+            &*report.contacts[0].b,
+            report.contacts[0].kind
+        ),
         ("body", "pin", ContactKind::Intersecting)
     );
-    assert!(!report.findings.iter().any(|f| f.code == "CONTACT_CHECK_INCOMPLETE"));
+    assert!(!report
+        .findings
+        .iter()
+        .any(|f| f.code == "CONTACT_CHECK_INCOMPLETE"));
 
     // 65 disjoint instances along Y pass cleanly via AABB overlap filtering before budget decrement!
     let disjoint_y = eval_clean_scene("_p=box(1,1,1)\ninst(_p,at=[(0,3*i,0) for i in range(65)])");
     let rep_y = disjoint_y.lint(LintOptions::default());
-    assert!(rep_y.clean && rep_y.findings.is_empty(), "{:?}", rep_y.findings);
+    assert!(
+        rep_y.clean && rep_y.findings.is_empty(),
+        "{:?}",
+        rep_y.findings
+    );
 
     // 91 overlapping boxes give 4095 candidates. One isolated touching pair fits exactly.
     let exact = eval_clean_scene(
@@ -273,7 +300,10 @@ fn contacts_cover_transformed_instances_and_large_assemblies() {
     );
     let report = exact.lint(LintOptions::default());
     assert_eq!(report.contacts.len(), 4096);
-    assert!(!report.findings.iter().any(|f| f.code == "CONTACT_CHECK_INCOMPLETE"));
+    assert!(!report
+        .findings
+        .iter()
+        .any(|f| f.code == "CONTACT_CHECK_INCOMPLETE"));
 }
 
 #[test]
@@ -300,12 +330,18 @@ fn contact_budget_counts_only_skipped_candidates() {
          inst(_tile,at=[(i%50-24.5,floor(i/50)+0.5,0) for i in range(500)],name=\"b\")",
     );
     let msg = warning(&roof, false);
-    assert!(msg.contains("4096 of 4792 candidate pairs checked, 696 skipped"), "{msg}");
+    assert!(
+        msg.contains("4096 of 4792 candidate pairs checked, 696 skipped"),
+        "{msg}"
+    );
 
     // Every probe hits. Count the first skipped pair plus 65,536 bounded probes.
     let dense = eval_clean_scene("_p=box(1,1,1)\ninst(_p,at=[(0,0.001*i,0) for i in range(400)])");
     let msg = warning(&dense, false);
-    assert!(msg.contains("4096 candidate pairs checked, at least 65537 skipped"), "{msg}");
+    assert!(
+        msg.contains("4096 candidate pairs checked, at least 65537 skipped"),
+        "{msg}"
+    );
 
     // Rejected comparisons spend the counting budget, but are not skipped candidates.
     // The first 92 boxes contribute 4,186 candidates. The last pair is beyond the probe limit.
@@ -315,12 +351,18 @@ fn contact_budget_counts_only_skipped_candidates() {
          a=box(1,1,1,at=(9,0,0))\nb=box(1,1,1,at=(10,0,0))",
     );
     let msg = warning(&sparse, false);
-    assert!(msg.contains("4096 candidate pairs checked, at least 90 skipped"), "{msg}");
+    assert!(
+        msg.contains("4096 candidate pairs checked, at least 90 skipped"),
+        "{msg}"
+    );
 
     // All 400 * 399 / 2 pairs qualify with --report-disjoint, even for distant boxes.
     let far = eval_clean_scene("_p=box(1,1,1)\ninst(_p,at=[(3*i,0,0) for i in range(400)])");
     let msg = warning(&far, true);
-    assert!(msg.contains("4096 of 79800 candidate pairs checked, 75704 skipped"), "{msg}");
+    assert!(
+        msg.contains("4096 of 79800 candidate pairs checked, 75704 skipped"),
+        "{msg}"
+    );
 }
 
 #[test]
@@ -334,7 +376,14 @@ fn gear_bore_fits_a_default_shaft_turned_with_the_gear() {
         assert!(report.findings.is_empty(), "{code}\n{:?}", report.findings);
     }
     let unturned = lint("units(\"mm\")\nwheel = gear(40, module=2, h=8, bore=5) | rot(0, 0, 180 / 40)\nshaft = cyl(5, 20)");
-    assert!(unturned.findings.iter().any(|f| f.code == "PART_INTERSECTION"), "{:?}", unturned.findings);
+    assert!(
+        unturned
+            .findings
+            .iter()
+            .any(|f| f.code == "PART_INTERSECTION"),
+        "{:?}",
+        unturned.findings
+    );
 }
 
 #[test]
@@ -395,7 +444,10 @@ fn dag_provenance_profiles_and_text3d_zero_false_positives() {
         include_consumed_helpers: true,
         ..LintOptions::default()
     });
-    assert!(rep_all.findings.iter().any(|f| f.code == "PART_INTERSECTION"));
+    assert!(rep_all
+        .findings
+        .iter()
+        .any(|f| f.code == "PART_INTERSECTION"));
 
     // Unary in-place refinement chain (raw -> bevel -> cut) suppresses superseded ancestors
     let s_chain = eval_clean_scene(
@@ -426,9 +478,19 @@ fn dag_provenance_profiles_and_text3d_zero_false_positives() {
 
     // Rejected bare expression and underscore local assignment do NOT mark existing part consumed
     let mut s_bare = eval_clean_scene("a = box(2, 2, 2)");
-    assert!(eval_script(&mut s_bare, Dialect::Pipe, "a | add(box(2, 2, 2, at=(0.5, 0, 0)))").is_err());
+    assert!(eval_script(
+        &mut s_bare,
+        Dialect::Pipe,
+        "a | add(box(2, 2, 2, at=(0.5, 0, 0)))"
+    )
+    .is_err());
     assert!(!s_bare.is_consumed_operand("a"));
-    eval_script(&mut s_bare, Dialect::Pipe, "_tmp = a | add(box(2, 2, 2, at=(0.5, 0, 0)))").unwrap();
+    eval_script(
+        &mut s_bare,
+        Dialect::Pipe,
+        "_tmp = a | add(box(2, 2, 2, at=(0.5, 0, 0)))",
+    )
+    .unwrap();
     assert!(!s_bare.is_consumed_operand("a"));
 
     // text3d multi-glyph solids must not false-positive FLOATING_SHELL
@@ -444,9 +506,11 @@ fn dag_provenance_profiles_and_text3d_zero_false_positives() {
     assert!(s_pcb.lint(LintOptions::default()).clean);
     let s_card = eval_clean_scene("units(\"mm\")\ncard = box(120, 80, 1.0)");
     assert!(s_card.lint(LintOptions::default()).clean);
-    assert!(!s_card
-        .lint(LintOptions::for_profile(sculta_core::LintProfile::Print))
-        .clean);
+    assert!(
+        !s_card
+            .lint(LintOptions::for_profile(sculta_core::LintProfile::Print))
+            .clean
+    );
 
     // 3:1 meshing spur gear pair clean under General
     let s_gears = eval_clean_scene(
@@ -464,7 +528,10 @@ fn lint_of_an_empty_scene_says_nothing_was_checked() {
         let report = eval_clean_scene(code).lint(LintOptions::default());
         assert!(!report.clean, "empty scene read as clean for '{code}'");
         assert!(
-            report.findings.iter().any(|f| f.code == "EMPTY_SCENE" && f.part == "scene"),
+            report
+                .findings
+                .iter()
+                .any(|f| f.code == "EMPTY_SCENE" && f.part == "scene"),
             "{code}: {:?}",
             report.findings
         );
@@ -472,11 +539,18 @@ fn lint_of_an_empty_scene_says_nothing_was_checked() {
         assert!(!text.starts_with("OK"), "{code}: {text}");
         assert!(text.contains("EMPTY_SCENE"), "{code}: {text}");
         // `eval` already prints parts=0, so its auto-critique stays at 0 tokens.
-        assert!(report.critique_text().is_none(), "{code}: {:?}", report.critique_text());
+        assert!(
+            report.critique_text().is_none(),
+            "{code}: {:?}",
+            report.critique_text()
+        );
     }
 
     // One part, or one instance and nothing else, is something to check.
-    for code in ["b = box(1, 1, 1)", "_p = box(1, 1, 1)\ninst(_p, at=(0, 0, 0))"] {
+    for code in [
+        "b = box(1, 1, 1)",
+        "_p = box(1, 1, 1)\ninst(_p, at=(0, 0, 0))",
+    ] {
         let report = eval_clean_scene(code).lint(LintOptions::default());
         assert!(report.clean, "{code}: {:?}", report.findings);
         assert_eq!(report.full_text(), "OK lint: 0 findings", "{code}");

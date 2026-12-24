@@ -205,7 +205,9 @@ fn collect_export_paths(args: &Value) -> Result<Vec<String>, String> {
                 .as_str()
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
-                .ok_or_else(|| "ERR: every entry in 'paths' must be a non-empty string".to_string())?;
+                .ok_or_else(|| {
+                    "ERR: every entry in 'paths' must be a non-empty string".to_string()
+                })?;
             if !out.iter().any(|existing| existing == s) {
                 out.push(s.to_string());
             }
@@ -227,7 +229,9 @@ fn opt_arg<'a, T>(
 ) -> Result<Option<T>, String> {
     match args.get(key) {
         None | Some(Value::Null) => Ok(None),
-        Some(v) => read(v).map(Some).ok_or_else(|| format!("ERR: '{key}' must be {kind}, got {v}")),
+        Some(v) => read(v)
+            .map(Some)
+            .ok_or_else(|| format!("ERR: '{key}' must be {kind}, got {v}")),
     }
 }
 
@@ -250,20 +254,49 @@ fn export_options<'a>(args: &'a Value, paths: &[String]) -> Result<ExportOptions
         return Err("ERR: Choose 'part' or 'scene=true' for export, not both".into());
     }
     // JSON numbers like 256.0 are integers too. Only PNG output uses the u32 size.
-    let size = opt_arg(args, "size", "an integer", |v| v.as_f64().filter(|n| n.fract() == 0.0))?
-        .unwrap_or(512.0);
-    let view = opt_arg(args, "view", "a string", Value::as_str)?.unwrap_or("quad").trim();
-    if paths.iter().any(|p| Path::new(p).extension().is_some_and(|e| e.eq_ignore_ascii_case("png"))) {
+    let size = opt_arg(args, "size", "an integer", |v| {
+        v.as_f64().filter(|n| n.fract() == 0.0)
+    })?
+    .unwrap_or(512.0);
+    let view = opt_arg(args, "view", "a string", Value::as_str)?
+        .unwrap_or("quad")
+        .trim();
+    if paths.iter().any(|p| {
+        Path::new(p)
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("png"))
+    }) {
         if !(0.0..=u32::MAX as f64).contains(&size) {
-            return Err(format!("ERR: 'size' must be a non-negative 32-bit integer, got {size}"));
+            return Err(format!(
+                "ERR: 'size' must be a non-negative 32-bit integer, got {size}"
+            ));
         }
-        if !matches!(view.to_ascii_lowercase().as_str(),
-            "quad" | "all" | "front" | "f" | "back" | "b" | "right" | "r" | "left" | "l" | "top" | "t" | "iso" | "hero"
+        if !matches!(
+            view.to_ascii_lowercase().as_str(),
+            "quad"
+                | "all"
+                | "front"
+                | "f"
+                | "back"
+                | "b"
+                | "right"
+                | "r"
+                | "left"
+                | "l"
+                | "top"
+                | "t"
+                | "iso"
+                | "hero"
         ) {
             return Err("ERR: 'view' must name a preview angle: quad, front, back, right, left, top, or iso".into());
         }
     }
-    Ok(ExportOptions { part, is_scene, size: size as usize, view })
+    Ok(ExportOptions {
+        part,
+        is_scene,
+        size: size as usize,
+        view,
+    })
 }
 
 fn png_dimensions(bytes: &[u8]) -> Option<(u32, u32)> {
@@ -378,7 +411,11 @@ fn export_single_path(
     }
 }
 
-fn multi_part_single_export_note(scene: &Scene, part: Option<&str>, is_scene: bool) -> Option<String> {
+fn multi_part_single_export_note(
+    scene: &Scene,
+    part: Option<&str>,
+    is_scene: bool,
+) -> Option<String> {
     if is_scene || part.is_some() {
         return None;
     }
@@ -442,7 +479,12 @@ fn export_paths(
     mut lines: Vec<String>,
 ) -> Result<ToolOk, String> {
     let after_eval = !lines.is_empty();
-    let ExportOptions { part, is_scene, size, view } = options;
+    let ExportOptions {
+        part,
+        is_scene,
+        size,
+        view,
+    } = options;
     let mut pngs = Vec::new();
     for p in paths {
         match export_single_path(scene, p, part, is_scene, size, view) {
@@ -475,10 +517,16 @@ fn export_paths(
 
 /// The argument names of each tool, as in `tools_schema()` (a test keeps the two equal).
 const TOOL_ARGUMENTS: &[(&str, &[&str])] = &[
-    ("eval", &["code", "out", "part", "scene", "size", "strict", "view"]),
+    (
+        "eval",
+        &["code", "out", "part", "scene", "size", "strict", "view"],
+    ),
     ("inspect", &["lint", "part", "topic"]),
     ("tx", &["action", "tag"]),
-    ("export", &["part", "path", "paths", "scene", "size", "view"]),
+    (
+        "export",
+        &["part", "path", "paths", "scene", "size", "view"],
+    ),
 ];
 
 /// Refuse an argument the tool does not declare, so a typo (`stirct`) or an option the tool
@@ -516,7 +564,10 @@ fn handle_tool_call_result(scene: &mut Scene, name: &str, args: &Value) -> Resul
             scene.strict_manifold = opt_bool(args, "strict")?.unwrap_or(true);
             let obs = eval_script(scene, Dialect::Pipe, code).map_err(|e| format!("ERR: {e}"))?;
             let mut lines = vec![obs.text];
-            if let Some(crit) = scene.lint(sculta_core::LintOptions::default()).critique_text() {
+            if let Some(crit) = scene
+                .lint(sculta_core::LintOptions::default())
+                .critique_text()
+            {
                 lines.push(crit);
             }
             if out_paths.is_empty() {
@@ -572,7 +623,12 @@ fn handle_tool_call_result(scene: &mut Scene, name: &str, args: &Value) -> Resul
                         None => scene.rollback_latest(),
                     };
                     rolled
-                        .map(|tag| format!("OK rolled back to '{tag}'\n{}", scene.observe(0.0, None).text))
+                        .map(|tag| {
+                            format!(
+                                "OK rolled back to '{tag}'\n{}",
+                                scene.observe(0.0, None).text
+                            )
+                        })
                         .map_err(|e| format!("ERR: {e}"))?
                 }
                 "undo" => scene
@@ -588,11 +644,9 @@ fn handle_tool_call_result(scene: &mut Scene, name: &str, args: &Value) -> Resul
                     scene.allow_fs_import = allow;
                     "OK scene reset".into()
                 }
-                _ => {
-                    return Err(format!(
-                        "ERR: unknown tx action '{action}' (valid: checkpoint, rollback, undo, reset)"
-                    ))
-                }
+                _ => return Err(format!(
+                    "ERR: unknown tx action '{action}' (valid: checkpoint, rollback, undo, reset)"
+                )),
             };
             Ok(ToolOk::text(msg))
         }
@@ -678,7 +732,10 @@ fn append_journal_record(
         "summary": summary,
         "text": res.text,
     });
-    let mut file = OpenOptions::new().create(true).append(true).open(log_path)?;
+    let mut file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(log_path)?;
     writeln!(file, "{entry}")
 }
 
@@ -745,7 +802,8 @@ fn start_inside_roots(roots: &[PathBuf], log_path: &mut Option<PathBuf>) -> Resu
     let Some(first) = roots.first() else {
         return Ok(());
     };
-    let cwd = std::env::current_dir().map_err(|e| format!("cannot resolve launch directory: {e}"))?;
+    let cwd =
+        std::env::current_dir().map_err(|e| format!("cannot resolve launch directory: {e}"))?;
     let real = sculta_core::fs_roots::canonical_path(&cwd)?;
     if roots.iter().any(|root| real.starts_with(root)) {
         return Ok(());
@@ -754,13 +812,20 @@ fn start_inside_roots(roots: &[PathBuf], log_path: &mut Option<PathBuf>) -> Resu
     if let Some(path) = log_path {
         *path = cwd.join(&*path);
     }
-    std::env::set_current_dir(first).map_err(|e| format!("cannot enter --root '{}': {e}", first.display()))
+    std::env::set_current_dir(first)
+        .map_err(|e| format!("cannot enter --root '{}': {e}", first.display()))
 }
 
 fn main() {
-    let mut log_path = parse_log_path_from(std::env::args().skip(1), std::env::var("SCULTA_MCP_LOG").ok());
+    let mut log_path = parse_log_path_from(
+        std::env::args().skip(1),
+        std::env::var("SCULTA_MCP_LOG").ok(),
+    );
     // A blank, bare or missing --root stops the server: dropping it would start with no limit.
-    let roots = match parse_roots_from(std::env::args().skip(1), std::env::var("SCULTA_MCP_ROOT").ok()) {
+    let roots = match parse_roots_from(
+        std::env::args().skip(1),
+        std::env::var("SCULTA_MCP_ROOT").ok(),
+    ) {
         Ok(roots) => roots,
         Err(e) => {
             eprintln!("ERR: {e}");
@@ -921,11 +986,23 @@ mod tests {
         let marker = "SCULTA_BOOLEAN_APPROXIMATE";
         let mut scene = Scene::new();
         let strict = handle_tool_call(&mut scene, "eval", &json!({"code":code}));
-        assert!(strict.is_error && strict.text.contains(marker), "{}", strict.text);
+        assert!(
+            strict.is_error && strict.text.contains(marker),
+            "{}",
+            strict.text
+        );
         assert!(scene.part_names().is_empty());
         let permissive = handle_tool_call(&mut scene, "eval", &json!({"code":code,"strict":false}));
-        assert!(!permissive.is_error && permissive.text.contains(marker), "{}", permissive.text);
-        let next = handle_tool_call(&mut scene, "eval", &json!({"code":"q=box(1,1,1)","strict":true}));
+        assert!(
+            !permissive.is_error && permissive.text.contains(marker),
+            "{}",
+            permissive.text
+        );
+        let next = handle_tool_call(
+            &mut scene,
+            "eval",
+            &json!({"code":"q=box(1,1,1)","strict":true}),
+        );
         assert!(next.is_error && next.text.contains(marker), "{}", next.text);
         assert!(scene.get_part("q").is_err());
         scene.undo().expect("undo permissive edit");
@@ -983,14 +1060,26 @@ mod tests {
             "eval",
             &json!({ "code": format!("p = load({:?})", outside_obj.to_string_lossy()) }),
         );
-        assert!(blocked.is_error, "outside load() must fail: {}", blocked.text);
-        assert!(blocked.text.contains("outside the allowed --root"), "{}", blocked.text);
+        assert!(
+            blocked.is_error,
+            "outside load() must fail: {}",
+            blocked.text
+        );
+        assert!(
+            blocked.text.contains("outside the allowed --root"),
+            "{}",
+            blocked.text
+        );
         let allowed = handle_tool_call(
             &mut scene,
             "eval",
             &json!({ "code": format!("p = load({:?})", inside_obj.to_string_lossy()) }),
         );
-        assert!(!allowed.is_error, "inside load() must succeed: {}", allowed.text);
+        assert!(
+            !allowed.is_error,
+            "inside load() must succeed: {}",
+            allowed.text
+        );
         // tx reset keeps the limit: a fresh scene must not read outside --root.
         let reset = handle_tool_call(&mut scene, "tx", &json!({ "action": "reset" }));
         assert!(!reset.is_error, "{}", reset.text);
@@ -999,11 +1088,21 @@ mod tests {
             "eval",
             &json!({ "code": format!("p = load({:?})", outside_obj.to_string_lossy()) }),
         );
-        assert!(after_reset.is_error, "outside load() after tx reset must fail: {}", after_reset.text);
-        assert!(after_reset.text.contains("outside the allowed --root"), "{}", after_reset.text);
+        assert!(
+            after_reset.is_error,
+            "outside load() after tx reset must fail: {}",
+            after_reset.text
+        );
+        assert!(
+            after_reset.text.contains("outside the allowed --root"),
+            "{}",
+            after_reset.text
+        );
 
         assert!(check_inside_roots(&[], abs_out.to_str().unwrap(), "output path").is_ok());
-        assert!(parse_roots_from(Vec::<String>::new(), None).unwrap().is_empty());
+        assert!(parse_roots_from(Vec::<String>::new(), None)
+            .unwrap()
+            .is_empty());
         let _ = std::fs::remove_dir_all(&base);
     }
 
@@ -1051,8 +1150,12 @@ mod tests {
         assert!(topic_prop["description"].as_str().is_some());
 
         let export = tools.iter().find(|t| t["name"] == "export").unwrap();
-        assert!(export["inputSchema"]["properties"]["scene"]["description"].as_str().is_some());
-        assert!(export["inputSchema"]["properties"]["size"]["description"].as_str().is_some());
+        assert!(export["inputSchema"]["properties"]["scene"]["description"]
+            .as_str()
+            .is_some());
+        assert!(export["inputSchema"]["properties"]["size"]["description"]
+            .as_str()
+            .is_some());
 
         let mut scene = Scene::new();
         let r = handle_tool_call(&mut scene, "eval", &json!({ "code": "a = box(2,2,2)" }));
@@ -1073,7 +1176,11 @@ mod tests {
         // Unknown tool lists valid tool names.
         let bad = handle_tool_call(&mut scene, "nope", &json!({}));
         assert!(bad.is_error);
-        assert!(bad.text.contains("eval, inspect, tx, export"), "{}", bad.text);
+        assert!(
+            bad.text.contains("eval, inspect, tx, export"),
+            "{}",
+            bad.text
+        );
 
         // PNG export (single & scene) includes inline image/png base64 block.
         let tmp_dir = std::env::temp_dir().join(format!("sculta-mcp-test-{}", std::process::id()));
@@ -1157,7 +1264,8 @@ mod tests {
 
     #[test]
     fn unknown_tool_arguments_are_refused_with_the_valid_names() {
-        let tmp = std::env::temp_dir().join(format!("sculta-mcp-unknown-args-{}", std::process::id()));
+        let tmp =
+            std::env::temp_dir().join(format!("sculta-mcp-unknown-args-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
         let mut scene = Scene::new();
         let r = handle_tool_call(&mut scene, "eval", &json!({ "code": "b = box(1, 1, 1)" }));
@@ -1178,24 +1286,42 @@ mod tests {
         assert!(!cam.exists());
 
         // A typo is refused before the code runs.
-        let r = handle_tool_call(&mut scene, "eval", &json!({ "code": "c = box(1, 1, 1)", "stirct": false }));
+        let r = handle_tool_call(
+            &mut scene,
+            "eval",
+            &json!({ "code": "c = box(1, 1, 1)", "stirct": false }),
+        );
         assert_eq!(
             r.text,
             "ERR: eval: unknown argument 'stirct' (valid: code, out, part, scene, size, strict, view)"
         );
         assert_eq!(scene.part_names().len(), 1);
         let r = handle_tool_call(&mut scene, "inspect", &json!({ "lnit": true }));
-        assert_eq!(r.text, "ERR: inspect: unknown argument 'lnit' (valid: lint, part, topic)");
-        let r = handle_tool_call(&mut scene, "tx", &json!({ "action": "checkpoint", "name": "v1" }));
-        assert_eq!(r.text, "ERR: tx: unknown argument 'name' (valid: action, tag)");
-        assert!(scene.rollback_latest().is_err(), "the refused call must not save a checkpoint");
+        assert_eq!(
+            r.text,
+            "ERR: inspect: unknown argument 'lnit' (valid: lint, part, topic)"
+        );
+        let r = handle_tool_call(
+            &mut scene,
+            "tx",
+            &json!({ "action": "checkpoint", "name": "v1" }),
+        );
+        assert_eq!(
+            r.text,
+            "ERR: tx: unknown argument 'name' (valid: action, tag)"
+        );
+        assert!(
+            scene.rollback_latest().is_err(),
+            "the refused call must not save a checkpoint"
+        );
 
         // The table the check reads is the schema clients see.
         let schema = tools_schema();
         let tools = schema.as_array().unwrap();
         assert_eq!(tools.len(), TOOL_ARGUMENTS.len());
         for (tool, names) in TOOL_ARGUMENTS {
-            let props = tools.iter().find(|t| t["name"] == *tool).unwrap()["inputSchema"]["properties"]
+            let props = tools.iter().find(|t| t["name"] == *tool).unwrap()["inputSchema"]
+                ["properties"]
                 .as_object()
                 .unwrap();
             let declared: Vec<&str> = props.keys().map(String::as_str).collect();
@@ -1205,8 +1331,14 @@ mod tests {
         // Every declared argument is still accepted.
         let png = tmp.join("all.png");
         for (tool, args) in [
-            ("eval", json!({ "code": "d = box(1, 1, 1, at=(3, 0, 0))", "strict": true, "out": [png], "part": "d", "scene": false, "size": 64, "view": "iso" })),
-            ("export", json!({ "path": png, "paths": [png], "part": "d", "scene": false, "size": 64, "view": "top" })),
+            (
+                "eval",
+                json!({ "code": "d = box(1, 1, 1, at=(3, 0, 0))", "strict": true, "out": [png], "part": "d", "scene": false, "size": 64, "view": "iso" }),
+            ),
+            (
+                "export",
+                json!({ "path": png, "paths": [png], "part": "d", "scene": false, "size": 64, "view": "top" }),
+            ),
             ("inspect", json!({ "part": "d", "lint": false })),
             ("inspect", json!({ "topic": "uv" })),
             ("tx", json!({ "action": "checkpoint", "tag": "t" })),
@@ -1222,12 +1354,13 @@ mod tests {
         let schema = tools_schema();
         let tools = schema.as_array().unwrap();
         let export = tools.iter().find(|t| t["name"] == "export").unwrap();
-        assert!(
-            export["inputSchema"]["properties"]["view"]["description"]
-                .as_str()
-                .is_some_and(|d| d.contains("quad") && d.contains("iso"))
+        assert!(export["inputSchema"]["properties"]["view"]["description"]
+            .as_str()
+            .is_some_and(|d| d.contains("quad") && d.contains("iso")));
+        assert_eq!(
+            export["inputSchema"]["properties"]["paths"]["type"],
+            json!("array")
         );
-        assert_eq!(export["inputSchema"]["properties"]["paths"]["type"], json!("array"));
 
         let tmp_dir = std::env::temp_dir().join(format!("sculta-mcp-batch-{}", std::process::id()));
         std::fs::create_dir_all(&tmp_dir).unwrap();
@@ -1239,7 +1372,11 @@ mod tests {
             &json!({ "code": "base = box(2, 2, 1, z0=0)\ntop = cyl(0.5, 1, z0=1)" }),
         );
         assert!(!r1.is_error, "{}", r1.text);
-        assert!(!r1.text.contains("sync:"), "fresh unrendered eval should stay silent: {}", r1.text);
+        assert!(
+            !r1.text.contains("sync:"),
+            "fresh unrendered eval should stay silent: {}",
+            r1.text
+        );
         assert_eq!(scene.revision(), 1);
 
         // On-demand single-part inspect drill-down omits unrelated parts and reports sync status
@@ -1247,7 +1384,13 @@ mod tests {
         assert!(!insp_part.is_error, "{}", insp_part.text);
         assert!(insp_part.text.contains("- top:"), "{}", insp_part.text);
         assert!(!insp_part.text.contains("- base:"), "{}", insp_part.text);
-        assert!(insp_part.text.contains("sync: rev=r1 render=none export=none"), "{}", insp_part.text);
+        assert!(
+            insp_part
+                .text
+                .contains("sync: rev=r1 render=none export=none"),
+            "{}",
+            insp_part.text
+        );
 
         let bad_part = handle_tool_call(&mut scene, "inspect", &json!({ "part": "missing" }));
         assert!(bad_part.is_error);
@@ -1276,14 +1419,22 @@ mod tests {
         assert!(text.contains("scene iso preview"), "{text}");
         assert!(text.contains("exported multi-node scene"), "{text}");
         assert!(text.contains("drew scene engineering blueprint"), "{text}");
-        assert_eq!(content.len(), 2, "expected 1 text + 1 inline PNG image block");
+        assert_eq!(
+            content.len(),
+            2,
+            "expected 1 text + 1 inline PNG image block"
+        );
         assert_eq!(content[1]["type"], "image");
         assert!(p_png.exists() && p_glb.exists() && p_svg.exists());
         assert!(!scene.is_stale_since_render());
         assert!(!scene.is_stale_since_export());
 
         // Read-only spatial query does NOT mark rendered/exported scene stale
-        let q = handle_tool_call(&mut scene, "eval", &json!({ "code": "clearance(base, top)" }));
+        let q = handle_tool_call(
+            &mut scene,
+            "eval",
+            &json!({ "code": "clearance(base, top)" }),
+        );
         assert!(!q.is_error, "{}", q.text);
         assert_eq!(scene.revision(), 1);
         assert!(!q.text.contains("stale"), "{}", q.text);
@@ -1310,7 +1461,8 @@ mod tests {
         assert!(scene.is_stale_since_render());
         assert!(scene.is_stale_since_export());
         assert!(
-            r2.text.contains("sync: rev=r2 render=r1(stale) export=r1(stale)"),
+            r2.text
+                .contains("sync: rev=r2 render=r1(stale) export=r1(stale)"),
             "{}",
             r2.text
         );
@@ -1334,7 +1486,10 @@ mod tests {
             Some(log_file.clone())
         );
         assert_eq!(
-            parse_log_path_from(Vec::<String>::new(), Some(log_file.to_str().unwrap().into())),
+            parse_log_path_from(
+                Vec::<String>::new(),
+                Some(log_file.to_str().unwrap().into())
+            ),
             Some(log_file.clone())
         );
         append_journal_record(
@@ -1411,15 +1566,38 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
         );
         assert!(!inc.is_error, "{}", inc.text);
         assert!(inc.text.contains("- p2:"), "{}", inc.text);
-        assert!(!inc.text.contains("- p0:"), "unchanged p0 should be collapsed:\n{}", inc.text);
-        assert!(!inc.text.contains("- p4:"), "unchanged p4 should be collapsed:\n{}", inc.text);
-        assert!(inc.text.contains("unchanged(4): p0, p1, p3, p4 (all WT=ok)"), "{}", inc.text);
-        assert!(inc.text.contains("sync: rev=r2 render=r1(stale) export=r1(stale)"), "{}", inc.text);
+        assert!(
+            !inc.text.contains("- p0:"),
+            "unchanged p0 should be collapsed:\n{}",
+            inc.text
+        );
+        assert!(
+            !inc.text.contains("- p4:"),
+            "unchanged p4 should be collapsed:\n{}",
+            inc.text
+        );
+        assert!(
+            inc.text
+                .contains("unchanged(4): p0, p1, p3, p4 (all WT=ok)"),
+            "{}",
+            inc.text
+        );
+        assert!(
+            inc.text
+                .contains("sync: rev=r2 render=r1(stale) export=r1(stale)"),
+            "{}",
+            inc.text
+        );
 
         // Read-only query collapses all 5 unchanged parts
         let q = handle_tool_call(&mut scene, "eval", &json!({ "code": "clearance(p0, p1)" }));
         assert!(!q.is_error, "{}", q.text);
-        assert!(q.text.contains("unchanged(5): p0, p1, p2, p3, p4 (all WT=ok)"), "{}", q.text);
+        assert!(
+            q.text
+                .contains("unchanged(5): p0, p1, p2, p3, p4 (all WT=ok)"),
+            "{}",
+            q.text
+        );
         assert!(q.text.contains("query: clearance(p0, p1):"), "{}", q.text);
 
         // Bad 'out' argument fails BEFORE mutating scene
@@ -1506,7 +1684,11 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
                             "fail_eval",
                         )
                     } else {
-                        ("eval", json!({ "code": "p0 = box(-1, 1, 1)", "strict": true }), "fail_eval")
+                        (
+                            "eval",
+                            json!({ "code": "p0 = box(-1, 1, 1)", "strict": true }),
+                            "fail_eval",
+                        )
                     }
                 }
                 4 => {
@@ -1518,7 +1700,11 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
                             "readonly_eval",
                         )
                     } else if let Some(p) = parts_before.first() {
-                        ("eval", json!({ "code": format!("section({p}, 0.0)") }), "readonly_eval")
+                        (
+                            "eval",
+                            json!({ "code": format!("section({p}, 0.0)") }),
+                            "readonly_eval",
+                        )
                     } else {
                         ("inspect", json!({}), "inspect")
                     }
@@ -1542,13 +1728,21 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
                     if !checkpoints.contains(&tag) {
                         checkpoints.push(tag.clone());
                     }
-                    ("tx", json!({ "action": "checkpoint", "tag": tag }), "checkpoint")
+                    (
+                        "tx",
+                        json!({ "action": "checkpoint", "tag": tag }),
+                        "checkpoint",
+                    )
                 }
                 7 => {
                     // Rollback or undo
                     if !checkpoints.is_empty() && next_u64() % 2 == 0 {
                         let tag = checkpoints[(next_u64() as usize) % checkpoints.len()].clone();
-                        ("tx", json!({ "action": "rollback", "tag": tag }), "rollback")
+                        (
+                            "tx",
+                            json!({ "action": "rollback", "tag": tag }),
+                            "rollback",
+                        )
                     } else {
                         ("tx", json!({ "action": "undo" }), "undo")
                     }
@@ -1579,7 +1773,11 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
                         checkpoints.clear();
                         ("tx", json!({ "action": "reset" }), "reset")
                     } else {
-                        ("export", json!({ "path": tmp_dir.join(format!("only{step}.stl")).to_str().unwrap() }), "stl_export")
+                        (
+                            "export",
+                            json!({ "path": tmp_dir.join(format!("only{step}.stl")).to_str().unwrap() }),
+                            "stl_export",
+                        )
                     }
                 }
             };
@@ -1617,7 +1815,11 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
                     if parts_before.is_empty() {
                         assert!(res.is_error);
                     } else {
-                        assert!(!res.is_error, "step {step} batch_export failed: {}", res.text);
+                        assert!(
+                            !res.is_error,
+                            "step {step} batch_export failed: {}",
+                            res.text
+                        );
                         assert!(!scene.is_stale_since_render());
                         assert!(!scene.is_stale_since_export());
                     }
@@ -1645,7 +1847,10 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
             // Every surviving part in strict mode must remain watertight & manifold
             for name in scene.part_names() {
                 let inv = scene.get_invariants(&name).unwrap();
-                assert!(inv.watertight && inv.non_manifold_edges == 0, "step {step} part {name} invalid");
+                assert!(
+                    inv.watertight && inv.non_manifold_edges == 0,
+                    "step {step} part {name} invalid"
+                );
             }
         }
 
@@ -1687,7 +1892,10 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
         let schema = tools_schema();
         let tools = schema.as_array().unwrap();
         let inspect = tools.iter().find(|t| t["name"] == "inspect").unwrap();
-        assert_eq!(inspect["inputSchema"]["properties"]["lint"]["type"], json!("boolean"));
+        assert_eq!(
+            inspect["inputSchema"]["properties"]["lint"]["type"],
+            json!("boolean")
+        );
 
         let mut scene = Scene::new();
         let r = handle_tool_call(
@@ -1719,8 +1927,13 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
         let schema = tools_schema();
         let tools = schema.as_array().unwrap();
         let eval_tool = tools.iter().find(|t| t["name"] == "eval").unwrap();
-        assert_eq!(eval_tool["inputSchema"]["properties"]["part"]["type"], json!("string"));
-        assert!(eval_tool["inputSchema"]["properties"]["out"]["description"].as_str().is_some());
+        assert_eq!(
+            eval_tool["inputSchema"]["properties"]["part"]["type"],
+            json!("string")
+        );
+        assert!(eval_tool["inputSchema"]["properties"]["out"]["description"]
+            .as_str()
+            .is_some());
         assert_eq!(
             eval_tool["inputSchema"]["properties"]["view"]["enum"],
             json!(["quad", "front", "back", "right", "left", "top", "iso"])
@@ -1737,7 +1950,11 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
             &json!({ "code": "base = box(3, 3, 1, z0=0) | bevel(vertical, 0.2)\ntop = cyl(0.6, 1.5, segs=24) | on(base)" }),
         );
         assert!(!clean.is_error, "{}", clean.text);
-        assert!(!clean.text.contains("lint["), "clean eval must emit 0 lint tokens:\n{}", clean.text);
+        assert!(
+            !clean.text.contains("lint["),
+            "clean eval must emit 0 lint tokens:\n{}",
+            clean.text
+        );
 
         // Multi-part single export without scene=true or part emits NOTE + auto-creates nested parent dirs
         let nested_png = tmp_dir.join("nested/dir/preview.png");
@@ -1747,9 +1964,14 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
             &json!({ "path": nested_png.to_str().unwrap(), "size": 64, "view": "iso" }),
         );
         assert!(!single_exp.is_error, "{}", single_exp.text);
-        assert!(nested_png.exists(), "nested parent dirs should be auto-created");
         assert!(
-            single_exp.text.contains("NOTE: exported last part 'top' only (parts=2); pass scene=true for all parts"),
+            nested_png.exists(),
+            "nested parent dirs should be auto-created"
+        );
+        assert!(
+            single_exp.text.contains(
+                "NOTE: exported last part 'top' only (parts=2); pass scene=true for all parts"
+            ),
             "{}",
             single_exp.text
         );
@@ -1762,7 +1984,11 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
             &json!({ "path": explicit_png.to_str().unwrap(), "part": "base", "size": 64 }),
         );
         assert!(!explicit_exp.is_error, "{}", explicit_exp.text);
-        assert!(!explicit_exp.text.contains("NOTE: exported last part"), "{}", explicit_exp.text);
+        assert!(
+            !explicit_exp.text.contains("NOTE: exported last part"),
+            "{}",
+            explicit_exp.text
+        );
 
         // Defective eval auto-appends compact critique lines directly on eval
         let dirty = handle_tool_call(
@@ -1771,8 +1997,16 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
             &json!({ "code": "clash = box(2, 2, 2, at=(0.5, 0, 0.5))\nfloat = box(1, 1, 1, z0=2.5004)" }),
         );
         assert!(!dirty.is_error, "{}", dirty.text);
-        assert!(dirty.text.contains("lint[WARN|PART_INTERSECTION]"), "{}", dirty.text);
-        assert!(dirty.text.contains("lint[WARN|GRAZING_GAP]"), "{}", dirty.text);
+        assert!(
+            dirty.text.contains("lint[WARN|PART_INTERSECTION]"),
+            "{}",
+            dirty.text
+        );
+        assert!(
+            dirty.text.contains("lint[WARN|GRAZING_GAP]"),
+            "{}",
+            dirty.text
+        );
 
         // Partial eval(out=[...]) failure preserves obs.text and reports committed revision
         let ok_png = tmp_dir.join("partial/ok.png");
@@ -1789,9 +2023,16 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
         );
         assert!(partial.is_error, "{}", partial.text);
         assert!(ok_png.exists());
-        assert!(partial.text.contains("- extra:"), "obs.text should be preserved:\n{}", partial.text);
         assert!(
-            partial.text.contains(&format!("failed after eval succeeded (scene at r{})", scene.revision())),
+            partial.text.contains("- extra:"),
+            "obs.text should be preserved:\n{}",
+            partial.text
+        );
+        assert!(
+            partial.text.contains(&format!(
+                "failed after eval succeeded (scene at r{})",
+                scene.revision()
+            )),
             "{}",
             partial.text
         );
@@ -1803,11 +2044,20 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
     fn conflicting_export_targets_do_not_change_the_scene() {
         let mut scene = Scene::new();
         let rev = scene.revision();
-        let args = json!({"part":"a", "scene":true, "code":"a = box(1,1,1)", "out":["ignored.glb"]});
+        let args =
+            json!({"part":"a", "scene":true, "code":"a = box(1,1,1)", "out":["ignored.glb"]});
         let eval = handle_tool_call(&mut scene, "eval", &args);
-        let export = handle_tool_call(&mut scene, "export", &json!({"part":"a", "scene":true, "path":"ignored.glb"}));
+        let export = handle_tool_call(
+            &mut scene,
+            "export",
+            &json!({"part":"a", "scene":true, "path":"ignored.glb"}),
+        );
         for result in [eval, export] {
-            assert!(result.is_error && result.text.contains("Choose 'part' or 'scene=true'"), "{}", result.text);
+            assert!(
+                result.is_error && result.text.contains("Choose 'part' or 'scene=true'"),
+                "{}",
+                result.text
+            );
         }
         assert_eq!(scene.revision(), rev);
     }
@@ -1818,33 +2068,80 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
         let _ = std::fs::remove_dir_all(&tmp);
         std::fs::create_dir_all(&tmp).expect("temp dir");
         let mut scene = Scene::new();
-        let r = handle_tool_call(&mut scene, "eval", &json!({ "code": "a = box(1, 1, 1)\nb = sphere(0.5, at=(3, 0, 0))" }));
+        let r = handle_tool_call(
+            &mut scene,
+            "eval",
+            &json!({ "code": "a = box(1, 1, 1)\nb = sphere(0.5, at=(3, 0, 0))" }),
+        );
         assert!(!r.is_error, "{}", r.text);
         let png = tmp.join("t.png");
 
         // A string where the schema says boolean or integer must not fall back to the default.
         for (tool, args, expected) in [
-            ("export", json!({ "path": png, "scene": "true" }), r#"ERR: 'scene' must be a boolean, got "true""#),
-            ("export", json!({ "path": png, "size": "64" }), r#"ERR: 'size' must be an integer, got "64""#),
-            ("export", json!({ "path": png, "size": -64 }), "ERR: 'size' must be a non-negative 32-bit integer, got -64"),
-            ("export", json!({ "path": png, "part": ["a"] }), r#"ERR: 'part' must be a string, got ["a"]"#),
-            ("export", json!({ "path": png, "view": 1 }), "ERR: 'view' must be a string, got 1"),
-            ("inspect", json!({ "lint": "true" }), r#"ERR: 'lint' must be a boolean, got "true""#),
-            ("inspect", json!({ "topic": true }), "ERR: 'topic' must be a string, got true"),
-            ("tx", json!({ "action": "checkpoint", "tag": 7 }), "ERR: 'tag' must be a string, got 7"),
+            (
+                "export",
+                json!({ "path": png, "scene": "true" }),
+                r#"ERR: 'scene' must be a boolean, got "true""#,
+            ),
+            (
+                "export",
+                json!({ "path": png, "size": "64" }),
+                r#"ERR: 'size' must be an integer, got "64""#,
+            ),
+            (
+                "export",
+                json!({ "path": png, "size": -64 }),
+                "ERR: 'size' must be a non-negative 32-bit integer, got -64",
+            ),
+            (
+                "export",
+                json!({ "path": png, "part": ["a"] }),
+                r#"ERR: 'part' must be a string, got ["a"]"#,
+            ),
+            (
+                "export",
+                json!({ "path": png, "view": 1 }),
+                "ERR: 'view' must be a string, got 1",
+            ),
+            (
+                "inspect",
+                json!({ "lint": "true" }),
+                r#"ERR: 'lint' must be a boolean, got "true""#,
+            ),
+            (
+                "inspect",
+                json!({ "topic": true }),
+                "ERR: 'topic' must be a string, got true",
+            ),
+            (
+                "tx",
+                json!({ "action": "checkpoint", "tag": 7 }),
+                "ERR: 'tag' must be a string, got 7",
+            ),
         ] {
             let r = handle_tool_call(&mut scene, tool, &args);
             assert!(r.is_error, "{tool} {args}: {}", r.text);
             assert_eq!(r.text, expected, "{tool} {args}");
         }
         assert!(!png.exists(), "a refused export must not write");
-        assert!(scene.rollback_latest().is_err(), "the refused tx must not save a checkpoint");
+        assert!(
+            scene.rollback_latest().is_err(),
+            "the refused tx must not save a checkpoint"
+        );
 
         // eval refuses before the code runs, for strict and for the fused export options alike.
         let rattle = "r = box(4, 4, 4) | cut(box(3, 3, 3)) | add(sphere(0.5))";
-        let r = handle_tool_call(&mut scene, "eval", &json!({ "code": rattle, "strict": "false" }));
+        let r = handle_tool_call(
+            &mut scene,
+            "eval",
+            &json!({ "code": rattle, "strict": "false" }),
+        );
         assert_eq!(r.text, r#"ERR: 'strict' must be a boolean, got "false""#);
-        let r = handle_tool_call(&mut scene, "eval", &json!({ "code": "c = box(1, 1, 1)", "out": [png], "scene": "true" }));
+        let r = handle_tool_call(
+            &mut scene,
+            "eval",
+            &json!({ "code": "c = box(1, 1, 1)", "out": [png], "scene": "true" }),
+        );
         assert_eq!(r.text, r#"ERR: 'scene' must be a boolean, got "true""#);
         assert_eq!(scene.part_names().len(), 2, "a refused eval must not run");
         assert!(!png.exists());
@@ -1857,9 +2154,21 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
         );
         assert!(!r.is_error, "{}", r.text);
         assert!(r.text.contains("512x512"), "{}", r.text);
-        let r = handle_tool_call(&mut scene, "export", &json!({ "path": png, "scene": true, "size": 256.0 }));
-        assert!(r.text.starts_with("OK rendered 256x256 scene"), "{}", r.text);
-        let r = handle_tool_call(&mut scene, "eval", &json!({ "code": rattle, "strict": false }));
+        let r = handle_tool_call(
+            &mut scene,
+            "export",
+            &json!({ "path": png, "scene": true, "size": 256.0 }),
+        );
+        assert!(
+            r.text.starts_with("OK rendered 256x256 scene"),
+            "{}",
+            r.text
+        );
+        let r = handle_tool_call(
+            &mut scene,
+            "eval",
+            &json!({ "code": rattle, "strict": false }),
+        );
         assert!(!r.text.contains("invariant violation"), "{}", r.text);
         let _ = std::fs::remove_dir_all(&tmp);
     }
@@ -1869,7 +2178,11 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
         let mut scene = Scene::new();
         let empty = handle_tool_call(&mut scene, "tx", &json!({ "action": "rollback" }));
         assert!(empty.is_error, "rollback with no checkpoints must error");
-        assert!(empty.text.contains("no checkpoints saved"), "{}", empty.text);
+        assert!(
+            empty.text.contains("no checkpoints saved"),
+            "{}",
+            empty.text
+        );
 
         let r1 = handle_tool_call(&mut scene, "eval", &json!({ "code": "p = box(1,1,1)" }));
         assert!(!r1.is_error, "{}", r1.text);
@@ -1886,7 +2199,11 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
 
         let rb = handle_tool_call(&mut scene, "tx", &json!({ "action": "rollback" }));
         assert!(!rb.is_error, "{}", rb.text);
-        assert!(rb.text.contains("OK rolled back to 'before'"), "{}", rb.text);
+        assert!(
+            rb.text.contains("OK rolled back to 'before'"),
+            "{}",
+            rb.text
+        );
         assert!(rb.text.contains("parts=1"), "{}", rb.text);
         assert_eq!(scene.part_names(), vec!["p".to_string()]);
     }
@@ -1914,7 +2231,11 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
         assert!(!r1.is_error, "{}", r1.text);
         let fused_bytes = std::fs::read(&fused).unwrap();
         assert_eq!(png_dimensions(&fused_bytes), Some((128, 128)));
-        assert!(r1.text.contains("OK rendered 128x128 scene top preview"), "{}", r1.text);
+        assert!(
+            r1.text.contains("OK rendered 128x128 scene top preview"),
+            "{}",
+            r1.text
+        );
 
         let batch = tmp_dir.join("batch.png");
         let r2 = handle_tool_call(
@@ -1925,7 +2246,11 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
         assert!(!r2.is_error, "{}", r2.text);
         let batch_bytes = std::fs::read(&batch).unwrap();
         assert_eq!(png_dimensions(&batch_bytes), Some((128, 128)));
-        assert!(r2.text.contains("OK rendered 128x128 scene top preview"), "{}", r2.text);
+        assert!(
+            r2.text.contains("OK rendered 128x128 scene top preview"),
+            "{}",
+            r2.text
+        );
 
         let single_hi = tmp_dir.join("single_hi.png");
         let r3 = handle_tool_call(
@@ -1936,7 +2261,11 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
         assert!(!r3.is_error, "{}", r3.text);
         let hi_bytes = std::fs::read(&single_hi).unwrap();
         assert_eq!(png_dimensions(&hi_bytes), Some((2048, 2048)));
-        assert!(r3.text.contains("OK rendered 2048x2048 iso preview"), "{}", r3.text);
+        assert!(
+            r3.text.contains("OK rendered 2048x2048 iso preview"),
+            "{}",
+            r3.text
+        );
 
         let control = tmp_dir.join("control.png");
         let r4 = handle_tool_call(
@@ -1947,7 +2276,11 @@ p4 = cyl(0.5, 1, at=(12, 0, 0))";
         assert!(!r4.is_error, "{}", r4.text);
         let ctrl_bytes = std::fs::read(&control).unwrap();
         assert_eq!(png_dimensions(&ctrl_bytes), Some((192, 192)));
-        assert!(r4.text.contains("OK rendered 192x192 scene top preview"), "{}", r4.text);
+        assert!(
+            r4.text.contains("OK rendered 192x192 scene top preview"),
+            "{}",
+            r4.text
+        );
 
         let _ = std::fs::remove_dir_all(&tmp_dir);
     }

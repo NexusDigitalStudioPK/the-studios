@@ -93,7 +93,13 @@ fn parse_prim(
             let sy = parse_f(tokens[idx + 1], line)?;
             let sz = parse_f(tokens[idx + 2], line)?;
             idx += 3;
-            if !sx.is_finite() || !sy.is_finite() || !sz.is_finite() || sx <= 1e-9 || sy <= 1e-9 || sz <= 1e-9 {
+            if !sx.is_finite()
+                || !sy.is_finite()
+                || !sz.is_finite()
+                || sx <= 1e-9
+                || sy <= 1e-9
+                || sz <= 1e-9
+            {
                 return Err(format!("line {line}: box requires finite dimensions > 1e-9 (sx={sx}, sy={sy}, sz={sz})"));
             }
             sculta_core::primitives::make_box(sx, sy, sz, op_id)
@@ -106,7 +112,9 @@ fn parse_prim(
             let h = parse_f(tokens[idx + 1], line)?;
             idx += 2;
             if !r.is_finite() || !h.is_finite() || r <= 1e-9 || h <= 1e-9 {
-                return Err(format!("line {line}: cyl requires positive radius and height (r={r}, h={h})"));
+                return Err(format!(
+                    "line {line}: cyl requires positive radius and height (r={r}, h={h})"
+                ));
             }
             let mut segs = 32usize;
             if idx < tokens.len() && !is_opt_kw(tokens[idx]) && !is_axis_tok(tokens[idx]) {
@@ -114,10 +122,7 @@ fn parse_prim(
                 idx += 1;
             }
             if idx < tokens.len() && is_axis_tok(tokens[idx]) {
-                axis = tokens[idx]
-                    .chars()
-                    .next()
-                    .expect("axis token is non-empty");
+                axis = tokens[idx].chars().next().expect("axis token is non-empty");
                 idx += 1;
             }
             sculta_core::primitives::make_cylinder(r, h, segs, op_id)
@@ -130,8 +135,17 @@ fn parse_prim(
             let r1 = parse_f(tokens[idx + 1], line)?;
             let h = parse_f(tokens[idx + 2], line)?;
             idx += 3;
-            if !h.is_finite() || h <= 1e-9 || !r0.is_finite() || !r1.is_finite() || r0 < 0.0 || r1 < 0.0 || r0.max(r1) <= 1e-9 {
-                return Err(format!("line {line}: cone requires positive height and at least one positive radius"));
+            if !h.is_finite()
+                || h <= 1e-9
+                || !r0.is_finite()
+                || !r1.is_finite()
+                || r0 < 0.0
+                || r1 < 0.0
+                || r0.max(r1) <= 1e-9
+            {
+                return Err(format!(
+                    "line {line}: cone requires positive height and at least one positive radius"
+                ));
             }
             let mut segs = 32usize;
             if idx < tokens.len() && !is_opt_kw(tokens[idx]) && !is_axis_tok(tokens[idx]) {
@@ -139,10 +153,7 @@ fn parse_prim(
                 idx += 1;
             }
             if idx < tokens.len() && is_axis_tok(tokens[idx]) {
-                axis = tokens[idx]
-                    .chars()
-                    .next()
-                    .expect("axis token is non-empty");
+                axis = tokens[idx].chars().next().expect("axis token is non-empty");
                 idx += 1;
             }
             sculta_core::primitives::make_cone(r0, r1, h, segs, op_id)
@@ -154,7 +165,9 @@ fn parse_prim(
             let r = parse_f(tokens[idx], line)?;
             idx += 1;
             if !r.is_finite() || r <= 1e-9 {
-                return Err(format!("line {line}: sphere requires positive radius (r={r})"));
+                return Err(format!(
+                    "line {line}: sphere requires positive radius (r={r})"
+                ));
             }
             let mut segs = 32usize;
             if idx < tokens.len() && !is_opt_kw(tokens[idx]) {
@@ -183,7 +196,8 @@ fn parse_prim(
             let maj = parse_f(tokens[idx], line)?;
             let min = parse_f(tokens[idx + 1], line)?;
             idx += 2;
-            sculta_core::primitives::validate_torus_radii(maj, min).map_err(|e| format!("line {line}: {e}"))?;
+            sculta_core::primitives::validate_torus_radii(maj, min)
+                .map_err(|e| format!("line {line}: {e}"))?;
             sculta_core::primitives::make_torus(maj, min, 32, 16, op_id)
         }
         "rev" => {
@@ -198,8 +212,9 @@ fn parse_prim(
                 prof.push(parse_pair(tokens[idx], line)?);
                 idx += 1;
             }
-            let (mesh, warning) = sculta_core::primitives::make_revolve_with_warning(&prof, segs, op_id)
-                .map_err(|e| format!("line {line}: {e}"))?;
+            let (mesh, warning) =
+                sculta_core::primitives::make_revolve_with_warning(&prof, segs, op_id)
+                    .map_err(|e| format!("line {line}: {e}"))?;
             if warning.is_some() {
                 // Compact pairs use r,z without parentheses. Keep the user's original token.
                 scene.push_warning(format!(
@@ -211,7 +226,9 @@ fn parse_prim(
         }
         "arc" => {
             if idx + 8 > tokens.len() {
-                return Err(format!("line {line}: arc requires cx cy cz rx rz a0 a1 r [segs]"));
+                return Err(format!(
+                    "line {line}: arc requires cx cy cz rx rz a0 a1 r [segs]"
+                ));
             }
             let c = Vec3::new(
                 parse_f(tokens[idx], line)?,
@@ -234,7 +251,9 @@ fn parse_prim(
         }
         "tube" => {
             if idx + 3 > tokens.len() {
-                return Err(format!("line {line}: tube requires r x0,y0,z0 x1,y1,z1 ..."));
+                return Err(format!(
+                    "line {line}: tube requires r x0,y0,z0 x1,y1,z1 ..."
+                ));
             }
             let r = parse_f(tokens[idx], line)?;
             idx += 1;
@@ -248,7 +267,9 @@ fn parse_prim(
         }
         "ext2" => {
             if idx + 5 > tokens.len() {
-                return Err(format!("line {line}: ext2 requires z0 z1 x0,y0 x1,y1 x2,y2 ..."));
+                return Err(format!(
+                    "line {line}: ext2 requires z0 z1 x0,y0 x1,y1 x2,y2 ..."
+                ));
             }
             let z0 = parse_f(tokens[idx], line)?;
             let z1 = parse_f(tokens[idx + 1], line)?;
@@ -315,7 +336,9 @@ fn parse_prim(
                         continue;
                     }
                     if g.len() != 3 {
-                        return Err(format!("line {line}: '@' placement expects 'x y z', got '{group}'"));
+                        return Err(format!(
+                            "line {line}: '@' placement expects 'x y z', got '{group}'"
+                        ));
                     }
                     placements.push(Vec3::new(
                         parse_f(g[0], line)?,
@@ -349,7 +372,22 @@ fn parse_prim(
 }
 
 fn is_prim_kw(tok: &str) -> bool {
-    matches!(tok, "box" | "cyl" | "cone" | "sph" | "sphere" | "ico" | "icosphere" | "tor" | "torus" | "rev" | "arc" | "tube" | "ext2")
+    matches!(
+        tok,
+        "box"
+            | "cyl"
+            | "cone"
+            | "sph"
+            | "sphere"
+            | "ico"
+            | "icosphere"
+            | "tor"
+            | "torus"
+            | "rev"
+            | "arc"
+            | "tube"
+            | "ext2"
+    )
 }
 
 pub fn eval_compact(scene: &mut Scene, src: &str) -> Result<(), String> {
@@ -366,7 +404,10 @@ pub(crate) fn eval_compact_inner(scene: &mut Scene, src: &str) -> Result<(), Str
         }
         stmts += 1;
         if scene.max_statements > 0 && stmts > scene.max_statements {
-            return Err(format!("script exceeds maximum statement limit ({})", scene.max_statements));
+            return Err(format!(
+                "script exceeds maximum statement limit ({})",
+                scene.max_statements
+            ));
         }
         // Normalize commas around '@' while keeping `r,z` pairs intact
         let normalized = stripped.replace(" ,", ",").replace(", ", " , ");
@@ -406,14 +447,23 @@ pub(crate) fn eval_compact_inner(scene: &mut Scene, src: &str) -> Result<(), Str
             return Err(format!("line {line}: shl: expected open or closed, got '{}' (usage: shl ID t [open|closed])", tokens[3]));
         }
         if cmd == "mir" && tokens.len() > 2 && !matches!(tokens[2], "x" | "y" | "z") {
-            return Err(format!("line {line}: mir: invalid axis '{}' (usage: mir ID x|y|z)", tokens[2]));
+            return Err(format!(
+                "line {line}: mir: invalid axis '{}' (usage: mir ID x|y|z)",
+                tokens[2]
+            ));
         }
         if matches!(cmd, "bev" | "subdiv") {
-            let (idx, what) = if cmd == "subdiv" { (2, "n") } else { (4, "segs") };
+            let (idx, what) = if cmd == "subdiv" {
+                (2, "n")
+            } else {
+                (4, "segs")
+            };
             if let Some(tok) = tokens.get(idx) {
                 let v = parse_f(tok, line)?;
                 if !((0.0..=1024.0).contains(&v) && v.fract() == 0.0) {
-                    return Err(format!("line {line}: {cmd}: {what} must be a whole number >= 0 (got {tok})"));
+                    return Err(format!(
+                        "line {line}: {cmd}: {what} must be a whole number >= 0 (got {tok})"
+                    ));
                 }
             }
         }

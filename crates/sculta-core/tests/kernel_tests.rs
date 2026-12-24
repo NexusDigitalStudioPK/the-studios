@@ -676,7 +676,9 @@ fn test_strict_patterns_zero_vol_and_scale_invariant_csg() {
     assert!(sv.add_torus("z5", 1.0, 1.0, 16, 8, Vec3::ZERO).is_err());
     assert!(sv.add_torus("z6", 1.0, 2.0, 16, 8, Vec3::ZERO).is_err());
     for r in [1.0, 2.0] {
-        assert!(sculta_core::primitives::make_torus(1.0, r, 16, 8, 1).faces.is_empty());
+        assert!(sculta_core::primitives::make_torus(1.0, r, 16, 8, 1)
+            .faces
+            .is_empty());
     }
     assert!(sculta_core::primitives::make_extrude_2d(
         &[(0.0, 0.0), (1.0, 0.0), (0.0, 1.0)],

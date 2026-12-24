@@ -9,9 +9,18 @@ fn eval_stdin(flag: &str, code: &str) -> String {
         .stderr(Stdio::piped())
         .spawn()
         .expect("spawn sculta");
-    child.stdin.take().expect("stdin").write_all(code.as_bytes()).expect("write stdin");
+    child
+        .stdin
+        .take()
+        .expect("stdin")
+        .write_all(code.as_bytes())
+        .expect("write stdin");
     let out = child.wait_with_output().expect("wait for sculta");
-    format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr))
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    )
 }
 
 #[test]

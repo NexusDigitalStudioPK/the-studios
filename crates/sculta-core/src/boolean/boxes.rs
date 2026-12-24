@@ -2,7 +2,9 @@
 //! operand partition space into at most 27 bounded cells. Classify their shared
 //! faces directly so welding triangle fragments cannot erase a thin overlap.
 
-use super::{split_touching_solids, Aabb, BoolOp, ColorSrc, Face, NormFrame, PolyMesh, SurfaceRef, Vec3};
+use super::{
+    split_touching_solids, Aabb, BoolOp, ColorSrc, Face, NormFrame, PolyMesh, SurfaceRef, Vec3,
+};
 
 /// Both diagonals of a rectangular face have equal length. Starting each
 /// quad one corner later flips the triangulator's tie break without moving
@@ -32,7 +34,8 @@ fn vertex(mesh: &mut PolyMesh, p: Vec3) -> usize {
 fn recolor(face: &mut Face, verts: &[Vec3], src: Option<&ColorSrc>) {
     face.colors.clear();
     if let Some(src) = src {
-        face.colors.extend(face.verts.iter().map(|&vi| src.color_at(verts[vi])));
+        face.colors
+            .extend(face.verts.iter().map(|&vi| src.color_at(verts[vi])));
     }
 }
 

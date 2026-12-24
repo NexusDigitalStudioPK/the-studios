@@ -13,7 +13,9 @@
 //!
 //! The full 800 cases run in release builds; debug builds run the first `DEBUG_CASES` of them.
 
-use sculta_core::boolean::{boolean_op, check_overlapping_components, check_self_intersections, BoolOp, OverlapCheck};
+use sculta_core::boolean::{
+    boolean_op, check_overlapping_components, check_self_intersections, BoolOp, OverlapCheck,
+};
 use sculta_core::invariants::MeshInvariants;
 use sculta_core::math::Vec3;
 use sculta_core::mesh::PolyMesh;
@@ -146,8 +148,12 @@ fn box_mesh(b: &IBox, g: f64) -> PolyMesh {
 fn script(c: &Case) -> String {
     let g = c.grid;
     let fmt_box = |b: &IBox| {
-        let s: Vec<String> = (0..3).map(|k| format!("{}", (b.hi[k] - b.lo[k]) as f64 * g)).collect();
-        let a: Vec<String> = (0..3).map(|k| format!("{}", (b.lo[k] + b.hi[k]) as f64 * g * 0.5)).collect();
+        let s: Vec<String> = (0..3)
+            .map(|k| format!("{}", (b.hi[k] - b.lo[k]) as f64 * g))
+            .collect();
+        let a: Vec<String> = (0..3)
+            .map(|k| format!("{}", (b.lo[k] + b.hi[k]) as f64 * g * 0.5))
+            .collect();
         (s.join(","), a.join(","))
     };
     let (s, a) = fmt_box(&c.first);
@@ -186,7 +192,14 @@ fn run_case(c: &Case) -> (Outcome, String) {
         return if acc.faces.is_empty() {
             (Outcome::Pass, String::new())
         } else {
-            (Outcome::NotEmpty, format!("expected empty, got vol={:.6e} F={}", acc.signed_volume(), acc.faces.len()))
+            (
+                Outcome::NotEmpty,
+                format!(
+                    "expected empty, got vol={:.6e} F={}",
+                    acc.signed_volume(),
+                    acc.faces.len()
+                ),
+            )
         };
     }
     let inv = MeshInvariants::compute(&acc);
@@ -213,14 +226,22 @@ fn run_case(c: &Case) -> (Outcome, String) {
         );
     }
     if inv.components > 1 && check_overlapping_components(&acc) != OverlapCheck::Clear {
-        return (Outcome::Invalid, format!("{} shells overlap", inv.components));
+        return (
+            Outcome::Invalid,
+            format!("{} shells overlap", inv.components),
+        );
     }
-    if check_self_intersections(&acc, sculta_core::boolean::SELF_INTERSECTION_BUDGET) != OverlapCheck::Clear {
+    if check_self_intersections(&acc, sculta_core::boolean::SELF_INTERSECTION_BUDGET)
+        != OverlapCheck::Clear
+    {
         return (Outcome::Invalid, "self-intersecting".to_string());
     }
     let rel = (inv.signed_volume - exact).abs() / exact;
     if rel > VOL_REL_TOL {
-        return (Outcome::VolumeDrift, format!("vol={:.12} exact={exact} rel={rel:.2e}", inv.signed_volume));
+        return (
+            Outcome::VolumeDrift,
+            format!("vol={:.12} exact={exact} rel={rel:.2e}", inv.signed_volume),
+        );
     }
     (Outcome::Pass, String::new())
 }
@@ -228,9 +249,16 @@ fn run_case(c: &Case) -> (Outcome, String) {
 #[test]
 fn issue_190_box_boolean_fuzz() {
     // `BOX_FUZZ_SEED=<n>` explores other case sets; the floor only applies to the default seed.
-    let seed = std::env::var("BOX_FUZZ_SEED").ok().and_then(|s| s.parse().ok()).unwrap_or(SEED);
+    let seed = std::env::var("BOX_FUZZ_SEED")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(SEED);
     let cases = gen_cases(seed);
-    let n = if cfg!(debug_assertions) { DEBUG_CASES } else { cases.len() };
+    let n = if cfg!(debug_assertions) {
+        DEBUG_CASES
+    } else {
+        cases.len()
+    };
     let t0 = std::time::Instant::now();
     let mut counts = [0usize; 5];
     let mut failures = Vec::new();
@@ -240,7 +268,11 @@ fn issue_190_box_boolean_fuzz() {
         let (o, msg) = run_case(c);
         counts[o as usize] += 1;
         if o != Outcome::Pass {
-            failures.push(format!("case {i} (grid {}): {o:?}: {msg}\n{}", c.grid, script(c)));
+            failures.push(format!(
+                "case {i} (grid {}): {o:?}: {msg}\n{}",
+                c.grid,
+                script(c)
+            ));
         }
     }
     let pass = counts[Outcome::Pass as usize];
@@ -252,14 +284,28 @@ fn issue_190_box_boolean_fuzz() {
         counts[Outcome::NotEmpty as usize],
         t0.elapsed()
     );
-    for f in failures.iter().take(if std::env::var_os("BOX_FUZZ_ALL").is_some() { usize::MAX } else { 12 }) {
+    for f in failures
+        .iter()
+        .take(if std::env::var_os("BOX_FUZZ_ALL").is_some() {
+            usize::MAX
+        } else {
+            12
+        })
+    {
         println!("{f}\n");
     }
     if seed != SEED {
         return;
     }
-    let floor = if n == cases.len() { MIN_PASS_FULL } else { n * MIN_PASS_FULL / cases.len() };
-    assert!(pass >= floor, "box fuzz: {pass}/{n} pass, below the floor of {floor}");
+    let floor = if n == cases.len() {
+        MIN_PASS_FULL
+    } else {
+        n * MIN_PASS_FULL / cases.len()
+    };
+    assert!(
+        pass >= floor,
+        "box fuzz: {pass}/{n} pass, below the floor of {floor}"
+    );
 }
 
 /// The smallest failing input from #190: a three-box union rejected as non-manifold.
@@ -267,10 +313,25 @@ fn issue_190_box_boolean_fuzz() {
 fn issue_190_three_box_union() {
     let c = Case {
         grid: 0.5,
-        first: IBox { lo: [6, 1, 4], hi: [9, 5, 8] },
+        first: IBox {
+            lo: [6, 1, 4],
+            hi: [9, 5, 8],
+        },
         steps: vec![
-            (BoolOp::Union, IBox { lo: [4, 5, 1], hi: [6, 9, 4] }),
-            (BoolOp::Union, IBox { lo: [3, 1, 2], hi: [7, 3, 6] }),
+            (
+                BoolOp::Union,
+                IBox {
+                    lo: [4, 5, 1],
+                    hi: [6, 9, 4],
+                },
+            ),
+            (
+                BoolOp::Union,
+                IBox {
+                    lo: [3, 1, 2],
+                    hi: [7, 3, 6],
+                },
+            ),
         ],
     };
     assert_eq!(exact_cells(&c) as f64 * 0.125, 12.5);
@@ -283,8 +344,17 @@ fn issue_190_three_box_union() {
 fn issue_190_edge_touching_union_is_exact() {
     let c = Case {
         grid: 0.5,
-        first: IBox { lo: [-1, -1, -1], hi: [1, 1, 1] },
-        steps: vec![(BoolOp::Union, IBox { lo: [1, 1, -1], hi: [3, 3, 1] })],
+        first: IBox {
+            lo: [-1, -1, -1],
+            hi: [1, 1, 1],
+        },
+        steps: vec![(
+            BoolOp::Union,
+            IBox {
+                lo: [1, 1, -1],
+                hi: [3, 3, 1],
+            },
+        )],
     };
     let (o, msg) = run_case(&c);
     assert_eq!(o, Outcome::Pass, "{msg}");
@@ -296,12 +366,39 @@ fn issue_190_edge_touching_union_is_exact() {
 fn issue_190_touching_intersect_stays_empty() {
     let c = Case {
         grid: 0.5,
-        first: IBox { lo: [7, 5, 6], hi: [9, 6, 10] },
+        first: IBox {
+            lo: [7, 5, 6],
+            hi: [9, 6, 10],
+        },
         steps: vec![
-            (BoolOp::Union, IBox { lo: [1, 0, 5], hi: [6, 5, 9] }),
-            (BoolOp::Union, IBox { lo: [6, 5, 3], hi: [9, 7, 7] }),
-            (BoolOp::Intersect, IBox { lo: [6, 4, 4], hi: [10, 5, 9] }),
-            (BoolOp::Difference, IBox { lo: [3, 2, 3], hi: [4, 5, 8] }),
+            (
+                BoolOp::Union,
+                IBox {
+                    lo: [1, 0, 5],
+                    hi: [6, 5, 9],
+                },
+            ),
+            (
+                BoolOp::Union,
+                IBox {
+                    lo: [6, 5, 3],
+                    hi: [9, 7, 7],
+                },
+            ),
+            (
+                BoolOp::Intersect,
+                IBox {
+                    lo: [6, 4, 4],
+                    hi: [10, 5, 9],
+                },
+            ),
+            (
+                BoolOp::Difference,
+                IBox {
+                    lo: [3, 2, 3],
+                    hi: [4, 5, 8],
+                },
+            ),
         ],
     };
     assert_eq!(exact_cells(&c), 0);
@@ -315,11 +412,32 @@ fn issue_190_touching_intersect_stays_empty() {
 fn issue_190_cut_edge_closing_through_both_ends() {
     let c = Case {
         grid: 0.5,
-        first: IBox { lo: [2, 5, 1], hi: [7, 8, 4] },
+        first: IBox {
+            lo: [2, 5, 1],
+            hi: [7, 8, 4],
+        },
         steps: vec![
-            (BoolOp::Union, IBox { lo: [7, 3, 0], hi: [10, 7, 5] }),
-            (BoolOp::Difference, IBox { lo: [5, 3, 1], hi: [8, 6, 5] }),
-            (BoolOp::Difference, IBox { lo: [8, 6, 1], hi: [10, 9, 4] }),
+            (
+                BoolOp::Union,
+                IBox {
+                    lo: [7, 3, 0],
+                    hi: [10, 7, 5],
+                },
+            ),
+            (
+                BoolOp::Difference,
+                IBox {
+                    lo: [5, 3, 1],
+                    hi: [8, 6, 5],
+                },
+            ),
+            (
+                BoolOp::Difference,
+                IBox {
+                    lo: [8, 6, 1],
+                    hi: [10, 9, 4],
+                },
+            ),
         ],
     };
     let (o, msg) = run_case(&c);
@@ -346,7 +464,8 @@ fn tangent_cut_preserves_the_original_mesh_and_batched_holes() {
         assert_eq!(cut.faces.len(), part.faces.len());
         let common = boolean_op(&part, &tangent, BoolOp::Intersect, None, 3).unwrap();
         assert!(common.faces.is_empty());
-        let batch = boolean_batch(&part, &[tangent, hole.clone()], BoolOp::Difference, None, 3).unwrap();
+        let batch =
+            boolean_batch(&part, &[tangent, hole.clone()], BoolOp::Difference, None, 3).unwrap();
         assert!((batch.signed_volume() - 7.0).abs() < 1e-9);
     }
 }
@@ -369,11 +488,32 @@ fn edge_against_face_distinguishes_tangency_from_penetration() {
 fn cavity_touching_a_reentrant_edge_is_not_a_second_solid() {
     let c = Case {
         grid: 0.37,
-        first: IBox { lo: [2, 1, 2], hi: [6, 6, 7] },
+        first: IBox {
+            lo: [2, 1, 2],
+            hi: [6, 6, 7],
+        },
         steps: vec![
-            (BoolOp::Union, IBox { lo: [5, 0, 1], hi: [9, 4, 5] }),
-            (BoolOp::Union, IBox { lo: [3, 2, 5], hi: [7, 5, 9] }),
-            (BoolOp::Difference, IBox { lo: [4, 2, 3], hi: [6, 3, 6] }),
+            (
+                BoolOp::Union,
+                IBox {
+                    lo: [5, 0, 1],
+                    hi: [9, 4, 5],
+                },
+            ),
+            (
+                BoolOp::Union,
+                IBox {
+                    lo: [3, 2, 5],
+                    hi: [7, 5, 9],
+                },
+            ),
+            (
+                BoolOp::Difference,
+                IBox {
+                    lo: [4, 2, 3],
+                    hi: [6, 3, 6],
+                },
+            ),
         ],
     };
     let (outcome, msg) = run_case(&c);

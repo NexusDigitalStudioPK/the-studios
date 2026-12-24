@@ -34,17 +34,33 @@ fn bad_roots_exit_2() {
         (vec!["--root", "  "], None, "--root '' is not a folder"),
         (vec!["--root="], None, "--root '' is not a folder"),
         (vec!["--root"], None, "--root needs a folder"),
-        (vec!["--root", missing], None, "no-such-folder' is not a folder"),
+        (
+            vec!["--root", missing],
+            None,
+            "no-such-folder' is not a folder",
+        ),
         // A bare --root must not swallow the next flag as its folder.
-        (vec!["--root", "--log", "x.jsonl"], None, "--root '--log' is not a folder"),
+        (
+            vec!["--root", "--log", "x.jsonl"],
+            None,
+            "--root '--log' is not a folder",
+        ),
         (vec![], Some(sep), "--root '' is not a folder"),
         (vec![], Some(&trailing), "--root '' is not a folder"),
-        (vec!["--root", &dir, "--root="], None, "--root '' is not a folder"),
+        (
+            vec!["--root", &dir, "--root="],
+            None,
+            "--root '' is not a folder",
+        ),
     ];
     for (args, env, message) in cases {
         let out = run(&args, env);
         let stderr = String::from_utf8_lossy(&out.stderr);
-        assert_eq!(out.status.code(), Some(2), "{args:?} env={env:?} must exit 2: {stderr}");
+        assert_eq!(
+            out.status.code(),
+            Some(2),
+            "{args:?} env={env:?} must exit 2: {stderr}"
+        );
         assert!(stderr.contains(message), "{args:?} env={env:?}: {stderr}");
     }
 
@@ -92,7 +108,12 @@ fn call_in(dir: &std::path::Path, args: &[&str], calls: &[(&str, &str)]) -> Vec<
         .write_all(input.as_bytes())
         .expect("write requests");
     let out = child.wait_with_output().expect("wait for sculta-mcp");
-    assert_eq!(out.status.code(), Some(0), "{}", String::from_utf8_lossy(&out.stderr));
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     String::from_utf8(out.stdout)
         .expect("utf-8 output")
         .lines()
@@ -107,7 +128,8 @@ fn call_in(dir: &std::path::Path, args: &[&str], calls: &[(&str, &str)]) -> Vec<
 
 #[test]
 fn relative_paths_land_in_the_root_when_started_outside_it() {
-    let base = std::env::temp_dir().join(format!("sculta_mcp_relative_root_{}", std::process::id()));
+    let base =
+        std::env::temp_dir().join(format!("sculta_mcp_relative_root_{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let root = base.join("root");
     let elsewhere = base.join("elsewhere");
@@ -132,7 +154,11 @@ fn relative_paths_land_in_the_root_when_started_outside_it() {
     assert!(res[0].1.contains("OK exported 'b.glb'"), "{}", res[0].1);
     assert!(!res[1].0, "{}", res[1].1);
     assert!(!res[2].0, "load() of the file just written: {}", res[2].1);
-    assert!(res[3].0 && res[3].1.contains("outside the allowed --root"), "{}", res[3].1);
+    assert!(
+        res[3].0 && res[3].1.contains("outside the allowed --root"),
+        "{}",
+        res[3].1
+    );
     assert!(root.join("b.glb").is_file());
     assert!(root.join("parts").join("b.stl").is_file());
     assert!(!elsewhere.join("b.glb").exists());
@@ -142,7 +168,11 @@ fn relative_paths_land_in_the_root_when_started_outside_it() {
     assert!(!root.join("session.jsonl").exists());
 
     // Started inside a root, relative paths resolve against the working folder, as before.
-    let res = call_in(&sub, &["--root", root_arg], &[("eval", r#"{"code":"b = box(1, 1, 1)","out":["c.glb"]}"#)]);
+    let res = call_in(
+        &sub,
+        &["--root", root_arg],
+        &[("eval", r#"{"code":"b = box(1, 1, 1)","out":["c.glb"]}"#)],
+    );
     assert!(!res[0].0, "{}", res[0].1);
     assert!(sub.join("c.glb").is_file());
     assert!(!root.join("c.glb").exists());

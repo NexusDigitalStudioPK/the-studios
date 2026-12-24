@@ -11,7 +11,10 @@ use sculta_core::selector::FaceSelector;
 use sculta_core::{MeshInvariants, Scene};
 
 fn parse_glb_json(glb: &[u8]) -> serde_json::Value {
-    assert!(glb.len() >= 20 && &glb[0..4] == b"glTF", "invalid GLB header");
+    assert!(
+        glb.len() >= 20 && &glb[0..4] == b"glTF",
+        "invalid GLB header"
+    );
     let json_len = u32::from_le_bytes([glb[12], glb[13], glb[14], glb[15]]) as usize;
     let json_bytes = &glb[20..20 + json_len];
     serde_json::from_slice(json_bytes).expect("valid GLB JSON chunk")
@@ -80,7 +83,10 @@ fn vcolor_height_gradient_and_glb_color0_roundtrip() {
 
     // Roundtrip through GLB importer preserves Face::colors accurately.
     let imported = read_glb_bytes_with_opts(&glb, Some(true)).expect("read_glb_bytes");
-    assert!(imported.faces.iter().all(|f| f.colors.len() == f.verts.len()));
+    assert!(imported
+        .faces
+        .iter()
+        .all(|f| f.colors.len() == f.verts.len()));
     let mut rt_low = false;
     let mut rt_high = false;
     for f in &imported.faces {
@@ -129,7 +135,10 @@ fn vcolor_toon_steps_and_ao_directional_shading() {
         }
     }
     assert!(top_r > 0.85, "sunlit top should stay bright, got {top_r}");
-    assert!(bot_r < 0.25, "shadowed + AO underside should darken, got {bot_r}");
+    assert!(
+        bot_r < 0.25,
+        "shadowed + AO underside should darken, got {bot_r}"
+    );
 }
 
 #[test]
@@ -206,8 +215,16 @@ const HIGH: [f32; 4] = [0.1, 0.3, 0.9, 1.0];
 fn painted_sphere(at: Vec3) -> PolyMesh {
     let mut sphere = make_sphere(1.0, 32, 16, 1);
     sphere.translate(at);
-    op_vcolor(&sphere, &VColorParams { low: Some(LOW), high: Some(HIGH), axis: 2, ..Default::default() })
-        .expect("gradient vcolor")
+    op_vcolor(
+        &sphere,
+        &VColorParams {
+            low: Some(LOW),
+            high: Some(HIGH),
+            axis: 2,
+            ..Default::default()
+        },
+    )
+    .expect("gradient vcolor")
 }
 
 /// The color `painted_sphere(at)` gives height `z`: linear, so interpolation reproduces it exactly.
@@ -223,7 +240,11 @@ fn check_gradient(m: &PolyMesh, at: Vec3, tool_tag: &str, tol: f32) -> (usize, u
     for f in &m.faces {
         let from_tool = f.tags.iter().any(|t| t.as_str() == tool_tag);
         if f.colors.is_empty() {
-            assert!(from_tool, "a face of the painted part lost its colors: tags {:?}", f.tags);
+            assert!(
+                from_tool,
+                "a face of the painted part lost its colors: tags {:?}",
+                f.tags
+            );
             plain += 1;
             continue;
         }
@@ -231,8 +252,14 @@ fn check_gradient(m: &PolyMesh, at: Vec3, tool_tag: &str, tol: f32) -> (usize, u
         assert_eq!(f.colors.len(), f.verts.len());
         for (&vi, c) in f.verts.iter().zip(&f.colors) {
             let want = gradient_at(m.verts[vi].z, at);
-            let err = (0..4).map(|k| (c[k] - want[k]).abs()).fold(0.0f32, f32::max);
-            assert!(err <= tol, "corner at {:?}: {c:?}, gradient gives {want:?}", m.verts[vi]);
+            let err = (0..4)
+                .map(|k| (c[k] - want[k]).abs())
+                .fold(0.0f32, f32::max);
+            assert!(
+                err <= tol,
+                "corner at {:?}: {c:?}, gradient gives {want:?}",
+                m.verts[vi]
+            );
         }
         colored += 1;
     }
@@ -249,7 +276,10 @@ fn booleans_keep_and_interpolate_vertex_colors() {
     for op in [BoolOp::Union, BoolOp::Difference, BoolOp::Intersect] {
         let res = boolean_op(&painted, &tool, op, Some("box"), 3).expect("boolean");
         let (colored, plain) = check_gradient(&res, at, "bool:box", 1e-4);
-        assert!(colored > 0 && plain > 0, "{op:?}: {colored} colored, {plain} plain faces");
+        assert!(
+            colored > 0 && plain > 0,
+            "{op:?}: {colored} colored, {plain} plain faces"
+        );
     }
 }
 
@@ -257,8 +287,14 @@ fn booleans_keep_and_interpolate_vertex_colors() {
 fn box_booleans_interpolate_split_faces_and_inserted_edge_corners() {
     let painted = op_vcolor(
         &make_box(2.0, 2.0, 2.0, 1),
-        &VColorParams { low: Some(LOW), high: Some(HIGH), axis: 2, ..Default::default() },
-    ).expect("gradient vcolor");
+        &VColorParams {
+            low: Some(LOW),
+            high: Some(HIGH),
+            axis: 2,
+            ..Default::default()
+        },
+    )
+    .expect("gradient vcolor");
     let mut tool = make_box(1.0, 1.0, 1.0, 2);
     tool.translate(Vec3::new(1.0, 0.0, 0.0));
     for op in [BoolOp::Union, BoolOp::Difference, BoolOp::Intersect] {
@@ -266,7 +302,10 @@ fn box_booleans_interpolate_split_faces_and_inserted_edge_corners() {
         let (colored, plain) = check_gradient(&out, Vec3::ZERO, "bool:box", 1e-6);
         assert!(colored > 0 && plain > 0);
         if op != BoolOp::Intersect {
-            assert!(out.faces.iter().any(|f| f.colors.len() > 4), "expected extra edge corners");
+            assert!(
+                out.faces.iter().any(|f| f.colors.len() > 4),
+                "expected extra edge corners"
+            );
         }
     }
 }
@@ -274,11 +313,21 @@ fn box_booleans_interpolate_split_faces_and_inserted_edge_corners() {
 #[test]
 fn a_painted_tool_keeps_its_own_colors_through_a_boolean() {
     let (at_a, at_b) = (Vec3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, 1.2));
-    let res = boolean_op(&painted_sphere(at_a), &painted_sphere(at_b), BoolOp::Union, Some("top"), 3)
-        .expect("union");
+    let res = boolean_op(
+        &painted_sphere(at_a),
+        &painted_sphere(at_b),
+        BoolOp::Union,
+        Some("top"),
+        3,
+    )
+    .expect("union");
     let (mut from_a, mut from_b) = (0, 0);
     for f in &res.faces {
-        assert_eq!(f.colors.len(), f.verts.len(), "every face of two painted parts keeps colors");
+        assert_eq!(
+            f.colors.len(),
+            f.verts.len(),
+            "every face of two painted parts keeps colors"
+        );
         let at = if f.tags.iter().any(|t| t.as_str() == "bool:top") {
             from_b += 1;
             at_b
@@ -288,7 +337,10 @@ fn a_painted_tool_keeps_its_own_colors_through_a_boolean() {
         };
         for (&vi, c) in f.verts.iter().zip(&f.colors) {
             let want = gradient_at(res.verts[vi].z, at);
-            assert!((0..4).all(|k| (c[k] - want[k]).abs() <= 1e-4), "{c:?} vs {want:?}");
+            assert!(
+                (0..4).all(|k| (c[k] - want[k]).abs() <= 1e-4),
+                "{c:?} vs {want:?}"
+            );
         }
     }
     assert!(from_a > 0 && from_b > 0);
@@ -299,24 +351,53 @@ fn coplanar_faces_of_two_painted_parts_keep_their_own_colors() {
     // Two slabs side by side, painted red and blue: the union's top, bottom, front and back are
     // each one plane made of faces from both. Cleanup must not stretch a red face over the blue side.
     let (red, blue) = ([1.0, 0.0, 0.0, 1.0], [0.0, 0.0, 1.0, 1.0]);
-    let paint = |m: &PolyMesh, c| op_vcolor(m, &VColorParams { color: Some(c), ..Default::default() }).expect("vcolor");
+    let paint = |m: &PolyMesh, c| {
+        op_vcolor(
+            m,
+            &VColorParams {
+                color: Some(c),
+                ..Default::default()
+            },
+        )
+        .expect("vcolor")
+    };
     let a = paint(&make_box(2.0, 2.0, 1.0, 1), red);
     let mut b = make_box(2.0, 2.0, 1.0, 2);
     b.translate(Vec3::new(2.0, 0.0, 0.0));
     let b = paint(&b, blue);
     let res = boolean_op(&a, &b, BoolOp::Union, Some("b"), 3).expect("union");
-    let inside = |p: Vec3, c: Vec3| (p.x - c.x).abs() <= 1.0 + 1e-9 && (p.y - c.y).abs() <= 1.0 + 1e-9;
+    let inside =
+        |p: Vec3, c: Vec3| (p.x - c.x).abs() <= 1.0 + 1e-9 && (p.y - c.y).abs() <= 1.0 + 1e-9;
     let mut top = [false; 2];
     for f in &res.faces {
-        assert_eq!(f.colors.len(), f.verts.len(), "every face of two painted parts keeps colors");
+        assert_eq!(
+            f.colors.len(),
+            f.verts.len(),
+            "every face of two painted parts keeps colors"
+        );
         let is_red = f.colors.iter().all(|c| *c == red);
-        assert!(is_red || f.colors.iter().all(|c| *c == blue), "a face mixes the two colors: {:?}", f.colors);
-        let center = if is_red { Vec3::new(0.0, 0.0, 0.0) } else { Vec3::new(2.0, 0.0, 0.0) };
+        assert!(
+            is_red || f.colors.iter().all(|c| *c == blue),
+            "a face mixes the two colors: {:?}",
+            f.colors
+        );
+        let center = if is_red {
+            Vec3::new(0.0, 0.0, 0.0)
+        } else {
+            Vec3::new(2.0, 0.0, 0.0)
+        };
         for &vi in &f.verts {
             let p = res.verts[vi];
-            assert!(inside(p, center), "a {} face reaches {p:?}, outside its own part", if is_red { "red" } else { "blue" });
+            assert!(
+                inside(p, center),
+                "a {} face reaches {p:?}, outside its own part",
+                if is_red { "red" } else { "blue" }
+            );
         }
-        if f.verts.iter().all(|&vi| (res.verts[vi].z - 0.5).abs() < 1e-9) {
+        if f.verts
+            .iter()
+            .all(|&vi| (res.verts[vi].z - 0.5).abs() < 1e-9)
+        {
             top[usize::from(is_red)] = true;
         }
     }
@@ -348,9 +429,44 @@ fn decimate_keeps_vertex_colors() {
 #[test]
 fn vcolor_validation_errors() {
     let cube = make_box(1.0, 1.0, 1.0, 1);
-    assert!(op_vcolor(&cube, &VColorParams { axis: 3, ..Default::default() }).is_err());
-    assert!(op_vcolor(&cube, &VColorParams { steps: 1, ..Default::default() }).is_err());
-    assert!(op_vcolor(&cube, &VColorParams { ambient: 1.5, ..Default::default() }).is_err());
-    assert!(op_vcolor(&cube, &VColorParams { ao: -0.1, ..Default::default() }).is_err());
-    assert!(op_vcolor(&cube, &VColorParams { sun: Some(Vec3::ZERO), ..Default::default() }).is_err());
+    assert!(op_vcolor(
+        &cube,
+        &VColorParams {
+            axis: 3,
+            ..Default::default()
+        }
+    )
+    .is_err());
+    assert!(op_vcolor(
+        &cube,
+        &VColorParams {
+            steps: 1,
+            ..Default::default()
+        }
+    )
+    .is_err());
+    assert!(op_vcolor(
+        &cube,
+        &VColorParams {
+            ambient: 1.5,
+            ..Default::default()
+        }
+    )
+    .is_err());
+    assert!(op_vcolor(
+        &cube,
+        &VColorParams {
+            ao: -0.1,
+            ..Default::default()
+        }
+    )
+    .is_err());
+    assert!(op_vcolor(
+        &cube,
+        &VColorParams {
+            sun: Some(Vec3::ZERO),
+            ..Default::default()
+        }
+    )
+    .is_err());
 }

@@ -38,7 +38,13 @@ fn strict_refuses_and_writes_nothing() {
     std::fs::create_dir_all(&dir).expect("tmp dir");
     let out = dir.join("must-not-exist.stl");
     let (code, r, err) = run(
-        &["eval", "--strict", "--json", "--out", out.to_str().expect("utf8")],
+        &[
+            "eval",
+            "--strict",
+            "--json",
+            "--out",
+            out.to_str().expect("utf8"),
+        ],
         CORNER,
     );
     assert_eq!(code, 3, "{r} {err}");
@@ -62,9 +68,9 @@ fn permissive_keeps_the_result_and_reports_it() {
     assert_eq!(r["ok"], true);
     assert_eq!(r["boolean_approximate"], true);
     assert!(
-        r["warnings"]
-            .as_array()
-            .is_some_and(|w| w.iter().any(|w| w.as_str().is_some_and(|w| w.contains(CODE)))),
+        r["warnings"].as_array().is_some_and(|w| w
+            .iter()
+            .any(|w| w.as_str().is_some_and(|w| w.contains(CODE)))),
         "{r}"
     );
 

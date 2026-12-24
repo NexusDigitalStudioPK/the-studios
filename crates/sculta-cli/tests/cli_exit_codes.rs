@@ -3,7 +3,11 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 fn run_sculta(args: &[&str], stdin_data: &str) -> (i32, String, String) {
-    run_command(&mut Command::new(env!("CARGO_BIN_EXE_sculta")), args, stdin_data)
+    run_command(
+        &mut Command::new(env!("CARGO_BIN_EXE_sculta")),
+        args,
+        stdin_data,
+    )
 }
 
 fn run_command(cmd: &mut Command, args: &[&str], stdin_data: &str) -> (i32, String, String) {
@@ -45,15 +49,24 @@ fn blender_python_exception_fails_json_export() {
     assert_eq!(code, 1, "{stdout}");
     let json: serde_json::Value = serde_json::from_str(&stdout).expect("one JSON object");
     assert_eq!(json["ok"], false);
-    assert!(json["error"].as_str().unwrap().contains("Simulated Blender Python exception"));
+    assert!(json["error"]
+        .as_str()
+        .unwrap()
+        .contains("Simulated Blender Python exception"));
     assert!(!dest.exists());
 }
 
 #[test]
 fn issue_84_strict_invariant_failure_exits_with_code_3() {
     // 1. Self-intersecting revolve (bow-tie profile) in --strict mode exits 3
-    let (code, _, stderr) = run_sculta(&["eval", "--strict", "-"], "a = revolve([(0.2, 0), (1, 0), (0.2, 1), (1, 1)])\n");
-    assert_eq!(code, 3, "expected exit code 3 for strict self-intersection, stderr={stderr}");
+    let (code, _, stderr) = run_sculta(
+        &["eval", "--strict", "-"],
+        "a = revolve([(0.2, 0), (1, 0), (0.2, 1), (1, 1)])\n",
+    );
+    assert_eq!(
+        code, 3,
+        "expected exit code 3 for strict self-intersection, stderr={stderr}"
+    );
     assert!(stderr.contains("invariant violation"), "stderr={stderr}");
 
     // 2. Overlapping multi-shell array in --strict mode exits 3
@@ -61,11 +74,20 @@ fn issue_84_strict_invariant_failure_exits_with_code_3() {
         &["eval", "--strict", "-"],
         "a = box(1, 1, 1) | array(2, step=(0.5, 0, 0), union=false)\n",
     );
-    assert_eq!(code2, 3, "expected exit code 3 for overlapping shells, stderr={stderr2}");
+    assert_eq!(
+        code2, 3,
+        "expected exit code 3 for overlapping shells, stderr={stderr2}"
+    );
 
     // 3. JSON mode still exits 3 on strict invariant failure
-    let (code3, stdout3, _) = run_sculta(&["eval", "--strict", "--json", "-"], "a = revolve([(0.2, 0), (1, 0), (0.2, 1), (1, 1)])\n");
-    assert_eq!(code3, 3, "expected exit code 3 in --json mode, stdout={stdout3}");
+    let (code3, stdout3, _) = run_sculta(
+        &["eval", "--strict", "--json", "-"],
+        "a = revolve([(0.2, 0), (1, 0), (0.2, 1), (1, 1)])\n",
+    );
+    assert_eq!(
+        code3, 3,
+        "expected exit code 3 in --json mode, stdout={stdout3}"
+    );
     assert!(stdout3.contains("\"ok\":false"), "stdout={stdout3}");
 
     // 4. Syntax/script error still exits 1
@@ -116,20 +138,28 @@ fn output_write_errors_preserve_earlier_files_and_use_the_requested_format() {
             let (code, stdout, stderr) = run_sculta(&args, src);
             assert_eq!(code, 1);
             if json {
-                let value: serde_json::Value = serde_json::from_str(&stdout).expect("one JSON object");
+                let value: serde_json::Value =
+                    serde_json::from_str(&stdout).expect("one JSON object");
                 assert_eq!(value["ok"], false);
-                assert!(value["error"].as_str().expect("error string").starts_with(message));
+                assert!(value["error"]
+                    .as_str()
+                    .expect("error string")
+                    .starts_with(message));
                 assert!(stderr.is_empty(), "{stderr}");
             } else {
                 assert!(stdout.is_empty(), "{stdout}");
                 assert!(stderr.starts_with(&format!("ERR: {message}:")), "{stderr}");
             }
             if flag != "--out" {
-                assert!(std::fs::read(&glb).expect("earlier GLB").starts_with(b"glTF"));
+                assert!(std::fs::read(&glb)
+                    .expect("earlier GLB")
+                    .starts_with(b"glTF"));
                 std::fs::remove_file(&glb).expect("reset GLB fixture");
             }
             if flag == "--draw" {
-                assert!(std::fs::read(&png).expect("earlier PNG").starts_with(b"\x89PNG"));
+                assert!(std::fs::read(&png)
+                    .expect("earlier PNG")
+                    .starts_with(b"\x89PNG"));
                 std::fs::remove_file(&png).expect("reset PNG fixture");
             }
         }
@@ -156,7 +186,11 @@ fn issue_145_closed_stdout_pipe_exits_cleanly_without_panic() {
         !stderr.contains("panicked") && !stderr.contains("Broken pipe"),
         "unexpected BrokenPipe panic on stderr: {stderr}"
     );
-    assert_eq!(out.status.code(), Some(0), "expected clean exit 0, stderr={stderr}");
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "expected clean exit 0, stderr={stderr}"
+    );
 
     // 2. Large `--json` eval output into a closed stdout pipe must also exit cleanly without panicking.
     let mut script = String::new();
@@ -178,13 +212,19 @@ fn issue_145_closed_stdout_pipe_exits_cleanly_without_panic() {
         .write_all(script.as_bytes())
         .expect("write script");
     drop(child2.stdin.take());
-    let out2 = child2.wait_with_output().expect("wait for sculta eval --json");
+    let out2 = child2
+        .wait_with_output()
+        .expect("wait for sculta eval --json");
     let stderr2 = String::from_utf8_lossy(&out2.stderr);
     assert!(
         !stderr2.contains("panicked") && !stderr2.contains("Broken pipe"),
         "unexpected BrokenPipe panic on stderr: {stderr2}"
     );
-    assert_eq!(out2.status.code(), Some(0), "expected clean exit 0, stderr={stderr2}");
+    assert_eq!(
+        out2.status.code(),
+        Some(0),
+        "expected clean exit 0, stderr={stderr2}"
+    );
 }
 
 #[test]
@@ -203,7 +243,11 @@ fn missing_script_serializes_error_in_json_mode() {
             .output()
             .expect("run sculta with missing script in --json mode");
         assert_eq!(out.status.code(), Some(1));
-        assert!(out.stderr.is_empty(), "stderr={}", String::from_utf8_lossy(&out.stderr));
+        assert!(
+            out.stderr.is_empty(),
+            "stderr={}",
+            String::from_utf8_lossy(&out.stderr)
+        );
         let val: serde_json::Value =
             serde_json::from_slice(&out.stdout).expect("valid JSON error on stdout");
         assert_eq!(val["ok"], false);
@@ -231,15 +275,34 @@ fn missing_script_serializes_error_in_json_mode() {
 fn help_gives_the_contact_tolerance_default_each_lint_profile_uses() {
     let (code, help, _) = run_sculta(&["--help"], "");
     assert_eq!(code, 0);
-    let start = help.find("--contact-tolerance L ").unwrap_or_else(|| panic!("no --contact-tolerance in help: {help}"));
-    let end = help[start..].find("--report-disjoint").map_or(help.len(), |n| start + n);
-    let line = help[start..end].split_whitespace().collect::<Vec<_>>().join(" ");
+    let start = help
+        .find("--contact-tolerance L ")
+        .unwrap_or_else(|| panic!("no --contact-tolerance in help: {help}"));
+    let end = help[start..]
+        .find("--report-disjoint")
+        .map_or(help.len(), |n| start + n);
+    let line = help[start..end]
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
     let general = LintOptions::for_profile(LintProfile::General).grazing_ratio;
     let mechanical = LintOptions::for_profile(LintProfile::Mechanical).grazing_ratio;
-    assert_eq!(mechanical, LintOptions::for_profile(LintProfile::Print).grazing_ratio);
-    assert!(line.contains(&format!("default: {general:e} *")), "general default {general:e}: {line}");
-    assert!(line.contains(&format!("{mechanical:e} with --profile mechanical|print")), "{line}");
-    assert!(line.contains("pair") && !line.contains("scene diagonal"), "the window is per pair: {line}");
+    assert_eq!(
+        mechanical,
+        LintOptions::for_profile(LintProfile::Print).grazing_ratio
+    );
+    assert!(
+        line.contains(&format!("default: {general:e} *")),
+        "general default {general:e}: {line}"
+    );
+    assert!(
+        line.contains(&format!("{mechanical:e} with --profile mechanical|print")),
+        "{line}"
+    );
+    assert!(
+        line.contains("pair") && !line.contains("scene diagonal"),
+        "the window is per pair: {line}"
+    );
 }
 
 #[test]
@@ -249,12 +312,41 @@ fn render_and_draw_paths_with_the_wrong_extension_are_rejected() {
     let p = |name: &str| dir.join(name).to_string_lossy().into_owned();
     // --render always writes PNG and --draw always writes SVG, so any other name is a usage error.
     let cases: Vec<(Vec<String>, &str, &str)> = vec![
-        (vec!["eval".into(), "--render".into(), p("shot.jpg")], "--render expects a .png path", "shot.jpg"),
-        (vec!["eval".into(), "--render".into(), p("shot")], "--render expects a .png path", "shot"),
-        (vec!["eval".into(), "--draw".into(), p("sheet.png")], "--draw expects a .svg path", "sheet.png"),
-        (vec!["eval".into(), "--scene".into(), "--draw".into(), p("scene.pdf")], "--draw expects a .svg path", "scene.pdf"),
-        (vec!["render".into(), "--out".into(), p("r.jpg")], "--out expects a .png path", "r.jpg"),
-        (vec!["draw".into(), "--out".into(), p("d.png")], "--out expects a .svg path", "d.png"),
+        (
+            vec!["eval".into(), "--render".into(), p("shot.jpg")],
+            "--render expects a .png path",
+            "shot.jpg",
+        ),
+        (
+            vec!["eval".into(), "--render".into(), p("shot")],
+            "--render expects a .png path",
+            "shot",
+        ),
+        (
+            vec!["eval".into(), "--draw".into(), p("sheet.png")],
+            "--draw expects a .svg path",
+            "sheet.png",
+        ),
+        (
+            vec![
+                "eval".into(),
+                "--scene".into(),
+                "--draw".into(),
+                p("scene.pdf"),
+            ],
+            "--draw expects a .svg path",
+            "scene.pdf",
+        ),
+        (
+            vec!["render".into(), "--out".into(), p("r.jpg")],
+            "--out expects a .png path",
+            "r.jpg",
+        ),
+        (
+            vec!["draw".into(), "--out".into(), p("d.png")],
+            "--out expects a .svg path",
+            "d.png",
+        ),
     ];
     for (args, msg, file) in cases {
         let args: Vec<&str> = args.iter().map(String::as_str).chain(["-"]).collect();
@@ -266,12 +358,23 @@ fn render_and_draw_paths_with_the_wrong_extension_are_rejected() {
 
     // The matching extension is accepted in any case.
     let (code, _, stderr) = run_sculta(
-        &["eval", "--render", &p("ok.PNG"), "--draw", &p("ok.Svg"), "-"],
+        &[
+            "eval",
+            "--render",
+            &p("ok.PNG"),
+            "--draw",
+            &p("ok.Svg"),
+            "-",
+        ],
         "a = box(1, 1, 1)\n",
     );
     assert_eq!(code, 0, "stderr={stderr}");
-    assert!(std::fs::read(dir.join("ok.PNG")).unwrap().starts_with(b"\x89PNG"));
-    assert!(std::fs::read_to_string(dir.join("ok.Svg")).unwrap().contains("<svg"));
+    assert!(std::fs::read(dir.join("ok.PNG"))
+        .unwrap()
+        .starts_with(b"\x89PNG"));
+    assert!(std::fs::read_to_string(dir.join("ok.Svg"))
+        .unwrap()
+        .contains("<svg"));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -289,17 +392,32 @@ fn preview_options_and_dash_prefixed_scripts() {
 
     let dir = std::env::temp_dir().join(format!("sculta-cli-options-{}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
-    std::fs::write(dir.join("-part.sculta"), "a=box(1,2,3)\nb=box(1,1,1)|move(3,0,0)").unwrap();
+    std::fs::write(
+        dir.join("-part.sculta"),
+        "a=box(1,2,3)\nb=box(1,1,1)|move(3,0,0)",
+    )
+    .unwrap();
     for scene in [false, true] {
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_sculta"));
         cmd.current_dir(&dir).arg("eval");
         if scene {
             cmd.arg("--scene");
         }
-        let r = cmd.args([
-            "--size", "192", "--view", "top", "--out", "direct.PNG", "--render", "reference.png",
-            "--", "-part.sculta",
-        ]).output().unwrap();
+        let r = cmd
+            .args([
+                "--size",
+                "192",
+                "--view",
+                "top",
+                "--out",
+                "direct.PNG",
+                "--render",
+                "reference.png",
+                "--",
+                "-part.sculta",
+            ])
+            .output()
+            .unwrap();
         assert!(r.status.success(), "{}", String::from_utf8_lossy(&r.stderr));
         let direct = std::fs::read(dir.join("direct.PNG")).unwrap();
         assert_eq!(&direct[16..20], &192u32.to_be_bytes());

@@ -84,7 +84,11 @@ fn exact_controls_report_nothing() {
         assert!(r.is_empty(), "{op:?}: {r:?}");
     }
     let c = make_cylinder(1.0, 2.0, 64, 1);
-    let (_, r) = run(&c, &moved_box(1.0, Vec3::new(1.25, 0.0, 0.0), 0.0), BoolOp::Union);
+    let (_, r) = run(
+        &c,
+        &moved_box(1.0, Vec3::new(1.25, 0.0, 0.0), 0.0),
+        BoolOp::Union,
+    );
     assert!(r.is_empty(), "{r:?}");
 }
 
@@ -104,12 +108,16 @@ fn thin_result_suppression_is_a_note_not_an_approximation() {
     let obs = s.observe(0.0, None);
     assert!(!obs.boolean_approximate, "{obs:?}");
     assert!(
-        obs.warnings.iter().any(|w| w.contains("thin-result suppressions=1")),
+        obs.warnings
+            .iter()
+            .any(|w| w.contains("thin-result suppressions=1")),
         "{:?}",
         obs.warnings
     );
     assert!(
-        !obs.warnings.iter().any(|w| w.contains(BOOLEAN_APPROXIMATE_CODE)),
+        !obs.warnings
+            .iter()
+            .any(|w| w.contains(BOOLEAN_APPROXIMATE_CODE)),
         "{:?}",
         obs.warnings
     );
@@ -128,7 +136,8 @@ fn thin_result_suppression_is_a_note_not_an_approximation() {
     );
     // The session is not tainted: a later exact operation is still accepted under strict.
     s.add_box("c", 2.0, 2.0, 2.0, Vec3::ZERO).expect("c");
-    s.add_box("d", 1.0, 1.0, 1.0, Vec3::new(1.0, 0.25, 0.25)).expect("d");
+    s.add_box("d", 1.0, 1.0, 1.0, Vec3::new(1.0, 0.25, 0.25))
+        .expect("d");
     s.boolean_parts("c", "d", BoolOp::Union, false)
         .expect("exact op after a suppression");
     assert!(!s.observe(0.0, None).boolean_approximate);

@@ -42,8 +42,12 @@ pub mod uv_policy;
 pub use analytic::{AnalyticSurface, SurfaceRef, MIN_ANALYTIC_CURVED_SEGS};
 pub use export_opts::{ExportSettings, GlbOptions};
 pub use features::{CylindricalFeature, MeshFeatures, PlanarRegion, WallThicknessReport};
-pub use invariants::{LintFinding, LintOptions, LintProfile, LintReport, LintSeverity, MeshInvariants};
-pub use mesh::{DecalAnchor, Face, LineageId, Material, Pivot, PolyMesh, Tag, TangentMode, Texture};
+pub use invariants::{
+    LintFinding, LintOptions, LintProfile, LintReport, LintSeverity, MeshInvariants,
+};
+pub use mesh::{
+    DecalAnchor, Face, LineageId, Material, Pivot, PolyMesh, Tag, TangentMode, Texture,
+};
 pub use scene::{Observation, Scene, SceneError};
 pub use selector::{EdgeSelector, FaceSelector};
 pub use spatial::{ClearanceReport, ContactKind, PartContact, SectionReport};

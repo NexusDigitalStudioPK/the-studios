@@ -84,7 +84,12 @@ fn main() {
                                 let r = with_tool_nudge_report(|| boolean_op(&a, &b, op, None, 3));
                                 if base == 0 && tk <= 1 && rz == 0.0 {
                                     let hb = if tk == 0 { 0.5 * s } else { s };
-                                    let exp = box_bool_volume(s, hb, Vec3::new((px + hair) * s, py * s, pz * s), op);
+                                    let exp = box_bool_volume(
+                                        s,
+                                        hb,
+                                        Vec3::new((px + hair) * s, py * s, pz * s),
+                                        op,
+                                    );
                                     let scale = (8.0 * s * s * s).max(1e-300);
                                     let key = match &r {
                                         Ok((m, rep)) => {
@@ -93,10 +98,16 @@ fn main() {
                                             format!(
                                                 "{}_{}",
                                                 if right { "right" } else { "WRONG" },
-                                                if rep.is_empty() { "unreported" } else { "reported" }
+                                                if rep.is_empty() {
+                                                    "unreported"
+                                                } else {
+                                                    "reported"
+                                                }
                                             )
                                         }
-                                        Err(e) if e.contains("SCULTA_BOOLEAN_APPROXIMATE") => "refused_approx".into(),
+                                        Err(e) if e.contains("SCULTA_BOOLEAN_APPROXIMATE") => {
+                                            "refused_approx".into()
+                                        }
                                         Err(_) => "refused_other".into(),
                                     };
                                     *audit.entry(key.clone()).or_default() += 1;
@@ -139,7 +150,10 @@ fn main() {
                                         };
                                         *tally.entry(k.clone()).or_default() += 1;
                                         first.entry(k).or_insert_with(|| {
-                                            format!("{label} :: {}", e.chars().take(120).collect::<String>())
+                                            format!(
+                                                "{label} :: {}",
+                                                e.chars().take(120).collect::<String>()
+                                            )
                                         });
                                     }
                                 }

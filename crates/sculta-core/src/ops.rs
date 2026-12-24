@@ -4,7 +4,8 @@
 
 use crate::analytic::{AnalyticSurface, SurfaceRef};
 use crate::boolean::{
-    boolean_op, check_self_intersections, BoolOp, CollapseIndex, OverlapCheck, SELF_INTERSECTION_BUDGET,
+    boolean_op, check_self_intersections, BoolOp, CollapseIndex, OverlapCheck,
+    SELF_INTERSECTION_BUDGET,
 };
 use crate::curves::{
     make_extrude_2d_with_holes, poly_area_2d, segs_properly_intersect,
@@ -3536,8 +3537,12 @@ fn decimate_to_goal(
             continue;
         }
 
-        let incident = v_tris[u].iter().chain(&v_tris[v])
-            .copied().filter(|&ti| alive_tri[ti]).map(|ti| (ti, tris[ti].0));
+        let incident = v_tris[u]
+            .iter()
+            .chain(&v_tris[v])
+            .copied()
+            .filter(|&ti| alive_tri[ti])
+            .map(|ti| (ti, tris[ti].0));
         // On a guarded edge an endpoint may keep a thin wall intact even when
         // the QEM optimum crosses it. Apply the same normal check to each point.
         let endpoints = [verts[u], verts[v]];
@@ -3546,8 +3551,12 @@ fn decimate_to_goal(
             .chain(fallback.iter().copied().filter(|&p| p != item.best_pt));
         let Some(new_p) = candidates.find(|&p| {
             p.is_finite()
-                && incident.clone().all(|(_, t)| preserves_incident_normal(t, &verts, u, v, p))
-                && index.as_mut().is_none_or(|idx| idx.try_collapse(u, v, p, &verts, incident.clone()))
+                && incident
+                    .clone()
+                    .all(|(_, t)| preserves_incident_normal(t, &verts, u, v, p))
+                && index
+                    .as_mut()
+                    .is_none_or(|idx| idx.try_collapse(u, v, p, &verts, incident.clone()))
         }) else {
             continue;
         };

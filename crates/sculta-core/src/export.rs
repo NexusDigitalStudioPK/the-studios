@@ -135,7 +135,8 @@ impl<'a> GlbTextures<'a> {
             return;
         }
         if let Some(t) = &mat.base_color_tex {
-            obj["pbrMetallicRoughness"]["baseColorTexture"] = serde_json::json!({ "index": self.index(t) });
+            obj["pbrMetallicRoughness"]["baseColorTexture"] =
+                serde_json::json!({ "index": self.index(t) });
         }
         if let Some(t) = &mat.emissive_tex {
             obj["emissiveTexture"] = serde_json::json!({ "index": self.index(t) });
@@ -149,7 +150,11 @@ impl<'a> GlbTextures<'a> {
                 list.len() - 1
             })
         }
-        let image = match self.images.iter().position(|e| e.mime == t.mime && e.data == t.data) {
+        let image = match self
+            .images
+            .iter()
+            .position(|e| e.mime == t.mime && e.data == t.data)
+        {
             Some(i) => i,
             None => {
                 self.images.push(t);
@@ -189,10 +194,13 @@ impl<'a> GlbTextures<'a> {
             }
             serde_json::Value::Object(o)
         });
-        let textures = self.textures.iter().map(|&(source, sampler)| match sampler {
-            Some(sampler) => serde_json::json!({ "source": source, "sampler": sampler }),
-            None => serde_json::json!({ "source": source }),
-        });
+        let textures = self
+            .textures
+            .iter()
+            .map(|&(source, sampler)| match sampler {
+                Some(sampler) => serde_json::json!({ "source": source, "sampler": sampler }),
+                None => serde_json::json!({ "source": source }),
+            });
         [
             views.into(),
             images.into(),
@@ -1369,7 +1377,8 @@ pub(crate) fn write_grouped_scene_glb(
 
     // Keep deduplication and spatial batching in world space. Only emitted TRS is local.
     let local = |world: crate::instancing::Trs, parent: Option<&str>| {
-        parent.and_then(|path| frames.get(path))
+        parent
+            .and_then(|path| frames.get(path))
             .map_or(world, |frame| world.relative_to_rigid(frame))
             .to_gltf_space(opts.yup, k)
     };
@@ -1399,7 +1408,10 @@ pub(crate) fn write_grouped_scene_glb(
                 let mut node = serde_json::json!({"name": seg});
                 if !frames.is_empty() {
                     let parent = cur_path.rsplit_once('/').map(|(path, _)| path);
-                    let world = frames.get(cur_path.as_str()).copied().unwrap_or(crate::instancing::Trs::IDENTITY);
+                    let world = frames
+                        .get(cur_path.as_str())
+                        .copied()
+                        .unwrap_or(crate::instancing::Trs::IDENTITY);
                     let trs = local(world, parent);
                     if trs.translation != [0.; 3] {
                         node["translation"] = serde_json::json!(trs.translation.map(|v| v as f32));
@@ -1587,10 +1599,8 @@ pub(crate) fn write_grouped_scene_glb(
                             );
                             continue;
                         }
-                        let gtrs_list: Vec<crate::instancing::Trs> = batch
-                            .iter()
-                            .map(|&ii| local_trs(&instances[ii]))
-                            .collect();
+                        let gtrs_list: Vec<crate::instancing::Trs> =
+                            batch.iter().map(|&ii| local_trs(&instances[ii])).collect();
                         let any_rot = gtrs_list.iter().any(|t| t.has_rotation());
                         let any_scale = gtrs_list.iter().any(|t| t.has_scale());
 
@@ -2824,7 +2834,11 @@ fn closest_export_extension<'a>(ext: &str, supported: &[&'a str]) -> Option<&'a 
 }
 
 fn one_edit_apart(a: &str, b: &str) -> bool {
-    let (a, b) = if a.len() < b.len() { (b.as_bytes(), a.as_bytes()) } else { (a.as_bytes(), b.as_bytes()) };
+    let (a, b) = if a.len() < b.len() {
+        (b.as_bytes(), a.as_bytes())
+    } else {
+        (a.as_bytes(), b.as_bytes())
+    };
     if a.len() - b.len() > 1 {
         return false;
     }
@@ -3036,7 +3050,12 @@ pub(crate) fn write_named_blend_with_unit(
 }
 
 const MESH_FILE_FORMATS: &[&str] = &[
-    "glb", "obj", "stl", "3mf", "step", "stp",
+    "glb",
+    "obj",
+    "stl",
+    "3mf",
+    "step",
+    "stp",
     #[cfg(not(target_arch = "wasm32"))]
     "blend",
 ];
@@ -3092,6 +3111,10 @@ pub(crate) fn export_mesh_with_name(
         "step" | "stp" => write_step_with_unit(mesh, path, unit),
         #[cfg(not(target_arch = "wasm32"))]
         "blend" => write_named_blend_with_unit(mesh, path, unit, name),
-        _ => Err(unsupported_export_extension("export", &ext, MESH_FILE_FORMATS)),
+        _ => Err(unsupported_export_extension(
+            "export",
+            &ext,
+            MESH_FILE_FORMATS,
+        )),
     }
 }

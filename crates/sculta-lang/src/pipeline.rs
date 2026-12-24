@@ -13,8 +13,8 @@ use sculta_core::math::{Aabb, Vec3};
 use sculta_core::selector::{EdgeSelector, FaceSelector};
 use sculta_core::{PolyMesh, Scene};
 use std::collections::HashMap;
-use std::sync::Arc;
 use std::f64::consts::PI;
+use std::sync::Arc;
 
 #[derive(Default)]
 struct ArgNames {
@@ -413,7 +413,9 @@ fn mesh_list(items: Vec<Val>, ctx: &str) -> Result<Vec<PolyMesh>, String> {
         .enumerate()
         .map(|(i, v)| match v {
             Val::Mesh(m) => Ok(Arc::unwrap_or_clone(m)),
-            _ => Err(format!("{ctx}: expected mesh or list of meshes (item {i} is not a mesh)")),
+            _ => Err(format!(
+                "{ctx}: expected mesh or list of meshes (item {i} is not a mesh)"
+            )),
         })
         .collect()
 }
@@ -429,7 +431,9 @@ fn whole_count_named(v: f64, param: &str, ctx: &str) -> Result<usize, String> {
     if v.is_finite() && v >= 0.0 && v.fract() == 0.0 && v <= 1.0e9 {
         Ok(v as usize)
     } else {
-        Err(format!("{ctx}: {param} must be whole numbers >= 0 (got {v})"))
+        Err(format!(
+            "{ctx}: {param} must be whole numbers >= 0 (got {v})"
+        ))
     }
 }
 
@@ -439,7 +443,12 @@ fn whole_count(v: f64, ctx: &str) -> Result<usize, String> {
 }
 
 /// Both dialects validate the level before casting it to an integer.
-pub(crate) fn make_icosphere(r: f64, level: f64, op_id: u32, ctx: &str) -> Result<PolyMesh, String> {
+pub(crate) fn make_icosphere(
+    r: f64,
+    level: f64,
+    op_id: u32,
+    ctx: &str,
+) -> Result<PolyMesh, String> {
     use sculta_core::primitives::{icosphere_face_count, MAX_ICOSPHERE_SUBDIV as MAX};
     if !r.is_finite() || r <= 1e-9 {
         return Err(format!("{ctx}: icosphere requires positive radius (r={r})"));
@@ -852,7 +861,18 @@ const PIPE_OP_NAMES: &[&str] = &[
 
 /// Render commands can look like typos for unrelated functions such as `sin`.
 const RENDER_SCENE_NAMES: &[&str] = &[
-    "camera", "light", "lamp", "sun", "spot", "point_light", "spot_light", "sun_light", "area_light", "env", "sky", "world",
+    "camera",
+    "light",
+    "lamp",
+    "sun",
+    "spot",
+    "point_light",
+    "spot_light",
+    "sun_light",
+    "area_light",
+    "env",
+    "sky",
+    "world",
 ];
 const RENDER_SCENE_HINT: &str = " (frame a preview with the native CLI `sculta render --camera frame.json --out preview.png scene.sculta`. \
      Add lights in a renderer such as Jolteon)";
@@ -950,23 +970,146 @@ fn allowed_call_kwargs(name: &str) -> Option<&'static [&'static str]> {
         ],
         "units" | "unit" => &["name", "unit"],
         "undo" => &[],
-        "box" => &["sx", "x", "w", "width", "sy", "y", "d", "depth", "sz", "z", "h", "height", "rot", "rotate", "at", "center", "z0"],
-        "cyl" | "cylinder" | "prism" => &["r", "radius", "h", "height", "len", "length", "segs", "segments", "sides", "axis", "rot", "rotate", "at", "center", "z0"],
-        "cone" | "frustum" => &["r0", "r_bot", "r_bottom", "r1", "r_top", "h", "height", "segs", "segments", "axis", "rot", "rotate", "at", "center", "z0"],
-        "sphere" => &["r", "radius", "segs", "segments", "rings", "rot", "rotate", "at", "center", "z0"],
-        "icosphere" => &["r", "radius", "subdiv", "subdivisions", "level", "levels", "rot", "rotate", "at", "center", "z0"],
-        "torus" => &["R", "major", "r", "minor", "segs", "segments", "rings", "rot", "rotate", "at", "center", "z0"],
-        "revolve" => &["profile", "points", "pts", "segs", "segments", "rot", "rotate", "at", "center", "z0"],
-        "arc_tube" => &["center", "at", "rx", "r_x", "rz", "r_z", "start", "start_deg", "a0", "end", "end_deg", "a1", "r", "tube_r", "radius", "segs", "segments", "arc_segs", "rot", "rotate", "z0"],
-        "tube" => &["points", "pts", "r", "radius", "segs", "segments", "closed", "rot", "rotate", "at", "center", "z0"],
-        "extrude2d" => &["points", "pts", "z0", "z1", "holes", "rot", "rotate", "at", "center"],
-        "pipe" | "hollow_cyl" => &["r_out", "ro", "outer", "r", "r_in", "ri", "inner", "h", "height", "len", "length", "segs", "segments", "axis", "rot", "rotate", "at", "center", "z0"],
-        "loft" => &["sections", "profiles", "segs", "segments", "thickness", "t", "wall", "align", "exact", "rot", "rotate", "at", "center", "z0"],
-        "sheet" => &["rows", "grid", "points", "pts", "thickness", "t", "wall", "wrap_u", "closed", "rot", "rotate", "at", "center", "z0"],
-        "thread" | "helix" => &["r_minor", "r_min", "r_in", "r0", "r", "r_major", "r_maj", "r_out", "r1", "pitch", "p", "turns", "n", "segs", "segments", "rot", "rotate", "at", "center", "z0"],
-        "sweep" => &["profile", "path", "closed", "scale_end", "taper", "twist", "twist_deg", "rot", "rotate", "at", "center", "z0"],
-        "text3d" | "text" => &["text", "size", "h", "height", "depth", "d", "t", "rot", "rotate", "at", "center", "z0"],
-        "gear" => &["teeth", "z", "n", "module", "m", "h", "height", "pressure_angle", "pa", "bore", "bore_r", "rot", "rotate", "at", "center", "z0"],
+        "box" => &[
+            "sx", "x", "w", "width", "sy", "y", "d", "depth", "sz", "z", "h", "height", "rot",
+            "rotate", "at", "center", "z0",
+        ],
+        "cyl" | "cylinder" | "prism" => &[
+            "r", "radius", "h", "height", "len", "length", "segs", "segments", "sides", "axis",
+            "rot", "rotate", "at", "center", "z0",
+        ],
+        "cone" | "frustum" => &[
+            "r0", "r_bot", "r_bottom", "r1", "r_top", "h", "height", "segs", "segments", "axis",
+            "rot", "rotate", "at", "center", "z0",
+        ],
+        "sphere" => &[
+            "r", "radius", "segs", "segments", "rings", "rot", "rotate", "at", "center", "z0",
+        ],
+        "icosphere" => &[
+            "r",
+            "radius",
+            "subdiv",
+            "subdivisions",
+            "level",
+            "levels",
+            "rot",
+            "rotate",
+            "at",
+            "center",
+            "z0",
+        ],
+        "torus" => &[
+            "R", "major", "r", "minor", "segs", "segments", "rings", "rot", "rotate", "at",
+            "center", "z0",
+        ],
+        "revolve" => &[
+            "profile", "points", "pts", "segs", "segments", "rot", "rotate", "at", "center", "z0",
+        ],
+        "arc_tube" => &[
+            "center",
+            "at",
+            "rx",
+            "r_x",
+            "rz",
+            "r_z",
+            "start",
+            "start_deg",
+            "a0",
+            "end",
+            "end_deg",
+            "a1",
+            "r",
+            "tube_r",
+            "radius",
+            "segs",
+            "segments",
+            "arc_segs",
+            "rot",
+            "rotate",
+            "z0",
+        ],
+        "tube" => &[
+            "points", "pts", "r", "radius", "segs", "segments", "closed", "rot", "rotate", "at",
+            "center", "z0",
+        ],
+        "extrude2d" => &[
+            "points", "pts", "z0", "z1", "holes", "rot", "rotate", "at", "center",
+        ],
+        "pipe" | "hollow_cyl" => &[
+            "r_out", "ro", "outer", "r", "r_in", "ri", "inner", "h", "height", "len", "length",
+            "segs", "segments", "axis", "rot", "rotate", "at", "center", "z0",
+        ],
+        "loft" => &[
+            "sections",
+            "profiles",
+            "segs",
+            "segments",
+            "thickness",
+            "t",
+            "wall",
+            "align",
+            "exact",
+            "rot",
+            "rotate",
+            "at",
+            "center",
+            "z0",
+        ],
+        "sheet" => &[
+            "rows",
+            "grid",
+            "points",
+            "pts",
+            "thickness",
+            "t",
+            "wall",
+            "wrap_u",
+            "closed",
+            "rot",
+            "rotate",
+            "at",
+            "center",
+            "z0",
+        ],
+        "thread" | "helix" => &[
+            "r_minor", "r_min", "r_in", "r0", "r", "r_major", "r_maj", "r_out", "r1", "pitch", "p",
+            "turns", "n", "segs", "segments", "rot", "rotate", "at", "center", "z0",
+        ],
+        "sweep" => &[
+            "profile",
+            "path",
+            "closed",
+            "scale_end",
+            "taper",
+            "twist",
+            "twist_deg",
+            "rot",
+            "rotate",
+            "at",
+            "center",
+            "z0",
+        ],
+        "text3d" | "text" => &[
+            "text", "size", "h", "height", "depth", "d", "t", "rot", "rotate", "at", "center", "z0",
+        ],
+        "gear" => &[
+            "teeth",
+            "z",
+            "n",
+            "module",
+            "m",
+            "h",
+            "height",
+            "pressure_angle",
+            "pa",
+            "bore",
+            "bore_r",
+            "rot",
+            "rotate",
+            "at",
+            "center",
+            "z0",
+        ],
         "load_scene" => &["path", "yup", "frames"],
         "load_solid" => &["path", "yup"],
         "load" | "import" => &["path", "file", "yup", "rot", "rotate", "at", "center", "z0"],
@@ -1298,7 +1441,8 @@ impl<'a> Parser<'a> {
                 let rhs_end = self.pos;
                 if rhs_end == rhs_start + 1 {
                     if let Tok::Ident(ref rhs_id) = self.toks[rhs_start].0 {
-                        if is_bare_selector_kw(rhs_id) && matches!(&val, Val::Str(s) | Val::BareAxis(s) if s == rhs_id)
+                        if is_bare_selector_kw(rhs_id)
+                            && matches!(&val, Val::Str(s) | Val::BareAxis(s) if s == rhs_id)
                         {
                             self.last_stmt_bare_selector =
                                 Some((stmt_line, name.clone(), rhs_id.clone()));
@@ -1310,7 +1454,11 @@ impl<'a> Parser<'a> {
                         if !name.starts_with('_') {
                             let ctx = format!("line {stmt_line}");
                             self.scene
-                                .set_part_certified(name.clone(), Arc::unwrap_or_clone(m), val_certs)
+                                .set_part_certified(
+                                    name.clone(),
+                                    Arc::unwrap_or_clone(m),
+                                    val_certs,
+                                )
                                 .map_err(|e| self.map_scene_err(&ctx, e))?;
                             if let Some((grp, pivot)) = self.pending_group.take() {
                                 self.scene
@@ -1585,7 +1733,8 @@ impl<'a> Parser<'a> {
                 }
                 let (pos_args, kw_args) = args_res?;
                 let was_list = matches!(cur, Val::List(_));
-                let base = self.mesh_or_union(cur, &format!("line {line}: pipe into '{op_name}'"))?;
+                let base =
+                    self.mesh_or_union(cur, &format!("line {line}: pipe into '{op_name}'"))?;
                 if was_list
                     && pos_args.is_empty()
                     && kw_args.is_empty()
@@ -1604,8 +1753,8 @@ impl<'a> Parser<'a> {
                     pipe_certs
                 };
                 first_pipe = false;
-                let (next_mesh, next_certs) =
-                    self.apply_pipe_op_certified(base, in_certs, &op_name, pos_args, kw_args, line)?;
+                let (next_mesh, next_certs) = self
+                    .apply_pipe_op_certified(base, in_certs, &op_name, pos_args, kw_args, line)?;
                 pipe_certs = next_certs;
                 cur = Val::Mesh(Arc::new(next_mesh));
             }
@@ -1636,9 +1785,12 @@ impl<'a> Parser<'a> {
             if op == Tok::Plus && (matches!(lhs, Val::Str(_)) || matches!(rhs, Val::Str(_))) {
                 let mut text = lhs.into_concat_text(&ctx)?;
                 let suffix = rhs.into_concat_text(&ctx)?;
-                self.join_bytes_left = self.join_bytes_left
+                self.join_bytes_left = self
+                    .join_bytes_left
                     .checked_sub(text.len().saturating_add(suffix.len()))
-                    .ok_or_else(|| format!("{ctx}: string joins exceed {MAX_JOIN_BYTES} bytes per evaluation"))?;
+                    .ok_or_else(|| {
+                        format!("{ctx}: string joins exceed {MAX_JOIN_BYTES} bytes per evaluation")
+                    })?;
                 text.push_str(&suffix);
                 lhs = Val::Str(text);
                 continue;
@@ -1898,7 +2050,8 @@ impl<'a> Parser<'a> {
                 if !unpack {
                     self.vars.insert(var_names[0].clone(), item);
                 } else {
-                    let values = pipe_expr::unpack_comp_item(item, var_names.len(), idx, item_count, &ctx)?;
+                    let values =
+                        pipe_expr::unpack_comp_item(item, var_names.len(), idx, item_count, &ctx)?;
                     for (name, v) in var_names.iter().zip(values) {
                         self.vars.insert(name.clone(), v);
                     }
@@ -2856,13 +3009,15 @@ impl<'a> Parser<'a> {
             }
             "icosphere" => {
                 let r = get_num_any(0, &["r", "radius"], None)?;
-                let level = get_num_any(1, &["subdiv", "subdivisions", "level", "levels"], Some(1.0))?;
+                let level =
+                    get_num_any(1, &["subdiv", "subdivisions", "level", "levels"], Some(1.0))?;
                 make_icosphere(r, level, op_id, &ctx)?
             }
             "torus" => {
                 let maj = get_num_any(0, &["R", "major"], None)?;
                 let min = get_num_any(1, &["r", "minor"], None)?;
-                sculta_core::primitives::validate_torus_radii(maj, min).map_err(|e| format!("{ctx}: {e}"))?;
+                sculta_core::primitives::validate_torus_radii(maj, min)
+                    .map_err(|e| format!("{ctx}: {e}"))?;
                 let segs = whole_count(get_num_any(2, &["segs", "segments"], Some(32.0))?, &ctx)?;
                 warn_if_clamped(self.scene, "torus", "segs", segs, 3, 96);
                 // rings= sets the tube's cross-section segments explicitly, so a
@@ -2887,8 +3042,9 @@ impl<'a> Parser<'a> {
                 let prof = prof_val.as_vec2_list(&ctx)?;
                 let segs = whole_count(get_num_any(1, &["segs", "segments"], Some(32.0))?, &ctx)?;
                 warn_if_clamped(self.scene, "revolve", "segs", segs, 3, 128);
-                let (mesh, warning) = sculta_core::primitives::make_revolve_with_warning(&prof, segs, op_id)
-                    .map_err(|e| format!("{ctx}: {e}"))?;
+                let (mesh, warning) =
+                    sculta_core::primitives::make_revolve_with_warning(&prof, segs, op_id)
+                        .map_err(|e| format!("{ctx}: {e}"))?;
                 if let Some(msg) = warning {
                     self.scene.push_warning(format!("line {line}: {msg}"));
                 }
@@ -3058,7 +3214,10 @@ impl<'a> Parser<'a> {
                 let turns = get_num_any(3, &["turns", "n"], Some(4.0))?;
                 let segs = whole_count(get_num_any(4, &["segs", "segments"], Some(28.0))?, &ctx)?;
                 warn_if_clamped(self.scene, "thread", "segs", segs, 12, 96);
-                if turns.is_finite() && turns * sculta_core::primitives::THREAD_RINGS_PER_PITCH as f64 > sculta_core::primitives::THREAD_MAX_RINGS as f64 {
+                if turns.is_finite()
+                    && turns * sculta_core::primitives::THREAD_RINGS_PER_PITCH as f64
+                        > sculta_core::primitives::THREAD_MAX_RINGS as f64
+                {
                     let per = sculta_core::primitives::THREAD_MAX_RINGS as f64 / turns;
                     self.scene.push_warning(format!(
                         "thread: turns={turns} exceeds full resolution ({} turns); only {per:.1} rings per pitch, the profile is under-sampled: stack shorter thread() segments",
@@ -3143,7 +3302,9 @@ impl<'a> Parser<'a> {
                     .transpose()?;
                 let mut warnings = sculta_core::import::GlbImportWarnings::default();
                 if name == "load_solid" {
-                    let parts = self.scene.load_glb_parts_with_warnings(path, yup, &mut warnings)
+                    let parts = self
+                        .scene
+                        .load_glb_parts_with_warnings(path, yup, &mut warnings)
                         .map_err(|e| format!("{ctx}: {e}"))?;
                     let mesh = sculta_core::import::union_glb_parts(parts)
                         .map_err(|e| format!("{ctx}: {e}"))?;
@@ -3152,8 +3313,14 @@ impl<'a> Parser<'a> {
                     }
                     mesh
                 } else {
-                    let frames = kw.get("frames").map(|v| v.as_bool(&ctx)).transpose()?.unwrap_or(false);
-                    let names = self.scene.import_glb_scene_with_warnings(path, yup, frames, &mut warnings)
+                    let frames = kw
+                        .get("frames")
+                        .map(|v| v.as_bool(&ctx))
+                        .transpose()?
+                        .unwrap_or(false);
+                    let names = self
+                        .scene
+                        .import_glb_scene_with_warnings(path, yup, frames, &mut warnings)
                         .map_err(|err| self.map_scene_err(&ctx, err))?;
                     if let Some(w) = warnings.message() {
                         self.scene.push_warning(format!("{ctx}: {w}"));
@@ -3177,7 +3344,9 @@ impl<'a> Parser<'a> {
                     .map(|v| v.as_bool(&ctx))
                     .transpose()?;
                 let mut warnings = sculta_core::import::GlbImportWarnings::default();
-                let mesh = self.scene.load_asset_mesh_with_warnings(path_or_key, yup, &mut warnings)
+                let mesh = self
+                    .scene
+                    .load_asset_mesh_with_warnings(path_or_key, yup, &mut warnings)
                     .map_err(|e| format!("{ctx}: {e}"))?;
                 if let Some(w) = warnings.message() {
                     self.scene.push_warning(format!("{ctx}: {w}"));
@@ -3204,7 +3373,11 @@ impl<'a> Parser<'a> {
             if let Some(at) = kw.get("at").or_else(|| kw.get("center")) {
                 let pts = at.as_vec3_list(&ctx)?;
                 if pts.len() > MAX_BATCH_POINTS {
-                    let key = if kw.contains_key("at") { "at" } else { "center" };
+                    let key = if kw.contains_key("at") {
+                        "at"
+                    } else {
+                        "center"
+                    };
                     return Err(format!(
                         "{ctx}: {key}=[...] count {} exceeds limit ({MAX_BATCH_POINTS}). \
                          For separate copies of one shape, use inst(shape, at=[...])",
@@ -3348,14 +3521,22 @@ impl<'a> Parser<'a> {
         if let Some(allowed) = allowed_pipe_kwargs(op_name) {
             check_allowed_kwargs(&kw, allowed, &ctx)?;
         }
-        check_positional_count(pos.len(), max_pipe_positional(op_name), allowed_pipe_kwargs(op_name), &ctx)?;
+        check_positional_count(
+            pos.len(),
+            max_pipe_positional(op_name),
+            allowed_pipe_kwargs(op_name),
+            &ctx,
+        )?;
         let op_id = self.scene.next_op();
         let kind = match op_name {
             "add" | "union" => BoolOp::Union,
             "intersect" => BoolOp::Intersect,
             _ => BoolOp::Difference,
         };
-        let operand = pos.first().or_else(|| kw.get("other")).ok_or(format!("{ctx}: missing operand"))?;
+        let operand = pos
+            .first()
+            .or_else(|| kw.get("other"))
+            .ok_or(format!("{ctx}: missing operand"))?;
         // A list operand stands for its union: add/cut take every mesh as a tool;
         // intersect keeps what lies inside any of them.
         let mut others: Vec<PolyMesh> = match operand {

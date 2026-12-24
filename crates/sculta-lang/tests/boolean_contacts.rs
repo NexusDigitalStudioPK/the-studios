@@ -28,7 +28,10 @@ fn strict_unions_preserve_point_and_edge_contacts() {
         scene.strict_manifold = true;
         let obs = eval_script(&mut scene, Dialect::Pipe, src).unwrap();
         let part = &obs.parts["p"];
-        assert!(obs.ok && part.watertight && part.consistent_winding, "{src}");
+        assert!(
+            obs.ok && part.watertight && part.consistent_winding,
+            "{src}"
+        );
         assert_eq!(part.components, 2, "{src}");
         assert_eq!(part.genus, genus, "{src}");
         assert_eq!(part.bbox_max, max, "{src}");
