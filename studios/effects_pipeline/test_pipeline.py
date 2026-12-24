@@ -353,8 +353,8 @@ class EffectsPipelineTests(unittest.TestCase):
         project = self.pipeline.create_project(
             "Void Portal", "roblox", "preview", 4, 24, template="void-rift"
         )
-        self.assertGreater(len([l for l in project["layers"] if l["kind"] == "vfx"]), 0)
-        self.assertGreater(len([l for l in project["layers"] if l["kind"] == "sfx"]), 0)
+        self.assertGreater(len([layer for layer in project["layers"] if layer["kind"] == "vfx"]), 0)
+        self.assertGreater(len([layer for layer in project["layers"] if layer["kind"] == "sfx"]), 0)
 
 
 if __name__ == "__main__":
