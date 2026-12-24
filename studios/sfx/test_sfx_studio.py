@@ -31,11 +31,13 @@ class SfxStudioTests(unittest.TestCase):
     def test_volume_control_is_not_normalized_away(self):
         quiet, _ = synthesize("laser", 0.1, sample_rate=8000, seed=5, volume=0.2)
         loud, _ = synthesize("laser", 0.1, sample_rate=8000, seed=5, volume=0.8)
+
         def peak(data):
             return max(
                 abs(int.from_bytes(data[i : i + 2], "little", signed=True))
                 for i in range(0, len(data), 2)
             )
+
         self.assertGreater(peak(loud), peak(quiet) * 2)
 
     def test_invalid_pitch_is_rejected(self):

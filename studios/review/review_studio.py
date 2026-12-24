@@ -449,8 +449,10 @@ def inspect_audio(file: str) -> dict[str, Any]:
             stamp = start / 8000
             if not hits or stamp - hits[-1] > 0.08:
                 hits.append(round(stamp, 3))
+
     def db(value: float) -> float:
         return 20 * math.log10(max(value, 1e-12))
+
     return {
         "duration_seconds": info["duration"],
         "sample_rate": info["audio"].get("sample_rate"),
@@ -460,7 +462,9 @@ def inspect_audio(file: str) -> dict[str, Any]:
         "sample_peak_dbfs": db(peak),
         "rms_dbfs": db(rms),
         "clipping_detected": peak >= 0.999,
-        "silence_gaps": [{"start": float(a), "end": float(b)} for a, b in zip(starts, ends, strict=False)],
+        "silence_gaps": [
+            {"start": float(a), "end": float(b)} for a, b in zip(starts, ends, strict=False)
+        ],
         "transient_timestamps_seconds": hits[:200],
     }
 
