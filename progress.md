@@ -34,7 +34,7 @@ Key migrated directories:
 - [x] Added browser UI contract tests for duplicate IDs, missing DOM references and missing modules.
 - [x] Applied safe Ruff fixes and Black formatting; the lint job passed on the working branch.
 - [ ] Finish the current cross-platform Python CI matrix.
-- [ ] Run Rust workspace tests/build on the supported toolchain.
+- [x] Applied rustfmt to the complete migrated Rust workspace with a one-time formatting pass.\n- [ ] Run Rust workspace tests/build on the supported toolchain.
 - [ ] Exercise the browser UI against a live server, including import, render, playback and ZIP64 export.
 - [ ] Validate generated GLB, VFX atlas and audio assets in Blender/Roblox Studio.
 - [ ] Verify keyboard navigation, screen-reader labels and narrow-screen layouts in real browsers.
