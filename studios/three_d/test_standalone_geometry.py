@@ -169,7 +169,6 @@ class StandaloneGeometryTests(unittest.TestCase):
     def test_cylinder_cap_normals(self):
         """Cylinder top cap normal should point +Y, bottom cap -Y."""
         positions, indices = _cylinder_mesh(1.0, 2.0, segments=16)
-        total_indices = len(indices)
         side_count = 2 * 16 * 3  # 32 triangles * 3 indices
         top_start = side_count
         bottom_start = top_start + 16 * 3  # 16 triangles for top cap
