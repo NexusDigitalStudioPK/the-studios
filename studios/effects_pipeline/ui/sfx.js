@@ -1,6 +1,6 @@
-import { api, fileUrl, size } from './api.js';
+import { api } from './api.js';
 import { state } from './state.js';
-import { msg, openProject, esc } from './ui.js';
+import { $, msg, createProject, openProject, renderProject } from './ui.js';
 
 function addSfxLayer() {
   const p = state.project;
@@ -19,6 +19,7 @@ function addSfxLayer() {
       kind: 'sfx',
       preset: preset,
       startSeconds: state.time,
+      durationSeconds: Number($('sfxDuration').value),
       params: params
     })
   }).then(function (l) {
@@ -46,8 +47,8 @@ function saveLayer() {
     method: 'PATCH',
     body: JSON.stringify({
       name: $('sfxName').value,
-      startSeconds: Number($('layerStart').value),
-      durationSeconds: Number($('layerDuration').value),
+      startSeconds: l.startSeconds,
+      durationSeconds: Number($('sfxDuration').value),
       params: params,
       source: source
     })
@@ -244,38 +245,16 @@ function selectLayer(id) {
   $('noLayer').classList.add('hidden');
   $('editor').classList.remove('hidden');
   $('kindBadge').textContent = l.kind.toUpperCase();
-  $('layerName').value = l.name;
-  $('layerStart').value = l.startSeconds;
-  $('layerDuration').value = l.durationSeconds;
-  $('vfxEditor').classList.add('hidden');
-  $('sfxEditor').classList.add('hidden');
-  $('objEditor').classList.add('hidden');
-  $('importedEditor').classList.add('hidden');
-  if (source.type === 'imported') {
-    $('importedEditor').classList.remove('hidden');
-    $('importedSource').textContent = l.source.path || '';
-    if (l.kind === 'sfx') {
-      $('importedAudioGain').classList.remove('hidden');
-      $('importedGain').value = l.params.volume == null ? 1 : l.params.volume;
-      $('importedGainValue').textContent = Number($('importedGain').value).toFixed(2) + '×';
-    } else {
-      $('importedAudioGain').classList.add('hidden');
-    }
-    $('layerHelp').textContent = 'Human-authored asset: ' + l.source.path + '. The original source is preserved in the project asset library.';
-    return;
-  }
-  $('importedEditor').classList.add('hidden');
-  if (l.kind === 'sfx') {
-    $('sfxEditor').classList.remove('hidden');
-    const q = l.params;
-    $('sfxPreset').value = l.source.preset || state.catalog.sfx[0].id;
-    $('sfxRate').value = q.sample_rate;
-    $('sfxSeed').value = q.seed;
-    $('sfxVolume').value = q.volume;
-    $('volumeValue').textContent = Number(q.volume).toFixed(2);
-    $('sfxPitch').value = q.pitch;
-    $('pitchValue').textContent = Number(q.pitch).toFixed(2) + '×';
-  }
+  $('sfxName').value = l.name;
+  $('sfxDuration').value = l.durationSeconds;
+  $('sfxPreset').value = l.source.preset || state.catalog.sfx[0].id;
+  const q = l.params || {};
+  $('sfxRate').value = q.sample_rate;
+  $('sfxSeed').value = q.seed;
+  $('sfxVolume').value = q.volume;
+  $('volumeValue').textContent = Number(q.volume).toFixed(2);
+  $('sfxPitch').value = q.pitch;
+  $('pitchValue').textContent = Number(q.pitch).toFixed(2) + '×';
   renderTimeline();
 }
 

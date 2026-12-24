@@ -15,10 +15,11 @@ async function api(path, opts = {}) {
   try {
     data = JSON.parse(text);
   } catch (e) {
-    // keep raw text
+    // keep raw text as data
   }
   if (!res.ok) {
-    throw new Error(d.error || ('HTTP ' + res.status));
+    const msg = typeof data === 'string' ? data : (data.error || 'HTTP ' + res.status);
+    throw new Error(msg);
   }
   return data;
 }

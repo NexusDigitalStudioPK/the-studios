@@ -1,6 +1,6 @@
-import { api, fileUrl, size, TOKEN } from './api.js';
+import { api } from './api.js';
 import { state } from './state.js';
-import { $, msg, esc, createProject, openProject, renderProject } from './ui.js';
+import { $, msg, createProject, openProject, renderProject } from './ui.js';
 import { addSfxLayer, saveLayer, deleteLayer, renderTimeline, setTime, play, stop, syncAudio, selectLayer } from './sfx.js';
 
 function init() {
@@ -57,6 +57,7 @@ function renderProjects() {
   });
 }
 
+// Wire UI events
 document.addEventListener('DOMContentLoaded', function () {
   ['vfx', 'sfx', 'three_d'].forEach(function (ws) {
     var btn = $('tab' + ws.toUpperCase());
@@ -73,27 +74,16 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   $('newBtn').onclick = function () {
-    $('modal').classList.remove('hidden');
-  };
-  $('cancel').onclick = function () {
-    $('modal').classList.add('hidden');
-  };
-  $('confirm').onclick = function () {
+    var name = prompt('Project name', 'New Game Event');
+    if (!name) return;
     createProject({
-      name: $('newName').value || 'New Game Event',
-      engine: $('newEngine').value,
-      qualityProfile: $('newQuality').value,
-      durationSeconds: Number($('newDuration').value),
-      fps: Number($('newFps').value),
-      template: $('template').value || undefined
+      name: name,
+      engine: 'roblox',
+      qualityProfile: 'game',
+      durationSeconds: 5,
+      fps: 24,
+      template: null
     });
-  };
-  $('createTemplateBtn').onclick = function () {
-    var t = $('template').value;
-    if (!t) { return msg('Choose a template first', true); }
-    $('modal').classList.remove('hidden');
-    $('newName').value = t.replace(/-/g, ' ');
-    $('confirm').onclick = function () { createProject(t); };
   };
   $('addSfxLayer').onclick = function () { addSfxLayer(); };
   $('renderBtn').onclick = renderProject;
