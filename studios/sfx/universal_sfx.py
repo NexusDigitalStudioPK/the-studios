@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Any
 
 from studios.mcp_stdio import output_root, safe_path, write_json
-from studios.media_policy import minimum_duration_seconds
 
 SCHEMA = "sculta.sfx/1"
 DEFAULT_RECIPE: dict[str, Any] = {
@@ -250,7 +249,6 @@ def export_recipe(
         raise ValueError("formats may contain only wav, ogg and json")
     if "json" not in formats:
         formats.append("json")  # Always preserve the portable recipe master.
-    required_duration = minimum_duration_seconds(recipe["sampleRate"])
     pcm, metadata = synthesize_recipe(recipe)
     out = safe_path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
