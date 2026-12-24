@@ -644,9 +644,11 @@ fn handle_tool_call_result(scene: &mut Scene, name: &str, args: &Value) -> Resul
                     scene.allow_fs_import = allow;
                     "OK scene reset".into()
                 }
-                _ => return Err(format!(
-                    "ERR: unknown tx action '{action}' (valid: checkpoint, rollback, undo, reset)"
-                )),
+                _ => {
+                    return Err(format!(
+                        "ERR: unknown tx action '{action}' (valid: checkpoint, rollback, undo, reset)"
+                    ))
+                }
             };
             Ok(ToolOk::text(msg))
         }
