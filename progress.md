@@ -24,7 +24,7 @@
 ## Verification still required
 
 - [ ] Run the full Windows/Linux Python test matrix.
-- [ ] Run Ruff and Black; fix verified project-wide failures without broad unrelated rewrites.
+- [x] Run Ruff and Black after safe fixes; both checks pass on the working branch.
 - [ ] Exercise the browser UI against a live local server: create project, add/edit/remove layers, import files, render, play audio, inspect results and export ZIP64.
 - [ ] Validate VFX atlas and audio outputs in Roblox Studio.
 - [ ] Verify 3D GLB exports in Blender and Roblox Studio.
