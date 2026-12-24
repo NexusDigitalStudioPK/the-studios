@@ -140,7 +140,7 @@ def _validate(script: dict[str, Any]):
         assets.append(p)
     for track, intervals in by_track.items():
         intervals.sort()
-        for previous, current in zip(intervals, intervals[1:]):
+        for previous, current in zip(intervals, intervals[1:], strict=False):
             if current[0] < previous[1] - 1e-6:
                 raise ValueError(f"overlapping exclusive timeline items on track {track!r}")
     return source, info, start, end, assets
@@ -449,7 +449,8 @@ def inspect_audio(file: str) -> dict[str, Any]:
             stamp = start / 8000
             if not hits or stamp - hits[-1] > 0.08:
                 hits.append(round(stamp, 3))
-    db = lambda x: 20 * math.log10(max(x, 1e-12))
+    def db(value: float) -> float:
+        return 20 * math.log10(max(value, 1e-12))
     return {
         "duration_seconds": info["duration"],
         "sample_rate": info["audio"].get("sample_rate"),
@@ -459,7 +460,7 @@ def inspect_audio(file: str) -> dict[str, Any]:
         "sample_peak_dbfs": db(peak),
         "rms_dbfs": db(rms),
         "clipping_detected": peak >= 0.999,
-        "silence_gaps": [{"start": float(a), "end": float(b)} for a, b in zip(starts, ends)],
+        "silence_gaps": [{"start": float(a), "end": float(b)} for a, b in zip(starts, ends, strict=False)],
         "transient_timestamps_seconds": hits[:200],
     }
 
