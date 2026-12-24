@@ -1,6 +1,9 @@
 name: Publish THE STUDIOS source ZIP
 
 on:
+  push:
+    branches:
+      - "quality/ui-rebuild-*"
   workflow_dispatch:
 
 permissions:
@@ -28,7 +31,11 @@ jobs:
           root = Path.cwd()
           destination = root / "dist" / "THE-STUDIOS-source.zip"
           destination.parent.mkdir(parents=True, exist_ok=True)
-          excluded = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules", "output", "dist"}
+          excluded = {
+              ".git", ".venv", "venv", "__pycache__", ".pytest_cache",
+              ".ruff_cache", ".mypy_cache", ".tox", "node_modules",
+              "target", "build", "output", "dist",
+          }
           with ZipFile(destination, "w", compression=ZIP_DEFLATED, compresslevel=9) as archive:
               for path in sorted(root.rglob("*")):
                   if not path.is_file() or any(part in excluded for part in path.relative_to(root).parts):
@@ -45,5 +52,5 @@ jobs:
             echo "Archive is already current."
             exit 0
           fi
-          git commit -m "chore: publish tested source archive [skip ci]"
+          git commit -m "chore: publish complete source archive [skip ci]"
           git push origin "HEAD:${{ github.ref_name }}"
