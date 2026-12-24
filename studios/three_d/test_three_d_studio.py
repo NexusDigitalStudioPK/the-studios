@@ -145,7 +145,7 @@ class ThreeDStudioTests(unittest.TestCase):
     def test_standalone_glb_has_valid_header(self):
         with tempfile.TemporaryDirectory() as temp:
             with patch("studios.three_d.three_d_studio._resolve_sculta_binary", return_value=None):
-                result = generate_model('units("m")\nbody = box(1, 1, 1)', temp)
+                generate_model('units("m")\nbody = box(1, 1, 1)', temp)
             glb_path = Path(temp, "asset.glb")
             data = glb_path.read_bytes()
             self.assertEqual(data[:4], b"glTF", "GLB magic number missing")
