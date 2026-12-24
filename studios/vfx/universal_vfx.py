@@ -159,7 +159,7 @@ def validate_recipe(source: dict[str, Any]) -> dict[str, Any]:
 
 
 def _sample_curve(points: list[dict[str, Any]], t: float) -> Any:
-    for left, right in zip(points, points[1:]):
+    for left, right in zip(points, points[1:], strict=False):
         if t <= right["time"]:
             u = (t - left["time"]) / (right["time"] - left["time"])
             a, b = left["value"], right["value"]
