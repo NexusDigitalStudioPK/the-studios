@@ -965,11 +965,11 @@ class EffectsPipeline:
             MAX_MIX_SECONDS,
             max(
                 project["timeline"]["durationSeconds"],
-                max(l["startSeconds"] + l["durationSeconds"] for l, _ in audio_entries),
+                max(layer["startSeconds"] + layer["durationSeconds"] for layer, _ in audio_entries),
             ),
         )
         sample_rate = max(
-            [int(l["params"].get("sample_rate", 48000)) for l, _ in audio_entries] + [48000]
+            [int(layer["params"].get("sample_rate", 48000)) for layer, _ in audio_entries] + [48000]
         )
         sample_rate = min(48000, max(8000, sample_rate))
         total_frames = int(duration * sample_rate)
@@ -1485,7 +1485,7 @@ class EffectsPipeline:
                 }
             )
         images = []
-        for index, item in enumerate(after.get("visual", [])):
+        for item in after.get("visual", []):
             old = old_by_layer.get(item.get("layerId"))
             if not old:
                 continue
