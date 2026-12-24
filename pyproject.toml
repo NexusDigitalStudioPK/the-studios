@@ -48,12 +48,12 @@ include = ["studios*", "scripts*", "skill-evals*", "skills*"]
 exclude = ["tests*", "tests.*", "__pycache__", "*.pyc", "output*", ".sculta-review*"]
 
 [tool.setuptools.package-data]
-studios = ["*.py", "*.json", "*.html", "*.md"]
-studios.effects_pipeline = ["ui/*"]
-studios.templates = ["*.json"]
-studios.three_d = ["*.md"]
-studios.sfx = ["*.md"]
-studios.vfx = ["*.md"]
+"studios" = ["*.py", "*.json", "*.html", "*.md"]
+"studios.effects_pipeline" = ["ui/*"]
+"studios.templates" = ["*.json"]
+"studios.three_d" = ["*.md"]
+"studios.sfx" = ["*.md"]
+"studios.vfx" = ["*.md"]
 
 [tool.ruff]
 line-length = 100
