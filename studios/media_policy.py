@@ -10,6 +10,7 @@ requires it. Roblox Studio uploads are limited to 20 MB per asset and
 7 minutes (420 seconds) of audio duration; check_roblox_compatibility()
 validates against those limits.
 """
+
 from __future__ import annotations
 
 import os
@@ -20,17 +21,53 @@ MIN_FINAL_MEDIA_BYTES = int(os.environ.get("SCULTA_EFFECTS_MIN_MEDIA_BYTES", "0"
 IS_DEV_MODE = os.environ.get("SCULTA_STUDIOS_DEV_MODE", "0") == "1"
 
 # Roblox Studio upload limits (https://create.roblox.com/docs)
-ROBLOX_MAX_AUDIO_BYTES = 20_000_000      # 20 MB per audio asset
-ROBLOX_MAX_AUDIO_SECONDS = 420.0         # 7 minutes = 420 seconds
-ROBLOX_MAX_IMAGE_BYTES = 20_000_000      # 20 MB per image/decal
+ROBLOX_MAX_AUDIO_BYTES = 20_000_000  # 20 MB per audio asset
+ROBLOX_MAX_AUDIO_SECONDS = 420.0  # 7 minutes = 420 seconds
+ROBLOX_MAX_IMAGE_BYTES = 20_000_000  # 20 MB per image/decal
 
 FINAL_MEDIA_EXTENSIONS = {
-    ".png", ".apng", ".tga", ".bmp", ".gif", ".jpg", ".jpeg", ".webp",
-    ".tif", ".tiff", ".exr", ".mp4", ".mov", ".webm", ".avi", ".mkv",
-    ".wav", ".wave", ".ogg", ".flac", ".mp3", ".aif", ".aiff", ".m4a",
-    ".blend", ".fbx", ".obj", ".glb", ".gltf", ".abc", ".usd", ".usda",
-    ".usdc", ".vdb", ".stl", ".step", ".stp", ".3mf", ".rbxm", ".rbxl",
-    ".svg", ".sculta",
+    ".png",
+    ".apng",
+    ".tga",
+    ".bmp",
+    ".gif",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".tif",
+    ".tiff",
+    ".exr",
+    ".mp4",
+    ".mov",
+    ".webm",
+    ".avi",
+    ".mkv",
+    ".wav",
+    ".wave",
+    ".ogg",
+    ".flac",
+    ".mp3",
+    ".aif",
+    ".aiff",
+    ".m4a",
+    ".blend",
+    ".fbx",
+    ".obj",
+    ".glb",
+    ".gltf",
+    ".abc",
+    ".usd",
+    ".usda",
+    ".usdc",
+    ".vdb",
+    ".stl",
+    ".step",
+    ".stp",
+    ".3mf",
+    ".rbxm",
+    ".rbxl",
+    ".svg",
+    ".sculta",
 }
 
 
@@ -46,10 +83,14 @@ def is_preview_or_metadata(path: str | Path) -> bool:
 
 def is_final_media(path: str | Path) -> bool:
     candidate = Path(path)
-    return candidate.suffix.lower() in FINAL_MEDIA_EXTENSIONS and not is_preview_or_metadata(candidate)
+    return candidate.suffix.lower() in FINAL_MEDIA_EXTENSIONS and not is_preview_or_metadata(
+        candidate
+    )
 
 
-def minimum_duration_seconds(sample_rate: int, channels: int = 1, bytes_per_sample: int = 2) -> float:
+def minimum_duration_seconds(
+    sample_rate: int, channels: int = 1, bytes_per_sample: int = 2
+) -> float:
     """Minimum uncompressed PCM duration needed to meet the per-file byte floor.
 
     Returns 0 when no floor is configured (the default).
@@ -62,7 +103,9 @@ def minimum_duration_seconds(sample_rate: int, channels: int = 1, bytes_per_samp
     return minimum / (sample_rate * channels * bytes_per_sample)
 
 
-def validate_final_media(path: str | Path, role: str = "generated media", minimum_bytes: int | None = None) -> dict[str, int | str]:
+def validate_final_media(
+    path: str | Path, role: str = "generated media", minimum_bytes: int | None = None
+) -> dict[str, int | str]:
     candidate = Path(path)
     if not candidate.is_file():
         raise ValueError(f"{role} output does not exist: {candidate}")
@@ -82,7 +125,9 @@ def validate_final_media(path: str | Path, role: str = "generated media", minimu
     return {"bytes": size, "minimumBytes": minimum, "status": "pass"}
 
 
-def check_roblox_compatibility(path: str | Path, role: str = "generated media") -> dict[str, bool | str | int | float]:
+def check_roblox_compatibility(
+    path: str | Path, role: str = "generated media"
+) -> dict[str, bool | str | int | float]:
     """Check a generated file against Roblox Studio upload limits.
 
     Returns a dict with roblox_compatible, max_bytes, max_seconds,
@@ -101,6 +146,7 @@ def check_roblox_compatibility(path: str | Path, role: str = "generated media") 
     if suffix in {".wav", ".wave", ".ogg", ".mp3", ".flac", ".aif", ".aiff", ".m4a"}:
         # Audio: check both byte and duration limits
         import wave
+
         try:
             with wave.open(str(candidate), "rb") as wav:
                 frames = wav.getnframes()
@@ -109,11 +155,17 @@ def check_roblox_compatibility(path: str | Path, role: str = "generated media") 
         except (OSError, EOFError, wave.Error):
             duration = 0.0
         if size > ROBLOX_MAX_AUDIO_BYTES:
-            errors.append(f"audio exceeds Roblox 20 MB upload limit ({size:,} bytes > {ROBLOX_MAX_AUDIO_BYTES:,} bytes)")
+            errors.append(
+                f"audio exceeds Roblox 20 MB upload limit ({size:,} bytes > {ROBLOX_MAX_AUDIO_BYTES:,} bytes)"
+            )
         if duration > ROBLOX_MAX_AUDIO_SECONDS:
-            errors.append(f"audio exceeds Roblox 7 minute limit ({duration:.1f}s > {ROBLOX_MAX_AUDIO_SECONDS:.0f}s)")
+            errors.append(
+                f"audio exceeds Roblox 7 minute limit ({duration:.1f}s > {ROBLOX_MAX_AUDIO_SECONDS:.0f}s)"
+            )
         if duration > 0 and duration < 0.1:
-            warnings.append(f"audio is very short ({duration:.3f}s); may be rejected by some importers")
+            warnings.append(
+                f"audio is very short ({duration:.3f}s); may be rejected by some importers"
+            )
         return {
             "roblox_compatible": len(errors) == 0,
             "max_bytes": ROBLOX_MAX_AUDIO_BYTES,
@@ -127,7 +179,9 @@ def check_roblox_compatibility(path: str | Path, role: str = "generated media") 
     if suffix in {".png", ".jpg", ".jpeg", ".webp", ".tga", ".bmp", ".gif"}:
         # Image/decal: check byte limit only
         if size > ROBLOX_MAX_IMAGE_BYTES:
-            errors.append(f"image exceeds Roblox 20 MB upload limit ({size:,} bytes > {ROBLOX_MAX_IMAGE_BYTES:,} bytes)")
+            errors.append(
+                f"image exceeds Roblox 20 MB upload limit ({size:,} bytes > {ROBLOX_MAX_IMAGE_BYTES:,} bytes)"
+            )
         return {
             "roblox_compatible": len(errors) == 0,
             "max_bytes": ROBLOX_MAX_IMAGE_BYTES,
@@ -138,7 +192,9 @@ def check_roblox_compatibility(path: str | Path, role: str = "generated media") 
 
     # Generic file: check byte limit only
     if size > ROBLOX_MAX_AUDIO_BYTES:
-        errors.append(f"file exceeds Roblox 20 MB upload limit ({size:,} bytes > {ROBLOX_MAX_AUDIO_BYTES:,} bytes)")
+        errors.append(
+            f"file exceeds Roblox 20 MB upload limit ({size:,} bytes > {ROBLOX_MAX_AUDIO_BYTES:,} bytes)"
+        )
     return {
         "roblox_compatible": len(errors) == 0,
         "max_bytes": ROBLOX_MAX_AUDIO_BYTES,

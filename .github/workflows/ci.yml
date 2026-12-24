@@ -24,13 +24,13 @@ jobs:
         python-version: ["3.10", "3.12", "3.13"]
         os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install in development mode
         run: pip install -e .
-      - name: Run studio and pipeline tests
+      - name: Run studio, pipeline and browser UI contract tests
         run: python -m unittest discover -s studios -t . -p "test_*.py" -v
       - name: Validate skill structure
         run: python scripts/validate_skills.py
@@ -41,8 +41,8 @@ jobs:
     name: Lint and type checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.12"
       - name: Install linting tools
@@ -51,3 +51,14 @@ jobs:
         run: ruff check studios scripts
       - name: Run black check
         run: black --check studios scripts
+
+  rust-engine:
+    name: Rust Sculta engine tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
+      - name: Test the complete Sculta workspace
+        run: cargo test --locked --workspace

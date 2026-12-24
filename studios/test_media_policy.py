@@ -1,6 +1,3 @@
-import io
-import math
-import os
 import struct
 import tempfile
 import unittest
@@ -53,8 +50,7 @@ class MediaPolicyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "ok.wav"
             path.write_bytes(b"x" * 100)
-            result = media_policy.validate_final_media(path, "test audio",
-                                                       minimum_bytes=1)
+            result = media_policy.validate_final_media(path, "test audio", minimum_bytes=1)
             self.assertEqual(result["status"], "pass")
 
     def test_dev_mode_passes_undersized_file(self):
@@ -62,8 +58,7 @@ class MediaPolicyTests(unittest.TestCase):
             path = Path(temp) / "small.wav"
             path.write_bytes(b"x" * 100)
             with patch.object(media_policy, "IS_DEV_MODE", True):
-                result = media_policy.validate_final_media(path, "test audio",
-                                                           minimum_bytes=1)
+                result = media_policy.validate_final_media(path, "test audio", minimum_bytes=1)
             self.assertEqual(result["status"], "pass")
 
     def _make_wav(self, path, duration_seconds, sample_rate=44100):

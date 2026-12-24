@@ -1,16 +1,33 @@
 """Dispatch Sculta studio MCPs, CLIs and the combined human/agent Effects pipeline."""
+
 from __future__ import annotations
+
 import argparse
 import sys
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Sculta portable VFX, SFX, 3D and Effects pipeline studios.")
-    parser.add_argument("studio", choices=("vfx", "sfx", "3d", "creative", "effects",
-                        "effects-mcp", "vfx-mcp", "sfx-mcp", "studio", "browser",
-                        "templates", "catalog"),
-                        help="Studio or tool to run")
+        description="Sculta portable VFX, SFX, 3D and Effects pipeline studios."
+    )
+    parser.add_argument(
+        "studio",
+        choices=(
+            "vfx",
+            "sfx",
+            "3d",
+            "creative",
+            "effects",
+            "effects-mcp",
+            "vfx-mcp",
+            "sfx-mcp",
+            "studio",
+            "browser",
+            "templates",
+            "catalog",
+        ),
+        help="Studio or tool to run",
+    )
     args, remaining = parser.parse_known_args()
     sys.argv = [sys.argv[0], *remaining]
 

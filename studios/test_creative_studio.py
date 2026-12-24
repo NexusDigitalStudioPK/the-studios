@@ -1,5 +1,4 @@
 import json
-import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,12 +14,32 @@ class CreativeStudioTests(unittest.TestCase):
             "event_id": "test-event",
             "engine": "generic",
             "geometry": {"code": 'units("m")\nbody = box(1, 2, 3)'},
-            "event": {"trigger": "test", "onsetSeconds": 0.0,
-                      "cooldownSeconds": 1.0, "eventClass": "one-shot"},
-            "vfx": [{"name": "blast", "preset": "explosion", "frames": 4,
-                     "resolution": 32, "columns": 2, "fps": 8, "seed": 7}],
-            "sfx": [{"name": "hit", "preset": "impact", "duration": sfx_duration,
-                     "sample_rate": 44100, "seed": 7}],
+            "event": {
+                "trigger": "test",
+                "onsetSeconds": 0.0,
+                "cooldownSeconds": 1.0,
+                "eventClass": "one-shot",
+            },
+            "vfx": [
+                {
+                    "name": "blast",
+                    "preset": "explosion",
+                    "frames": 4,
+                    "resolution": 32,
+                    "columns": 2,
+                    "fps": 8,
+                    "seed": 7,
+                }
+            ],
+            "sfx": [
+                {
+                    "name": "hit",
+                    "preset": "impact",
+                    "duration": sfx_duration,
+                    "sample_rate": 44100,
+                    "seed": 7,
+                }
+            ],
         }
 
     def test_short_sfx_preflight_succeeds_without_floor(self):
@@ -34,6 +53,7 @@ class CreativeStudioTests(unittest.TestCase):
     def test_dev_mode_builds_short_sfx_package(self):
         """With SCULTA_STUDIOS_DEV_MODE=1, short SFX packages succeed."""
         from studios import media_policy
+
         with patch.object(media_policy, "IS_DEV_MODE", True):
             with tempfile.TemporaryDirectory() as temp:
                 result = build_project(self._brief(sfx_duration=0.32), temp)

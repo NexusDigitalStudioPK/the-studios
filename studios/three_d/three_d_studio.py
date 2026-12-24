@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Sculta 3D Studio: strict geometry generation and verified asset receipts."""
+
 from __future__ import annotations
 
 import argparse
@@ -11,9 +12,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from ..media_policy import validate_final_media
 from .glb_inspector import inspect_glb
 from .standalone_geometry import generate_primitive, write_glb
-from ..media_policy import validate_final_media
 
 MAX_SOURCE_CHARS = 1_000_000
 
@@ -43,8 +44,11 @@ def _receipt(path: Path, root: Path) -> dict[str, Any]:
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
-    return {"path": path.relative_to(root).as_posix(), "bytes": path.stat().st_size,
-            "sha256": digest.hexdigest()}
+    return {
+        "path": path.relative_to(root).as_posix(),
+        "bytes": path.stat().st_size,
+        "sha256": digest.hexdigest(),
+    }
 
 
 def generate_model(
@@ -75,13 +79,27 @@ def generate_model(
     }
     if binary:
         command = [
-            binary, "eval", "--strict", "--critique", "--scene",
-            "--out", "asset.glb", "--render", "preview.png", "--draw", "blueprint.svg",
+            binary,
+            "eval",
+            "--strict",
+            "--critique",
+            "--scene",
+            "--out",
+            "asset.glb",
+            "--render",
+            "preview.png",
+            "--draw",
+            "blueprint.svg",
         ]
         try:
             completed = subprocess.run(
-                command, input=source_code.strip() + "\n", text=True,
-                cwd=root, capture_output=True, check=False, timeout=timeout,
+                command,
+                input=source_code.strip() + "\n",
+                text=True,
+                cwd=root,
+                capture_output=True,
+                check=False,
+                timeout=timeout,
             )
             result["returncode"] = completed.returncode
             result["stdout"] = completed.stdout[-12000:]
@@ -93,16 +111,22 @@ def generate_model(
                     if filename == "asset.glb":
                         if path.is_file() and path.stat().st_size:
                             try:
-                                validate_final_media(path, "Sculta 3D GLB deliverable", minimum_bytes=1)
+                                validate_final_media(
+                                    path, "Sculta 3D GLB deliverable", minimum_bytes=1
+                                )
                             except ValueError:
                                 path.unlink(missing_ok=True)
                                 result["status"] = "incomplete"
-                                result["warning"] = "Generated GLB did not meet the final-media floor and was removed."
+                                result["warning"] = (
+                                    "Generated GLB did not meet the final-media floor and was removed."
+                                )
                                 continue
                             result["outputs"].append(_receipt(path, root))
                         else:
                             result["status"] = "incomplete"
-                            result["warning"] = "Sculta exited successfully but did not write a non-empty asset.glb."
+                            result["warning"] = (
+                                "Sculta exited successfully but did not write a non-empty asset.glb."
+                            )
                     elif path.is_file() and path.stat().st_size:
                         result["outputs"].append(_receipt(path, root))
                 glb_path = root / "asset.glb"
@@ -112,7 +136,9 @@ def generate_model(
                     if validation["status"] != "valid":
                         if result["status"] == "generated":
                             result["status"] = "incomplete"
-                        result["warning"] = "GLB structural inspection failed; the artifact was retained for debugging."
+                        result["warning"] = (
+                            "GLB structural inspection failed; the artifact was retained for debugging."
+                        )
             else:
                 result["status"] = "failed"
         except subprocess.TimeoutExpired as error:
@@ -137,8 +163,9 @@ def generate_model(
         elif "box(" in lowered:
             kind = "box"
         try:
-            positions, indices = generate_primitive(kind, size=size, radius=radius,
-                                                    height=height, segments=segments)
+            positions, indices = generate_primitive(
+                kind, size=size, radius=radius, height=height, segments=segments
+            )
             glb_path = root / "asset.glb"
             write_glb(glb_path, positions, indices)
             # Standalone fallback output is a development placeholder, not
@@ -170,7 +197,9 @@ def generate_model(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Sculta 3D Studio: create and verify geometry assets.")
+    parser = argparse.ArgumentParser(
+        description="Sculta 3D Studio: create and verify geometry assets."
+    )
     parser.add_argument("generate", nargs="?", default="generate")
     parser.add_argument("--script", required=True, help="Path to a Sculta-Pipe source script")
     parser.add_argument("--output-dir", default="output/3d")

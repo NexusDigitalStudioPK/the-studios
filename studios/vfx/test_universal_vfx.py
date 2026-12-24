@@ -4,7 +4,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from studios.vfx.universal_vfx import DEFAULT_RECIPE, export_recipe, inspect_png, inspect_recipe, validate_recipe
+from studios.vfx.universal_vfx import (
+    DEFAULT_RECIPE,
+    export_recipe,
+    inspect_png,
+    inspect_recipe,
+    validate_recipe,
+)
 
 
 class UniversalVfxTests(unittest.TestCase):
@@ -29,7 +35,10 @@ class UniversalVfxTests(unittest.TestCase):
         preview = inspect_png(result["paths"]["preview4View"])
         self.assertEqual((preview["width"], preview["height"]), (192, 192))
         self.assertTrue(preview["hasAlpha"])
-        self.assertEqual(json.loads(Path(self.temp.name, result["paths"]["manifest"]).read_text())["schema"], "sculta.vfx/1")
+        self.assertEqual(
+            json.loads(Path(self.temp.name, result["paths"]["manifest"]).read_text())["schema"],
+            "sculta.vfx/1",
+        )
 
     def test_curve_times_must_be_monotonic(self):
         bad = json.loads(json.dumps(DEFAULT_RECIPE))

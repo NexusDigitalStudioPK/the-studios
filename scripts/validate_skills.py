@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic structural checks for the Sculta Agent Skills library."""
+
 from __future__ import annotations
 
 import argparse
@@ -55,7 +56,9 @@ def main() -> int:
             if not NAME_RE.fullmatch(expected):
                 errors.append(f"{path}: directory name must be lowercase kebab-case")
             if name != expected:
-                errors.append(f"{path}: frontmatter name {name!r} must match directory {expected!r}")
+                errors.append(
+                    f"{path}: frontmatter name {name!r} must match directory {expected!r}"
+                )
             if not description:
                 errors.append(f"{path}: description is required")
             if len(description) > 1024:
@@ -68,10 +71,14 @@ def main() -> int:
                 resolved = (path.parent / target.split("#", 1)[0]).resolve()
                 if not resolved.exists():
                     errors.append(f"{path}: broken local link {target!r}")
-            for target in re.findall(r"`((?:docs|studios|integrations|skills|scripts|contribute)/[^ `]+)`", text):
+            for target in re.findall(
+                r"`((?:docs|studios|integrations|skills|scripts|contribute)/[^ `]+)`", text
+            ):
                 if not (ROOT / target.rstrip(".,;:")).exists():
                     warnings.append(f"{path}: referenced repo path not found: {target}")
-            checked.append({"skill": expected, "lines": len(lines), "description_chars": len(description)})
+            checked.append(
+                {"skill": expected, "lines": len(lines), "description_chars": len(description)}
+            )
 
     if EVALS.exists():
         try:
@@ -102,7 +109,9 @@ def main() -> int:
                     errors.append(f"routing eval prompt must be non-empty: {case.get('id')}")
             for skill, counts in coverage.items():
                 if counts["positive"] < 2 or counts["negative"] < 2:
-                    errors.append(f"{skill}: needs at least 2 positive and 2 negative routing cases; found {counts}")
+                    errors.append(
+                        f"{skill}: needs at least 2 positive and 2 negative routing cases; found {counts}"
+                    )
             if not cases:
                 errors.append("routing eval suite must contain at least one case")
         except (json.JSONDecodeError, OSError) as exc:
@@ -110,12 +119,21 @@ def main() -> int:
     else:
         errors.append("skill-evals/routing-cases.json is missing")
 
-    result = {"ok": not errors, "skills_checked": len(checked), "routing_cases": len(data.get("cases", [])) if EVALS.exists() and "data" in locals() else 0, "checked": checked, "warnings": warnings, "errors": errors}
+    result = {
+        "ok": not errors,
+        "skills_checked": len(checked),
+        "routing_cases": len(data.get("cases", [])) if EVALS.exists() and "data" in locals() else 0,
+        "checked": checked,
+        "warnings": warnings,
+        "errors": errors,
+    }
     if args.json:
         print(json.dumps(result, indent=2))
     else:
         print(f"Sculta skill validation: {'PASS' if result['ok'] else 'FAIL'}")
-        print(f"Skills checked: {result['skills_checked']}; routing fixtures: {result['routing_cases']}")
+        print(
+            f"Skills checked: {result['skills_checked']}; routing fixtures: {result['routing_cases']}"
+        )
         for item in warnings:
             print(f"WARNING: {item}")
         for item in errors:

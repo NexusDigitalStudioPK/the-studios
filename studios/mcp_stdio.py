@@ -4,6 +4,7 @@
 Supports the 2026-07-28 discovery protocol and the legacy 2025-11-25
 initialize handshake. Stdout is reserved for newline-delimited JSON-RPC.
 """
+
 from __future__ import annotations
 
 import copy
@@ -38,7 +39,9 @@ def safe_path(value: str | Path, *, must_exist: bool = False) -> Path:
     try:
         resolved.relative_to(root)
     except ValueError as exc:
-        raise ValueError("path must stay inside the configured Sculta studios output directory") from exc
+        raise ValueError(
+            "path must stay inside the configured Sculta studios output directory"
+        ) from exc
     return resolved
 
 
@@ -62,7 +65,9 @@ class ProjectStore:
 
     def get(self, project_id: str) -> dict[str, Any]:
         if not project_id or project_id not in self._projects:
-            raise ValueError("unknown project_id; call eval first or tx(action='reset') to create a new project")
+            raise ValueError(
+                "unknown project_id; call eval first or tx(action='reset') to create a new project"
+            )
         return self._projects[project_id]
 
     def set_recipe(self, project_id: str | None, recipe: dict[str, Any]) -> str:
@@ -80,8 +85,9 @@ class ProjectStore:
             raise ValueError("project has no evaluated recipe; call eval first")
         return copy.deepcopy(recipe)
 
-    def tx(self, action: str, project_id: str | None = None,
-           checkpoint_id: str | None = None) -> dict[str, Any]:
+    def tx(
+        self, action: str, project_id: str | None = None, checkpoint_id: str | None = None
+    ) -> dict[str, Any]:
         if action == "reset" and project_id is None:
             new_id = self.create()
             return {"action": "reset", "project_id": new_id, "checkpoints": 0}
@@ -94,8 +100,12 @@ class ProjectStore:
                 raise ValueError("evaluate a recipe before creating a checkpoint")
             handle = secrets.token_urlsafe(10)
             snapshots[handle] = copy.deepcopy(project["recipe"])
-            return {"action": action, "project_id": project_id,
-                    "checkpoint_id": handle, "checkpoints": len(snapshots)}
+            return {
+                "action": action,
+                "project_id": project_id,
+                "checkpoint_id": handle,
+                "checkpoints": len(snapshots),
+            }
         if action == "rollback":
             if not checkpoint_id or checkpoint_id not in snapshots:
                 raise ValueError("checkpoint_id is missing or unknown")
@@ -103,8 +113,12 @@ class ProjectStore:
             for key in list(snapshots):
                 if key != checkpoint_id:
                     del snapshots[key]
-            return {"action": action, "project_id": project_id,
-                    "checkpoint_id": checkpoint_id, "restored": True}
+            return {
+                "action": action,
+                "project_id": project_id,
+                "checkpoint_id": checkpoint_id,
+                "restored": True,
+            }
         if action == "commit":
             if checkpoint_id:
                 if checkpoint_id not in snapshots:
@@ -112,25 +126,31 @@ class ProjectStore:
                 del snapshots[checkpoint_id]
             else:
                 snapshots.clear()
-            return {"action": action, "project_id": project_id,
-                    "checkpoints": len(snapshots), "committed": True}
+            return {
+                "action": action,
+                "project_id": project_id,
+                "checkpoints": len(snapshots),
+                "committed": True,
+            }
         if action == "reset":
             self._projects[project_id] = {"recipe": None, "checkpoints": {}}
             return {"action": action, "project_id": project_id, "checkpoints": 0}
         raise ValueError("action must be checkpoint, rollback, commit or reset")
 
 
-def _jsonrpc_error(request_id: Any, code: int, message: str,
-                    data: Any = None) -> dict[str, Any]:
+def _jsonrpc_error(request_id: Any, code: int, message: str, data: Any = None) -> dict[str, Any]:
     error: dict[str, Any] = {"code": code, "message": message}
     if data is not None:
         error["data"] = data
     return {"jsonrpc": "2.0", "id": request_id, "error": error}
 
 
-def run_stdio(server_name: str, tools: list[dict[str, Any]],
-              handler: Callable[[str, dict[str, Any]], dict[str, Any]],
-              instructions: str) -> None:
+def run_stdio(
+    server_name: str,
+    tools: list[dict[str, Any]],
+    handler: Callable[[str, dict[str, Any]], dict[str, Any]],
+    instructions: str,
+) -> None:
     """Serve MCP over stdio; each input line is one JSON-RPC message."""
     server_info = {"name": server_name, "version": SERVER_VERSION}
 
@@ -155,7 +175,11 @@ def run_stdio(server_name: str, tools: list[dict[str, Any]],
         request_id: Any = None
         try:
             request = json.loads(line)
-            if not isinstance(request, dict) or request.get("jsonrpc") != "2.0" or "method" not in request:
+            if (
+                not isinstance(request, dict)
+                or request.get("jsonrpc") != "2.0"
+                or "method" not in request
+            ):
                 emit(_jsonrpc_error(None, -32600, "Invalid JSON-RPC request"))
                 continue
             request_id = request.get("id")
@@ -171,24 +195,36 @@ def run_stdio(server_name: str, tools: list[dict[str, Any]],
             if method in {"notifications/initialized", "notifications/cancelled"}:
                 continue
             if method == "server/discover":
-                response = success(request_id, {
-                    "supportedVersions": ["2026-07-28"],
-                    "capabilities": {"tools": {}, "resources": {}},
-                    "instructions": instructions,
-                    "ttlMs": 60000,
-                    "cacheScope": "public",
-                }, True)
+                response = success(
+                    request_id,
+                    {
+                        "supportedVersions": ["2026-07-28"],
+                        "capabilities": {"tools": {}, "resources": {}},
+                        "instructions": instructions,
+                        "ttlMs": 60000,
+                        "cacheScope": "public",
+                    },
+                    True,
+                )
             elif version is not None and version not in SUPPORTED_VERSIONS:
-                response = _jsonrpc_error(request_id, -32600, "Unsupported protocol version",
-                                          {"supported": list(SUPPORTED_VERSIONS)})
+                response = _jsonrpc_error(
+                    request_id,
+                    -32600,
+                    "Unsupported protocol version",
+                    {"supported": list(SUPPORTED_VERSIONS)},
+                )
             elif method == "initialize":
                 # The legacy lifecycle is pinned to the last handshake-based version.
-                response = success(request_id, {
-                    "protocolVersion": "2025-11-25",
-                    "capabilities": {"tools": {"listChanged": False}},
-                    "serverInfo": server_info,
-                    "instructions": instructions,
-                }, False)
+                response = success(
+                    request_id,
+                    {
+                        "protocolVersion": "2025-11-25",
+                        "capabilities": {"tools": {"listChanged": False}},
+                        "serverInfo": server_info,
+                        "instructions": instructions,
+                    },
+                    False,
+                )
             elif method == "tools/list":
                 body: dict[str, Any] = {"tools": tools}
                 if modern:
@@ -197,25 +233,48 @@ def run_stdio(server_name: str, tools: list[dict[str, Any]],
             elif method == "tools/call":
                 name, arguments = params.get("name"), params.get("arguments") or {}
                 if not isinstance(name, str) or not isinstance(arguments, dict):
-                    response = _jsonrpc_error(request_id, -32602, "tools/call requires name and object arguments")
+                    response = _jsonrpc_error(
+                        request_id, -32602, "tools/call requires name and object arguments"
+                    )
                 else:
                     try:
                         value = handler(name, arguments)
-                        response = success(request_id, {
-                            "content": [{"type": "text", "text": json.dumps(value, ensure_ascii=False, separators=(",", ":"))}],
-                            "structuredContent": value,
-                            "isError": False,
-                        }, modern)
+                        response = success(
+                            request_id,
+                            {
+                                "content": [
+                                    {
+                                        "type": "text",
+                                        "text": json.dumps(
+                                            value, ensure_ascii=False, separators=(",", ":")
+                                        ),
+                                    }
+                                ],
+                                "structuredContent": value,
+                                "isError": False,
+                            },
+                            modern,
+                        )
                     except (ValueError, TypeError, KeyError) as exc:
-                        response = success(request_id, {
-                            "content": [{"type": "text", "text": str(exc)}],
-                            "isError": True,
-                        }, modern)
+                        response = success(
+                            request_id,
+                            {
+                                "content": [{"type": "text", "text": str(exc)}],
+                                "isError": True,
+                            },
+                            modern,
+                        )
                     except Exception as exc:
-                        response = success(request_id, {
-                            "content": [{"type": "text", "text": "internal error: " + str(exc)}],
-                            "isError": True,
-                        }, modern)
+                        response = success(
+                            request_id,
+                            {
+                                "content": [
+                                    {"type": "text", "text": "internal error: " + str(exc)}
+                                ],
+                                "isError": True,
+                            },
+                            modern,
+                        )
             elif method == "ping" and not modern:
                 response = success(request_id, {}, False)
             else:
