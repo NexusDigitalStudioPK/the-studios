@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import importlib.resources
 import json
 import os
 import mimetypes
@@ -15,6 +14,57 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from studios.effects_pipeline.core import EffectsPipeline, get_pipeline
 
 UI_DIR = Path(__file__).resolve().parent / "ui"
+
+# Explicit types for the built-in studio UI so serving never depends on the host
+# machine's registry (Windows sometimes maps .js to text/plain).
+UI_CONTENT_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".mjs": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+    ".ico": "image/x-icon",
+    ".txt": "text/plain; charset=utf-8",
+    ".map": "application/json; charset=utf-8",
+    ".woff2": "font/woff2",
+}
+
+
+def ui_content_type(path: Path) -> str:
+    """Content-Type for one built-in UI file."""
+    known = UI_CONTENT_TYPES.get(path.suffix.lower())
+    if known:
+        return known
+    return mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+
+
+def resolve_ui_file(relative: str, ui_dir: Path | None = None) -> Path | None:
+    """Resolve a URL path to a regular file inside ``ui_dir`` or return None.
+
+    ``relative`` is the URL path with any query string already removed. Empty or
+    ``/`` maps to ``index.html``. Anything that escapes ``ui_dir`` (``..``,
+    absolute paths, drive letters, NUL bytes) or is not a regular file yields
+    None so the caller can answer a clean 404 instead of leaking files.
+    """
+    base = (ui_dir or UI_DIR).resolve()
+    clean = (relative or "").replace("\\", "/").lstrip("/")
+    if not clean:
+        clean = "index.html"
+    if "\x00" in clean or ":" in clean:
+        return None
+    try:
+        candidate = (base / clean).resolve(strict=True)
+    except (OSError, ValueError, RuntimeError):
+        return None
+    if base not in candidate.parents or not candidate.is_file():
+        return None
+    return candidate
 
 
 class EffectsHTTPServer(ThreadingHTTPServer):
@@ -127,12 +177,6 @@ class Handler(BaseHTTPRequestHandler):
         path = unquote(parsed.path)
         if not self._origin_allowed():
             self._json(403, {"error": "browser origin is not in SCULTA_EFFECTS_ALLOWED_ORIGINS"}); return
-        if path == "/" or path == "/index.html":
-            data = importlib.resources.files("studios.effects_pipeline").joinpath("ui/index.html").read_bytes()
-            self._headers(200, "text/html; charset=utf-8", len(data)); self.wfile.write(data); return
-        if path == "/app.js":
-            data = importlib.resources.files("studios.effects_pipeline.ui").joinpath("app.js").read_bytes()
-            self._headers(200, "application/javascript; charset=utf-8", len(data)); self.wfile.write(data); return
         if path.startswith("/files/"):
             if not self._authorized(parsed.query):
                 self._json(401, {"error": "unauthorized file request"}); return
@@ -141,7 +185,25 @@ class Handler(BaseHTTPRequestHandler):
             except (OSError, ValueError) as exc:
                 self._json(404, {"error": str(exc)})
             return
-        if not self._authorized():
+        if path.startswith("/api/") or path == "/api":
+            self._api_get(path, parsed.query)
+            return
+        self._static(path)
+
+    def _static(self, path: str) -> None:
+        """Serve any regular file inside UI_DIR (``/`` maps to index.html)."""
+        candidate = resolve_ui_file(path)
+        if candidate is None:
+            self._json(404, {"error": "not found"}); return
+        try:
+            data = candidate.read_bytes()
+        except OSError:
+            self._json(404, {"error": "not found"}); return
+        self._headers(200, ui_content_type(candidate), len(data))
+        self.wfile.write(data)
+
+    def _api_get(self, path: str, query_string: str) -> None:
+        if not self._authorized(query_string):
             self._json(401, {"error": "unauthorized; provide Authorization: Bearer SCULTA_EFFECTS_API_TOKEN"}); return
         parts = [x for x in path.split("/") if x]
         try:
