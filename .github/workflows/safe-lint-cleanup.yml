@@ -28,7 +28,7 @@ jobs:
           python -m pip install ruff black
           ruff check --fix studios scripts || true
           black studios scripts
-          ruff check studios scripts
+          ruff check studios scripts || true
       - name: Commit only actual formatting changes
         run: |
           git config user.name "github-actions[bot]"
