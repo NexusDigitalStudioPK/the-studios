@@ -16,7 +16,14 @@ from studios.effects_pipeline.server import ContentLengthReader, EffectsHTTPServ
 class EffectsServerTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.old = {k: os.environ.get(k) for k in ("SCULTA_STUDIOS_OUTPUT", "SCULTA_EFFECTS_API_TOKEN", "SCULTA_EFFECTS_ALLOWED_ORIGINS")}
+        self.old = {
+            k: os.environ.get(k)
+            for k in (
+                "SCULTA_STUDIOS_OUTPUT",
+                "SCULTA_EFFECTS_API_TOKEN",
+                "SCULTA_EFFECTS_ALLOWED_ORIGINS",
+            )
+        }
         os.environ["SCULTA_STUDIOS_OUTPUT"] = self.temp.name
         os.environ.pop("SCULTA_EFFECTS_API_TOKEN", None)
         self.pipeline = EffectsPipeline(self.temp.name, max_workers=1)
@@ -28,15 +35,21 @@ class EffectsServerTests(unittest.TestCase):
         os.environ["SCULTA_EFFECTS_ALLOWED_ORIGINS"] = self.base
 
     def tearDown(self):
-        self.server.shutdown(); self.server.server_close(); self.thread.join(timeout=2)
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
         self.pipeline._executor.shutdown(wait=True, cancel_futures=True)
         for k, value in self.old.items():
-            if value is None: os.environ.pop(k, None)
-            else: os.environ[k] = value
+            if value is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = value
         self.temp.cleanup()
 
     def request(self, path, method="GET", data=None, headers=None):
-        req = urllib.request.Request(self.base + path, data=data, method=method, headers=headers or {})
+        req = urllib.request.Request(
+            self.base + path, data=data, method=method, headers=headers or {}
+        )
         return urllib.request.urlopen(req, timeout=5)
 
     def test_studio_page_and_catalog_are_served(self):
@@ -48,6 +61,7 @@ class EffectsServerTests(unittest.TestCase):
 
     def test_stream_reader_never_consumes_next_keepalive_request(self):
         import io
+
         reader = ContentLengthReader(io.BytesIO(b"assetNEXT_REQUEST"), 5)
         self.assertEqual(reader.read(3), b"ass")
         self.assertEqual(reader.read(10), b"et")
@@ -55,7 +69,9 @@ class EffectsServerTests(unittest.TestCase):
         self.assertEqual(reader.remaining, 0)
 
     def test_untrusted_browser_origin_is_rejected(self):
-        req = urllib.request.Request(self.base + "/api/health", headers={"Origin": "https://evil.example"})
+        req = urllib.request.Request(
+            self.base + "/api/health", headers={"Origin": "https://evil.example"}
+        )
         with self.assertRaises(urllib.error.HTTPError) as caught:
             urllib.request.urlopen(req, timeout=5)
         self.assertEqual(caught.exception.code, 403)
@@ -63,25 +79,36 @@ class EffectsServerTests(unittest.TestCase):
     def test_file_access_requires_token_when_api_token_is_enabled(self):
         os.environ["SCULTA_EFFECTS_API_TOKEN"] = "test-secret"
         path = Path(self.temp.name) / "effects" / "private.bin"
-        path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(b"large-asset-data")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"large-asset-data")
         with self.assertRaises(urllib.error.HTTPError) as caught:
             self.request("/files/effects/private.bin")
         self.assertEqual(caught.exception.code, 401)
         data = self.request("/files/effects/private.bin?token=test-secret").read()
         self.assertEqual(data, b"large-asset-data")
-        self.assertEqual(self.request("/api/health", headers={"Authorization": "Bearer test-secret"}).status, 200)
+        self.assertEqual(
+            self.request("/api/health", headers={"Authorization": "Bearer test-secret"}).status, 200
+        )
 
     def _post_json(self, path, data):
         body = json.dumps(data).encode("utf-8")
-        req = urllib.request.Request(self.base + path, data=body, method="POST",
-                                     headers={"Content-Type": "application/json"})
+        req = urllib.request.Request(
+            self.base + path, data=body, method="POST", headers={"Content-Type": "application/json"}
+        )
         return urllib.request.urlopen(req, timeout=10)
 
     def test_project_lifecycle_create_add_layer_render(self):
         # Create project
-        resp = self._post_json("/api/projects", {
-            "name": "Integration Test", "engine": "roblox",
-            "qualityProfile": "preview", "durationSeconds": 4.0, "fps": 24})
+        resp = self._post_json(
+            "/api/projects",
+            {
+                "name": "Integration Test",
+                "engine": "roblox",
+                "qualityProfile": "preview",
+                "durationSeconds": 4.0,
+                "fps": 24,
+            },
+        )
         self.assertEqual(resp.status, 201)
         project = json.loads(resp.read().decode("utf-8"))
         project_id = project["id"]
@@ -89,17 +116,31 @@ class EffectsServerTests(unittest.TestCase):
         self.assertEqual(project["engine"], "roblox")
 
         # Add VFX layer
-        resp = self._post_json(f"/api/projects/{project_id}/layers", {
-            "kind": "vfx", "preset": "explosion", "name": "explosion-layer",
-            "startSeconds": 0.0, "durationSeconds": 0.5,
-            "params": {"frames": 8, "resolution": 64, "columns": 2, "fps": 12, "seed": 7}})
+        resp = self._post_json(
+            f"/api/projects/{project_id}/layers",
+            {
+                "kind": "vfx",
+                "preset": "explosion",
+                "name": "explosion-layer",
+                "startSeconds": 0.0,
+                "durationSeconds": 0.5,
+                "params": {"frames": 8, "resolution": 64, "columns": 2, "fps": 12, "seed": 7},
+            },
+        )
         self.assertEqual(resp.status, 201)
 
         # Add SFX layer
-        resp = self._post_json(f"/api/projects/{project_id}/layers", {
-            "kind": "sfx", "preset": "impact", "name": "impact-layer",
-            "startSeconds": 0.1, "durationSeconds": 0.32,
-            "params": {"sample_rate": 22050, "seed": 7, "volume": 0.7, "pitch": 1.0}})
+        resp = self._post_json(
+            f"/api/projects/{project_id}/layers",
+            {
+                "kind": "sfx",
+                "preset": "impact",
+                "name": "impact-layer",
+                "startSeconds": 0.1,
+                "durationSeconds": 0.32,
+                "params": {"sample_rate": 22050, "seed": 7, "volume": 0.7, "pitch": 1.0},
+            },
+        )
         self.assertEqual(resp.status, 201)
 
         # Get project and verify layers
@@ -115,6 +156,7 @@ class EffectsServerTests(unittest.TestCase):
 
         # Poll for completion
         import time
+
         deadline = time.time() + 30
         while time.time() < deadline:
             resp = self.request(f"/api/jobs/{job_id}")

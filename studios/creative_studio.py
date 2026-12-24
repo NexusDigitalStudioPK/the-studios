@@ -4,6 +4,7 @@
 The 3D command is executed only when a Sculta binary is available. Otherwise
 its source script is preserved and the manifest records source_only status.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -16,9 +17,11 @@ from pathlib import Path
 from typing import Any
 
 from studios.media_policy import minimum_duration_seconds
-from studios.sfx.sfx_studio import PRESETS as SFX_PRESETS, generate_sound
+from studios.sfx.sfx_studio import PRESETS as SFX_PRESETS
+from studios.sfx.sfx_studio import generate_sound
 from studios.three_d.three_d_studio import generate_model
-from studios.vfx.vfx_studio import PRESETS as VFX_PRESETS, generate_flipbook
+from studios.vfx.vfx_studio import PRESETS as VFX_PRESETS
+from studios.vfx.vfx_studio import generate_flipbook
 
 ENGINES = {"generic", "roblox", "unity", "unreal"}
 MAX_LAYERS = 16
@@ -125,7 +128,11 @@ def build_project(
     root.mkdir(parents=True, exist_ok=True)
     geometry_dir = root / "geometry"
     geometry_result = generate_model(geometry_code, geometry_dir, sculta_bin, timeout)
-    for receipt in [geometry_result["source"], geometry_result["studioManifest"], *geometry_result["outputs"]]:
+    for receipt in [
+        geometry_result["source"],
+        geometry_result["studioManifest"],
+        *geometry_result["outputs"],
+    ]:
         receipt["path"] = "geometry/" + receipt["path"]
 
     generated_vfx = []
@@ -135,7 +142,9 @@ def build_project(
             raise ValueError(f"vfx[{index}] must be an object")
         preset = layer.get("preset", "explosion")
         if preset not in VFX_PRESETS:
-            raise ValueError(f"vfx[{index}].preset must be one of: {', '.join(sorted(VFX_PRESETS))}")
+            raise ValueError(
+                f"vfx[{index}].preset must be one of: {', '.join(sorted(VFX_PRESETS))}"
+            )
         name = _slug(layer.get("name", f"{index:02d}-{preset}"), f"vfx[{index}].name")
         if name in seen_vfx_names:
             raise ValueError(f"duplicate VFX layer name: {name}")
@@ -143,7 +152,8 @@ def build_project(
         folder = root / "vfx" / name
         tint = tuple(layer.get("tint", [255, 255, 255]))
         result = generate_flipbook(
-            preset, folder,
+            preset,
+            folder,
             frames=int(layer.get("frames", 16)),
             resolution=int(layer.get("resolution", 128)),
             columns=int(layer.get("columns", 4)),
@@ -153,15 +163,20 @@ def build_project(
             tint=tint,
         )
         png_path, manifest_path = Path(result["png"]), Path(result["manifest"])
-        generated_vfx.append({
-            "name": name, "preset": preset,
-            "png": _receipt(png_path, root),
-            "manifest": _receipt(manifest_path, root),
-            "flipbook": {
-                "frames": result["frames"], "width": result["width"], "height": result["height"],
-                "engine": result["engine"],
-            },
-        })
+        generated_vfx.append(
+            {
+                "name": name,
+                "preset": preset,
+                "png": _receipt(png_path, root),
+                "manifest": _receipt(manifest_path, root),
+                "flipbook": {
+                    "frames": result["frames"],
+                    "width": result["width"],
+                    "height": result["height"],
+                    "engine": result["engine"],
+                },
+            }
+        )
 
     generated_sfx = []
     seen_sfx_names: set[str] = set()
@@ -170,30 +185,37 @@ def build_project(
             raise ValueError(f"sfx[{index}] must be an object")
         preset = layer.get("preset", "impact")
         if preset not in SFX_PRESETS:
-            raise ValueError(f"sfx[{index}].preset must be one of: {', '.join(sorted(SFX_PRESETS))}")
+            raise ValueError(
+                f"sfx[{index}].preset must be one of: {', '.join(sorted(SFX_PRESETS))}"
+            )
         name = _slug(layer.get("name", f"{index:02d}-{preset}"), f"sfx[{index}].name")
         if name in seen_sfx_names:
             raise ValueError(f"duplicate SFX layer name: {name}")
         seen_sfx_names.add(name)
         folder = root / "sfx" / name
         result = generate_sound(
-            preset, folder,
+            preset,
+            folder,
             duration=layer.get("duration"),
             sample_rate=int(layer.get("sample_rate", 44100)),
             seed=int(layer.get("seed", 19 + index)),
             volume=float(layer.get("volume", 0.85)),
             pitch=float(layer.get("pitch", 1.0)),
         )
-        generated_sfx.append({
-            "name": name, "preset": preset, "volume": float(layer.get("volume", 0.85)),
-            "wav": _receipt(Path(result["wav"]), root),
-            "metadata": _receipt(Path(result["metadata"]), root),
-            "audio": {
-                "durationSeconds": result["durationSeconds"],
-                "sampleRate": result["sampleRate"],
-                "frames": result["frames"],
-            },
-        })
+        generated_sfx.append(
+            {
+                "name": name,
+                "preset": preset,
+                "volume": float(layer.get("volume", 0.85)),
+                "wav": _receipt(Path(result["wav"]), root),
+                "metadata": _receipt(Path(result["metadata"]), root),
+                "audio": {
+                    "durationSeconds": result["durationSeconds"],
+                    "sampleRate": result["sampleRate"],
+                    "frames": result["frames"],
+                },
+            }
+        )
 
     manifest = {
         "schemaVersion": 1,
@@ -223,46 +245,57 @@ def build_project(
             "return {",
             f'    Project = "{project_name}",',
             f'    EventId = "{event_id}",',
-            f'    OnsetSeconds = {_lua_number(onset_seconds)},',
-            f'    CooldownSeconds = {_lua_number(cooldown_seconds)},',
+            f"    OnsetSeconds = {_lua_number(onset_seconds)},",
+            f"    CooldownSeconds = {_lua_number(cooldown_seconds)},",
             "    VFX = {",
         ]
         for layer in generated_vfx:
-            lines.extend([
-                "        {",
-                f'            Name = "{layer["name"]}",',
-                '            Texture = "rbxassetid://REPLACE_WITH_UPLOADED_TEXTURE_ID",',
-                f'            Frames = {layer["flipbook"]["frames"]},',
-                "        },",
-            ])
+            lines.extend(
+                [
+                    "        {",
+                    f'            Name = "{layer["name"]}",',
+                    '            Texture = "rbxassetid://REPLACE_WITH_UPLOADED_TEXTURE_ID",',
+                    f'            Frames = {layer["flipbook"]["frames"]},',
+                    "        },",
+                ]
+            )
         lines.extend(["    },", "    SFX = {"])
         for layer in generated_sfx:
-            lines.extend([
-                "        {",
-                f'            Name = "{layer["name"]}",',
-                '            SoundId = "rbxassetid://REPLACE_WITH_UPLOADED_AUDIO_ID",',
-                f'            Volume = {_lua_number(layer["volume"])},',
-                f'            DurationSeconds = {_lua_number(layer["audio"]["durationSeconds"])},',
-                "        },",
-            ])
+            lines.extend(
+                [
+                    "        {",
+                    f'            Name = "{layer["name"]}",',
+                    '            SoundId = "rbxassetid://REPLACE_WITH_UPLOADED_AUDIO_ID",',
+                    f'            Volume = {_lua_number(layer["volume"])},',
+                    f'            DurationSeconds = {_lua_number(layer["audio"]["durationSeconds"])},',
+                    "        },",
+                ]
+            )
         lines.extend(["    },", "}", ""])
         (root / "GameEvent.lua").write_text("\n".join(lines), encoding="utf-8")
 
     return {
-        "project": project_name, "eventId": event_id, "engine": engine,
+        "project": project_name,
+        "eventId": event_id,
+        "engine": engine,
         "geometryStatus": geometry_result["status"],
-        "vfxLayers": len(generated_vfx), "sfxLayers": len(generated_sfx),
+        "vfxLayers": len(generated_vfx),
+        "sfxLayers": len(generated_sfx),
         "manifest": str(manifest_path),
         "robloxModule": str(root / "GameEvent.lua") if engine == "roblox" else None,
     }
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Sculta Creative Studio: coordinate 3D + VFX + SFX assets.")
+    parser = argparse.ArgumentParser(
+        description="Sculta Creative Studio: coordinate 3D + VFX + SFX assets."
+    )
     parser.add_argument("build", nargs="?", default="build")
     parser.add_argument("--brief", required=True, help="JSON project/event brief")
     parser.add_argument("--output-dir", default="output/creative-studio")
-    parser.add_argument("--sculta-bin", default=None, help="Optional path/name of the Sculta CLI binary")
+    parser.add_argument(
+        "--sculta-bin", default=None, help="Optional path/name of the Sculta CLI binary"
+    )
     parser.add_argument("--timeout", type=int, default=300)
     args = parser.parse_args(argv)
     try:

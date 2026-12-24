@@ -11,8 +11,7 @@ class SfxStudioTests(unittest.TestCase):
     def test_short_preset_export_works_without_media_floor(self):
         """Short SFX presets generate successfully without the 50 MB floor."""
         with tempfile.TemporaryDirectory() as temp:
-            result = generate_sound("impact", temp, duration=0.12,
-                                    sample_rate=12000, seed=4)
+            result = generate_sound("impact", temp, duration=0.12, sample_rate=12000, seed=4)
             self.assertTrue(Path(result["wav"]).is_file())
             self.assertTrue(Path(result["metadata"]).is_file())
             with wave.open(result["wav"], "rb") as wav:
@@ -32,8 +31,10 @@ class SfxStudioTests(unittest.TestCase):
     def test_volume_control_is_not_normalized_away(self):
         quiet, _ = synthesize("laser", 0.1, sample_rate=8000, seed=5, volume=0.2)
         loud, _ = synthesize("laser", 0.1, sample_rate=8000, seed=5, volume=0.8)
-        peak = lambda data: max(abs(int.from_bytes(data[i:i + 2], "little", signed=True))
-                               for i in range(0, len(data), 2))
+        peak = lambda data: max(
+            abs(int.from_bytes(data[i : i + 2], "little", signed=True))
+            for i in range(0, len(data), 2)
+        )
         self.assertGreater(peak(loud), peak(quiet) * 2)
 
     def test_invalid_pitch_is_rejected(self):
@@ -45,9 +46,10 @@ class SfxStudioTests(unittest.TestCase):
             synthesize("explosion", 0.01)
 
     def test_dev_mode_bypasses_final_media_floor(self):
-        import os
         from unittest.mock import patch
+
         from studios import media_policy
+
         # Patch IS_DEV_MODE directly so minimum_duration_seconds and
         # validate_final_media observe dev mode without touching env vars.
         with patch.object(media_policy, "IS_DEV_MODE", True):
@@ -60,16 +62,18 @@ class SfxStudioTests(unittest.TestCase):
             self.assertEqual(result["status"], "pass")
 
     def test_all_sfx_presets_generate_valid_wav(self):
-        import os
         from unittest.mock import patch
+
         from studios import media_policy
-        from studios.sfx.sfx_studio import PRESETS, DEFAULTS
+        from studios.sfx.sfx_studio import DEFAULTS, PRESETS
+
         for preset in PRESETS:
             self.assertIn(preset, DEFAULTS, f"{preset} missing duration default")
             with tempfile.TemporaryDirectory() as temp:
                 with patch.object(media_policy, "IS_DEV_MODE", True):
-                    result = generate_sound(preset, temp, duration=0.5, sample_rate=22050,
-                                            seed=7, engine="generic")
+                    result = generate_sound(
+                        preset, temp, duration=0.5, sample_rate=22050, seed=7, engine="generic"
+                    )
                 self.assertTrue(Path(result["wav"]).is_file(), f"{preset} missing WAV")
                 self.assertTrue(Path(result["metadata"]).is_file(), f"{preset} missing metadata")
                 self.assertTrue(Path(result["layers"][0]).is_file(), f"{preset} missing layer WAV")

@@ -10,8 +10,11 @@ from studios.three_d.three_d_studio import generate_model
 
 
 def valid_glb():
-    document = {"asset": {"version": "2.0"}, "accessors": [{"count": 3}],
-                "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}]}
+    document = {
+        "asset": {"version": "2.0"},
+        "accessors": [{"count": 3}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
+    }
     payload = json.dumps(document, separators=(",", ":")).encode("utf-8")
     payload += b" " * ((-len(payload)) % 4)
     chunk = struct.pack("<II", len(payload), 0x4E4F534A) + payload
@@ -43,9 +46,13 @@ class ThreeDStudioTests(unittest.TestCase):
                 (Path(cwd) / "blueprint.svg").write_bytes(b"blueprint")
                 return SimpleNamespace(returncode=0, stdout="OK", stderr="")
 
-            with patch("studios.three_d.three_d_studio.subprocess.run", side_effect=fake_run), \
-                 patch("studios.three_d.three_d_studio.validate_final_media",
-                       return_value={"status": "pass", "bytes": 1234, "minimumBytes": 1}):
+            with (
+                patch("studios.three_d.three_d_studio.subprocess.run", side_effect=fake_run),
+                patch(
+                    "studios.three_d.three_d_studio.validate_final_media",
+                    return_value={"status": "pass", "bytes": 1234, "minimumBytes": 1},
+                ),
+            ):
                 result = generate_model("body = box(1, 1, 1)", root / "generated", str(binary))
 
             self.assertEqual(result["status"], "generated")
@@ -68,8 +75,10 @@ class ThreeDStudioTests(unittest.TestCase):
                 result = generate_model("body = box(1, 1, 1)", root / "generated", str(binary))
             self.assertEqual(result["status"], "incomplete")
             # Invalid GLB is retained (not removed) when no floor is configured
-            self.assertTrue(Path(root, "generated", "asset.glb").is_file(),
-                            "invalid GLB is retained for debugging when no floor is set")
+            self.assertTrue(
+                Path(root, "generated", "asset.glb").is_file(),
+                "invalid GLB is retained for debugging when no floor is set",
+            )
 
     def test_undersized_glb_is_removed_but_supporting_outputs_remain(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -83,9 +92,13 @@ class ThreeDStudioTests(unittest.TestCase):
                 (Path(cwd) / "blueprint.svg").write_bytes(b"blueprint")
                 return SimpleNamespace(returncode=0, stdout="OK", stderr="")
 
-            with patch("studios.three_d.three_d_studio.subprocess.run", side_effect=fake_run), \
-                 patch("studios.three_d.three_d_studio.validate_final_media",
-                       side_effect=ValueError("below the required minimum")):
+            with (
+                patch("studios.three_d.three_d_studio.subprocess.run", side_effect=fake_run),
+                patch(
+                    "studios.three_d.three_d_studio.validate_final_media",
+                    side_effect=ValueError("below the required minimum"),
+                ),
+            ):
                 result = generate_model("body = box(1, 1, 1)", root / "generated", str(binary))
 
             self.assertEqual(result["status"], "incomplete")
@@ -99,8 +112,10 @@ class ThreeDStudioTests(unittest.TestCase):
             root = Path(temp)
             binary = root / "sculta"
             binary.write_text("fake executable", encoding="utf-8")
-            with patch("studios.three_d.three_d_studio.subprocess.run",
-                       return_value=SimpleNamespace(returncode=0, stdout="OK", stderr="")):
+            with patch(
+                "studios.three_d.three_d_studio.subprocess.run",
+                return_value=SimpleNamespace(returncode=0, stdout="OK", stderr=""),
+            ):
                 result = generate_model("body = box(1, 1, 1)", root / "generated", str(binary))
             self.assertEqual(result["status"], "incomplete")
 
@@ -112,10 +127,14 @@ class ThreeDStudioTests(unittest.TestCase):
                 generate_model("body = box(1,1,1)", temp, timeout=0)
 
     def test_standalone_sphere_and_cylinder_generate_glb(self):
-        for kind, script in (("sphere", 'units("m")\nball = icosphere(1.0, subdiv=2)'),
-                             ("cylinder", 'units("mm")\ncan = cyl(1.0, 2.0, segs=12)')):
+        for kind, script in (
+            ("sphere", 'units("m")\nball = icosphere(1.0, subdiv=2)'),
+            ("cylinder", 'units("mm")\ncan = cyl(1.0, 2.0, segs=12)'),
+        ):
             with tempfile.TemporaryDirectory() as temp:
-                with patch("studios.three_d.three_d_studio._resolve_sculta_binary", return_value=None):
+                with patch(
+                    "studios.three_d.three_d_studio._resolve_sculta_binary", return_value=None
+                ):
                     result = generate_model(script, temp)
                 self.assertEqual(result["status"], "generated", f"{kind} should generate")
                 self.assertTrue(result.get("standalone"), f"{kind} should use standalone fallback")

@@ -1,6 +1,4 @@
-import json
 import unittest
-from unittest.mock import patch
 
 from studios.template_catalog import load_template, template_ids
 
@@ -10,7 +8,6 @@ class TemplateCatalogTests(unittest.TestCase):
         ids = template_ids()
         self.assertEqual(ids, sorted(ids))
         self.assertGreater(len(ids), 0)
-        import re
         for tid in ids:
             self.assertRegex(tid, r"^[a-z0-9-]{2,64}$")
 
@@ -29,10 +26,12 @@ class TemplateCatalogTests(unittest.TestCase):
             self.assertGreater(len(brief["sfx"]), 0)
             # Every VFX preset must be a known preset
             from studios.vfx.vfx_studio import PRESETS as VFX_PRESETS
+
             for layer in brief["vfx"]:
                 self.assertIn(layer["preset"], VFX_PRESETS)
             # Every SFX preset must be a known preset
             from studios.sfx.sfx_studio import PRESETS as SFX_PRESETS
+
             for layer in brief["sfx"]:
                 self.assertIn(layer["preset"], SFX_PRESETS)
 

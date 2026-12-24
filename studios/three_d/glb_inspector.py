@@ -3,6 +3,7 @@
 This validates the binary container and reports geometry signals. It is not a
 replacement for importing the asset into Roblox Studio or visually reviewing it.
 """
+
 from __future__ import annotations
 
 import json
@@ -24,8 +25,12 @@ def inspect_glb(path: str | Path) -> dict[str, Any]:
         data = handle.read()
 
     if len(data) < 20:
-        return {"status": "invalid", "errors": ["File is too small to contain a GLB header and JSON chunk."],
-                "warnings": [], "bytes": len(data)}
+        return {
+            "status": "invalid",
+            "errors": ["File is too small to contain a GLB header and JSON chunk."],
+            "warnings": [],
+            "bytes": len(data),
+        }
     magic, version, declared_length = struct.unpack_from("<III", data, 0)
     if magic != _GLB_MAGIC:
         errors.append("Invalid GLB magic; expected glTF.")
@@ -83,7 +88,9 @@ def inspect_glb(path: str | Path) -> dict[str, Any]:
         buffers = []
     if buffers:
         if len(buffers) != 1:
-            warnings.append("GLB uses multiple buffer declarations; only structural BIN presence is checked.")
+            warnings.append(
+                "GLB uses multiple buffer declarations; only structural BIN presence is checked."
+            )
         for buffer in buffers:
             if not isinstance(buffer, dict):
                 errors.append("A buffer declaration is not an object.")
@@ -93,9 +100,13 @@ def inspect_glb(path: str | Path) -> dict[str, Any]:
                 errors.append("Buffer byteLength must be a non-negative integer.")
                 continue
             if "uri" in buffer:
-                warnings.append("Buffer has an external/data URI; this inspector does not fetch external resources.")
+                warnings.append(
+                    "Buffer has an external/data URI; this inspector does not fetch external resources."
+                )
             elif required > bin_length:
-                errors.append(f"Buffer byteLength ({required}) exceeds embedded BIN chunk ({bin_length}).")
+                errors.append(
+                    f"Buffer byteLength ({required}) exceeds embedded BIN chunk ({bin_length})."
+                )
 
     accessors = json_doc.get("accessors", []) if isinstance(json_doc, dict) else []
     meshes_data = json_doc.get("meshes", []) if isinstance(json_doc, dict) else []
@@ -114,52 +125,92 @@ def inspect_glb(path: str | Path) -> dict[str, Any]:
                 continue
             attrs = primitive.get("attributes", {})
             if not isinstance(attrs, dict):
-                errors.append(f"Mesh {mesh_index} primitive {primitive_index} has invalid attributes.")
+                errors.append(
+                    f"Mesh {mesh_index} primitive {primitive_index} has invalid attributes."
+                )
                 continue
             position_index = attrs.get("POSITION")
-            if isinstance(position_index, bool) or not isinstance(position_index, int) or position_index < 0 or position_index >= len(accessors):
-                errors.append(f"Mesh {mesh_index} primitive {primitive_index} has no valid POSITION accessor.")
+            if (
+                isinstance(position_index, bool)
+                or not isinstance(position_index, int)
+                or position_index < 0
+                or position_index >= len(accessors)
+            ):
+                errors.append(
+                    f"Mesh {mesh_index} primitive {primitive_index} has no valid POSITION accessor."
+                )
                 position_count = 0
             else:
                 position = accessors[position_index]
                 position_count = position.get("count", 0) if isinstance(position, dict) else 0
                 if not isinstance(position, dict):
-                    errors.append(f"Mesh {mesh_index} primitive {primitive_index} POSITION accessor is not an object.")
-                if isinstance(position_count, bool) or not isinstance(position_count, int) or position_count < 0:
-                    errors.append(f"Mesh {mesh_index} primitive {primitive_index} has invalid POSITION count.")
+                    errors.append(
+                        f"Mesh {mesh_index} primitive {primitive_index} POSITION accessor is not an object."
+                    )
+                if (
+                    isinstance(position_count, bool)
+                    or not isinstance(position_count, int)
+                    or position_count < 0
+                ):
+                    errors.append(
+                        f"Mesh {mesh_index} primitive {primitive_index} has invalid POSITION count."
+                    )
                     position_count = 0
                 if isinstance(position_count, int):
                     vertices += position_count
             if "NORMAL" not in attrs:
-                warnings.append(f"Mesh {mesh_index} primitive {primitive_index} has no NORMAL attribute.")
+                warnings.append(
+                    f"Mesh {mesh_index} primitive {primitive_index} has no NORMAL attribute."
+                )
             if "TEXCOORD_0" not in attrs:
-                warnings.append(f"Mesh {mesh_index} primitive {primitive_index} has no TEXCOORD_0 UV attribute.")
+                warnings.append(
+                    f"Mesh {mesh_index} primitive {primitive_index} has no TEXCOORD_0 UV attribute."
+                )
             mode = primitive.get("mode", 4)
             index_ref = primitive.get("indices")
             if index_ref is not None:
-                if isinstance(index_ref, bool) or not isinstance(index_ref, int) or index_ref < 0 or index_ref >= len(accessors):
-                    errors.append(f"Mesh {mesh_index} primitive {primitive_index} has an invalid indices accessor.")
+                if (
+                    isinstance(index_ref, bool)
+                    or not isinstance(index_ref, int)
+                    or index_ref < 0
+                    or index_ref >= len(accessors)
+                ):
+                    errors.append(
+                        f"Mesh {mesh_index} primitive {primitive_index} has an invalid indices accessor."
+                    )
                     index_count = 0
                 else:
                     index_accessor = accessors[index_ref]
-                    index_count = index_accessor.get("count", 0) if isinstance(index_accessor, dict) else 0
+                    index_count = (
+                        index_accessor.get("count", 0) if isinstance(index_accessor, dict) else 0
+                    )
                     if not isinstance(index_accessor, dict):
-                        errors.append(f"Mesh {mesh_index} primitive {primitive_index} index accessor is not an object.")
+                        errors.append(
+                            f"Mesh {mesh_index} primitive {primitive_index} index accessor is not an object."
+                        )
             else:
                 index_count = position_count
             if isinstance(index_count, bool) or not isinstance(index_count, int) or index_count < 0:
-                errors.append(f"Mesh {mesh_index} primitive {primitive_index} has an invalid index count.")
+                errors.append(
+                    f"Mesh {mesh_index} primitive {primitive_index} has an invalid index count."
+                )
                 index_count = 0
             if mode == 4:
                 if index_count % 3:
-                    errors.append(f"Mesh {mesh_index} primitive {primitive_index} triangle index count is not divisible by 3.")
+                    errors.append(
+                        f"Mesh {mesh_index} primitive {primitive_index} triangle index count is not divisible by 3."
+                    )
                 triangles += index_count // 3
             elif mode in (5, 6):
                 triangles += max(0, index_count - 2)
             elif mode in (0, 1, 2, 3):
-                warnings.append(f"Mesh {mesh_index} primitive {primitive_index} is not a triangle surface (mode {mode}).")
+                warnings.append(
+                    f"Mesh {mesh_index} primitive {primitive_index} is not a triangle surface (mode {mode})."
+                )
             else:
-                errors.append(f"Mesh {mesh_index} primitive {primitive_index} uses invalid primitive mode {mode}.")
+                errors.append(
+                    f"Mesh {mesh_index} primitive {primitive_index} uses invalid primitive mode {mode}."
+                )
 
     if meshes == 0:
         warnings.append("GLB contains no meshes.")

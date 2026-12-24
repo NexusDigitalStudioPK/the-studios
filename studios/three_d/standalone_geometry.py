@@ -8,21 +8,26 @@ prototyping, not a replacement for the full Sculta modeling kernel.
 All output is deterministic (no randomness) so the same script always yields
 the same GLB bytes.
 """
+
 from __future__ import annotations
 
 import json
 import math
 import struct
-import zlib
 from array import array
 from pathlib import Path
 from typing import Any
 
 
-def _accessor(buffer_view: int, component_type: int, count: int,
-              type_str: str, byte_offset: int,
-              min_val: list[float] | None = None,
-              max_val: list[float] | None = None) -> dict[str, Any]:
+def _accessor(
+    buffer_view: int,
+    component_type: int,
+    count: int,
+    type_str: str,
+    byte_offset: int,
+    min_val: list[float] | None = None,
+    max_val: list[float] | None = None,
+) -> dict[str, Any]:
     accessor: dict[str, Any] = {
         "bufferView": buffer_view,
         "componentType": component_type,
@@ -43,24 +48,76 @@ def _box_mesh(size: list[float]) -> tuple[list[float], list[int]]:
     sx, sy, sz = size[0] / 2, size[1] / 2, size[2] / 2
     # 8 corners
     positions = [
-        -sx, -sy, -sz,  sx, -sy, -sz,  sx,  sy, -sz, -sx,  sy, -sz,
-        -sx, -sy,  sz,  sx, -sy,  sz,  sx,  sy,  sz, -sx,  sy,  sz,
+        -sx,
+        -sy,
+        -sz,
+        sx,
+        -sy,
+        -sz,
+        sx,
+        sy,
+        -sz,
+        -sx,
+        sy,
+        -sz,
+        -sx,
+        -sy,
+        sz,
+        sx,
+        -sy,
+        sz,
+        sx,
+        sy,
+        sz,
+        -sx,
+        sy,
+        sz,
     ]
     # 12 triangles (2 per face), indices CW when viewed from outside
     # (reversed so face normals point outward in a right-handed system)
     indices = [
         # -Z face (back)
-        0, 2, 1, 0, 3, 2,
+        0,
+        2,
+        1,
+        0,
+        3,
+        2,
         # +Z face (front)
-        4, 5, 6, 4, 6, 7,
+        4,
+        5,
+        6,
+        4,
+        6,
+        7,
         # -X face (left)
-        0, 7, 3, 0, 4, 7,
+        0,
+        7,
+        3,
+        0,
+        4,
+        7,
         # +X face (right)
-        1, 6, 5, 1, 2, 6,
+        1,
+        6,
+        5,
+        1,
+        2,
+        6,
         # -Y face (bottom)
-        0, 5, 4, 0, 1, 5,
+        0,
+        5,
+        4,
+        0,
+        1,
+        5,
         # +Y face (top)
-        3, 6, 2, 3, 7, 6,
+        3,
+        6,
+        2,
+        3,
+        7,
+        6,
     ]
     return positions, indices
 
@@ -86,7 +143,9 @@ def _sphere_mesh(radius: float, segments: int = 16) -> tuple[list[float], list[i
     return positions, indices
 
 
-def _cylinder_mesh(radius: float, height: float, segments: int = 16) -> tuple[list[float], list[int]]:
+def _cylinder_mesh(
+    radius: float, height: float, segments: int = 16
+) -> tuple[list[float], list[int]]:
     """Generate a cylinder centered at origin, aligned to Y axis."""
     positions: list[float] = []
     indices: list[int] = []
@@ -96,8 +155,8 @@ def _cylinder_mesh(radius: float, height: float, segments: int = 16) -> tuple[li
         angle = 2.0 * math.pi * float(i) / segments
         x = radius * math.cos(angle)
         z = radius * math.sin(angle)
-        positions.extend([x, h, z])     # top
-        positions.extend([x, -h, z])    # bottom
+        positions.extend([x, h, z])  # top
+        positions.extend([x, -h, z])  # bottom
     # Top cap center
     positions.extend([0.0, h, 0.0])
     top_center = len(positions) // 3 - 1
@@ -142,8 +201,8 @@ def _build_glb(positions: list[float], indices: list[int]) -> bytes:
     bin_chunk = b"\x00" * (pos_aligned + idx_aligned)
     # Write position data
     bin_chunk = bytearray(bin_chunk)
-    bin_chunk[0:len(pos_bytes)] = pos_bytes
-    bin_chunk[pos_aligned:pos_aligned + len(idx_bytes)] = idx_bytes
+    bin_chunk[0 : len(pos_bytes)] = pos_bytes
+    bin_chunk[pos_aligned : pos_aligned + len(idx_bytes)] = idx_bytes
 
     # Build GLTF JSON
     gltf = {
@@ -151,17 +210,27 @@ def _build_glb(positions: list[float], indices: list[int]) -> bytes:
         "scene": 0,
         "scenes": [{"nodes": [0]}],
         "nodes": [{"mesh": 0}],
-        "meshes": [{
-            "primitives": [{
-                "attributes": {"POSITION": 0},
-                "indices": 1,
-                "mode": 4,  # TRIANGLES
-            }]
-        }],
+        "meshes": [
+            {
+                "primitives": [
+                    {
+                        "attributes": {"POSITION": 0},
+                        "indices": 1,
+                        "mode": 4,  # TRIANGLES
+                    }
+                ]
+            }
+        ],
         "accessors": [
-            _accessor(0, 5126, len(positions) // 3, "VEC3", 0,
-                      min_val=[min(positions[i::3]) for i in range(3)],
-                      max_val=[max(positions[i::3]) for i in range(3)]),
+            _accessor(
+                0,
+                5126,
+                len(positions) // 3,
+                "VEC3",
+                0,
+                min_val=[min(positions[i::3]) for i in range(3)],
+                max_val=[max(positions[i::3]) for i in range(3)],
+            ),
             _accessor(1, 5123, len(indices), "SCALAR", pos_aligned),
         ],
         "bufferViews": [
@@ -188,10 +257,13 @@ def _build_glb(positions: list[float], indices: list[int]) -> bytes:
     return header + chunk0 + chunk1
 
 
-def generate_primitive(kind: str, size: list[float] | None = None,
-                       radius: float | None = None,
-                       height: float | None = None,
-                       segments: int = 16) -> tuple[list[float], list[int]]:
+def generate_primitive(
+    kind: str,
+    size: list[float] | None = None,
+    radius: float | None = None,
+    height: float | None = None,
+    segments: int = 16,
+) -> tuple[list[float], list[int]]:
     """Generate a primitive mesh. Returns (positions, indices)."""
     if kind == "box":
         if size is None:
