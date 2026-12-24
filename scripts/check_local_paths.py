@@ -85,7 +85,9 @@ def read_file_bytes(rel_path: str, staged: bool) -> bytes:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check repo for hardcoded local user paths.")
-    parser.add_argument("--staged", action="store_true", help="Check staged git index contents only.")
+    parser.add_argument(
+        "--staged", action="store_true", help="Check staged git index contents only."
+    )
     args = parser.parse_args()
 
     repo_root = Path(git_output(["rev-parse", "--show-toplevel"]).decode().strip())
@@ -115,7 +117,9 @@ def main() -> int:
                 idx = lower.find(term)
                 if idx != -1:
                     line_no = text.count("\n", 0, idx) + 1
-                    violations.append(f"{rel_path}:{line_no}: matched local forbidden_strings entry")
+                    violations.append(
+                        f"{rel_path}:{line_no}: matched local forbidden_strings entry"
+                    )
 
     if violations:
         print("ERROR: Hardcoded local path or forbidden personal string detected:", file=sys.stderr)
