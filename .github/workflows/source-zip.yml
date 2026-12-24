@@ -1,9 +1,6 @@
 name: Publish THE STUDIOS source ZIP
 
 on:
-  push:
-    branches:
-      - "quality/ui-rebuild-*"
   workflow_dispatch:
 
 permissions:
