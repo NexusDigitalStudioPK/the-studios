@@ -127,10 +127,9 @@ class SfxMcpServerTests(unittest.TestCase):
         self.assertIsNotNone(project_id)
         recipe2 = self.store.recipe(project_id)
         self.assertEqual(recipe2["name"], recipe["name"])
-        with tempfile.TemporaryDirectory() as temp:
-            out = export_recipe(recipe2, temp, ["wav", "json"])
-            self.assertIn("paths", out)
-            self.assertIn("wavMaster", out["paths"])
+        out = export_recipe(recipe2, self.temp.name, ["wav", "json"])
+        self.assertIn("paths", out)
+        self.assertIn("wavMaster", out["paths"])
 
 
 if __name__ == "__main__":
