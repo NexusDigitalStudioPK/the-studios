@@ -22,7 +22,7 @@ def _make_png(width=1, height=1):
     idat_chunk = struct.pack(">I", len(compressed)) + b"IDAT" + compressed + idat_crc
     iend_crc = struct.pack(">I", zlib.crc32(b"IEND") & 0xFFFFFFFF)
     iend_chunk = struct.pack(">I", 0) + b"IEND" + iend_crc
-    return b"\x89PNG\r\n\x1a\n" + ihdr_chunk + idat_chunk + iend_crc
+    return b"\x89PNG\r\n\x1a\n" + ihdr_chunk + idat_chunk + iend_chunk
 
 
 class ReviewStudioTests(unittest.TestCase):
