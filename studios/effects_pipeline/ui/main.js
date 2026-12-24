@@ -184,4 +184,6 @@ async function uploadFiles(files) {
   }
   await openProject(projectId);msg('Imported '+files.length+' source file(s). Original files are preserved.');
 }
+document.addEventListener('studios:project-opened',()=>{renderTimeline();renderResults();});
 document.addEventListener('DOMContentLoaded',()=>{bind();boot();});
+export { renderTimeline, renderResults, selectLayer };
