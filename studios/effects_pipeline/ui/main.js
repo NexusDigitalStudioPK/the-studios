@@ -45,12 +45,6 @@ async function boot() {
     msg(error.message || 'Could not connect to the local pipeline.', true);
   }
 }
-function renderProjects() {
-  const host=byId('projects');
-  if(!state.projects.length){host.innerHTML='<div class="empty-list">No projects yet. Create your first event.</div>';return;}
-  host.innerHTML=state.projects.map(p=>'<button class="project '+(state.project?.id===p.id?'active':'')+'" data-project="'+esc(p.id)+'"><strong>'+esc(p.name)+'</strong><small>'+esc(p.engine)+' · '+Number(p.layerCount||0)+' layers · '+size(p.storageBytes||0)+'</small></button>').join('');
-  host.querySelectorAll('[data-project]').forEach(button=>button.addEventListener('click',()=>openProject(button.dataset.project).catch(e=>msg(e.message,true))));
-}
 function renderTimeline() {
   const project=state.project, host=byId('tracks');
   if(!project){host.innerHTML='<div class="empty-list">Create a project to begin.</div>';return;}
@@ -70,7 +64,7 @@ function selectLayer(id) {
   if(!layer)return;
   state.layer=id;
   byId('noLayer').classList.add('hidden');byId('editor').classList.remove('hidden');
-  byId('layerName').value=layer.name;byId('layerKind').value=layer.kind;
+  byId('layerName').value=layer.name;byId('layerKind').value=layer.kind;byId('layerKind').disabled=true;
   const presets=state.presets[layer.kind]||[];
   fillSelect(byId('layerPreset'),presets,'Choose preset');
   byId('layerPreset').value=layer.source?.preset||presets[0]?.id||'';
@@ -169,7 +163,6 @@ function bind() {
   byId('deleteLayerBtn').addEventListener('click',deleteLayer);
   byId('renderBtn').addEventListener('click',render);
   byId('exportBtn').addEventListener('click',exportProject);
-  byId('layerKind').addEventListener('change',()=>{if(state.layer)selectLayer(state.layer);});
   byId('browseBtn').addEventListener('click',()=>byId('importFile').click());
   byId('importFile').addEventListener('change',event=>uploadFiles(event.target.files));
 }
