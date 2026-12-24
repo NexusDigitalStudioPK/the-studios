@@ -1,170 +1,187 @@
-import { api } from './api.js';
+import { api, fileUrl, size, TOKEN } from './api.js';
 import { state } from './state.js';
-import { $, msg, createProject, openProject, renderProject } from './ui.js';
-import { addSfxLayer, saveLayer, deleteLayer, renderTimeline, setTime, play, stop, syncAudio, selectLayer } from './sfx.js';
+import { $, msg, esc, openProject, renderProject, renderProjects } from './ui.js';
 
-function init() {
-  const qs = new URLSearchParams(location.search);
-  if (qs.get('token')) {
-    localStorage.setItem('scultaEffectsToken', TOKEN);
+const byId = id => $(id);
+const safe = (value, fallback='') => value == null ? fallback : String(value);
+let toastTimer = 0;
+
+async function refreshProjects() {
+  const data = await api('/projects');
+  state.projects = Array.isArray(data.projects) ? data.projects : [];
+  renderProjects();
+}
+function setStatus(text, online=false) {
+  byId('serverStatus').textContent = text;
+  byId('statusDot').classList.toggle('online', online);
+}
+function fillSelect(select, entries, placeholder) {
+  select.replaceChildren();
+  const first = document.createElement('option'); first.value=''; first.textContent=placeholder; select.append(first);
+  entries.forEach(item => { const option=document.createElement('option'); option.value=item.id; option.textContent=item.id.replace(/-/g,' '); select.append(option); });
+}
+async function boot() {
+  const query = new URLSearchParams(location.search);
+  const incomingToken = query.get('token');
+  if (incomingToken) {
+    localStorage.setItem('scultaEffectsToken', incomingToken);
     history.replaceState(null, '', location.pathname);
+    location.reload();
+    return;
   }
-  api('/api/catalog').then(function (c) {
-    state.catalog = c;
-    $('templateCount').textContent = c.templates.length;
-    c.templates.forEach(function (t) {
-      var o = document.createElement('option');
-      o.value = t.id;
-      o.textContent = t.id.replace(/-/g, ' ');
-      $('template').append(o);
-    });
-    c.sfx.forEach(function (v) {
-      var o = document.createElement('option');
-      o.value = v.id;
-      o.textContent = v.id;
-      $('sfxPreset').append(o);
-    });
-    $('serverStatus').textContent = 'Local pipeline online';
-    return refreshProjects();
-  }).then(function () {
-    var id = localStorage.getItem('sculta-effects-project');
-    if (id && state.projects.some(function (p) { return p.id === id; })) {
-      return openProject(id);
-    }
-    if (state.projects.length) {
-      return openProject(state.projects[0].id);
-    }
-  }).catch(function (e) {
-    $('serverStatus').textContent = 'Offline';
-    msg(e.message, true);
-  });
+  try {
+    const catalog = await api('/catalog');
+    state.catalog = catalog;
+    fillSelect(byId('template'), catalog.templates || [], 'Choose a template');
+    byId('templateCount').textContent = String((catalog.templates || []).length);
+    state.presets = {vfx:catalog.vfx || [], sfx:catalog.sfx || []};
+    await refreshProjects();
+    setStatus('Local pipeline connected', true);
+    const remembered=localStorage.getItem('sculta-effects-project');
+    const project=state.projects.find(p=>p.id===remembered) || state.projects[0];
+    if(project) await openProject(project.id);
+  } catch(error) {
+    setStatus('Pipeline unavailable', false);
+    msg(error.message || 'Could not connect to the local pipeline.', true);
+  }
 }
-
-function refreshProjects() {
-  return api('/api/projects').then(function (d) {
-    state.projects = d.projects;
-    renderProjects();
-  });
-}
-
 function renderProjects() {
-  var el = $('projects');
-  el.innerHTML = state.projects.length ? state.projects.map(function (p) {
-    return '<button class="project ' + (state.project && state.project.id === p.id ? 'active' : '') + '" data-project="' + p.id + '"><b>' + esc(p.name) + '</b><small>' + esc(p.engine) + ' · ' + p.layerCount + ' layers · ' + size(p.storageBytes) + '</small></button>';
-  }).join('') : '<div class="muted tiny">No projects yet. Create one to start.</div>';
-  document.querySelectorAll('[data-project]').forEach(function (b) {
-    b.onclick = function () { openProject(b.getAttribute('data-project')); };
-  });
+  const host=byId('projects');
+  if(!state.projects.length){host.innerHTML='<div class="empty-list">No projects yet. Create your first event.</div>';return;}
+  host.innerHTML=state.projects.map(p=>'<button class="project '+(state.project?.id===p.id?'active':'')+'" data-project="'+esc(p.id)+'"><strong>'+esc(p.name)+'</strong><small>'+esc(p.engine)+' · '+Number(p.layerCount||0)+' layers · '+size(p.storageBytes||0)+'</small></button>').join('');
+  host.querySelectorAll('[data-project]').forEach(button=>button.addEventListener('click',()=>openProject(button.dataset.project).catch(e=>msg(e.message,true))));
 }
-
-// Wire UI events
-document.addEventListener('DOMContentLoaded', function () {
-  ['vfx', 'sfx', 'three_d'].forEach(function (ws) {
-    var btn = $('tab' + ws.toUpperCase());
-    if (btn) {
-      btn.onclick = function () {
-        document.querySelectorAll('.tab').forEach(function (b) { b.classList.remove('active'); });
-        $(ws.toUpperCase()).classList.add('active');
-        document.querySelectorAll('.workspace').forEach(function (w) { w.classList.remove('active'); });
-        $(ws).classList.add('active');
-        state.ws = ws;
-        renderTimeline();
-      };
-    }
-  });
-
-  $('newBtn').onclick = function () {
-    var name = prompt('Project name', 'New Game Event');
-    if (!name) return;
-    createProject({
-      name: name,
-      engine: 'roblox',
-      qualityProfile: 'game',
-      durationSeconds: 5,
-      fps: 24,
-      template: null
-    });
-  };
-  $('addSfxLayer').onclick = function () { addSfxLayer(); };
-  $('renderBtn').onclick = renderProject;
-  $('exportBtn').onclick = exportProject;
-  $('playBtn').onclick = function () { state.playing ? stop() : play(); };
-  $('stopBtn').onclick = stop;
-  $('scrub').oninput = function (e) { setTime(Number(e.target.value)); };
-  $('sfxPreset').onchange = function () {
-    var l = state.project.layers.find(function (x) { return x.id === state.layer; });
-    if (l && l.source.type === 'preset') { l.source.preset = $('sfxPreset').value; }
-  };
-  ['sfxRate', 'sfxSeed'].forEach(function (id) {
-    $(id).onchange = function () {
-      var l = state.project.layers.find(function (x) { return x.id === state.layer; });
-      if (l && l.source.type === 'preset') {
-        var key = id === 'sfxPreset' ? 'preset' : (id === 'sfxSeed' ? 'seed' : 'sample_rate');
-        l.params[key] = id === 'sfxSeed' ? Number($(id).value) : $(id).value;
-      }
-    };
-  });
-  $('sfxVolume').oninput = function () {
-    var l = state.project.layers.find(function (x) { return x.id === state.layer; });
-    if (l) { l.params.volume = Number($('sfxVolume').value); }
-    $('volumeValue').textContent = Number($('sfxVolume').value).toFixed(2);
-  };
-  $('sfxPitch').oninput = function () {
-    var l = state.project.layers.find(function (x) { return x.id === state.layer; });
-    if (l) { l.params.pitch = Number($('sfxPitch').value); }
-    $('pitchValue').textContent = Number($('sfxPitch').value).toFixed(2) + '×';
-  };
-  $('saveLayer').onclick = function () { saveLayer().catch(function (e) { msg(e.message, true); }); };
-  $('deleteLayer').onclick = deleteLayer;
-
-  $('browseBtn').onclick = function () { $('importFile').click(); };
-  $('importFile').onchange = function (e) { uploadFiles(e.target.files); };
-  $('drop').ondragover = function (e) { e.preventDefault(); $('drop').classList.add('drag'); };
-  $('drop').ondragleave = function () { $('drop').classList.remove('drag'); };
-  $('drop').ondrop = function (e) { e.preventDefault(); $('drop').classList.remove('drag'); uploadFiles(e.dataTransfer.files); };
-
-  init();
-});
-
-function exportProject() {
-  api('/api/projects/' + state.project.id + '/export', { method: 'POST', body: '{}' })
-    .then(function (e) {
-      var a = document.createElement('a');
-      a.href = fileUrl(e.url);
-      a.download = '';
-      a.click();
-      msg('ZIP64 ready · ' + size(e.bytes) + ' · ' + e.filesIncluded + ' files');
-    }).catch(function (e) { msg(e.message, true); });
+function renderTimeline() {
+  const project=state.project, host=byId('tracks');
+  if(!project){host.innerHTML='<div class="empty-list">Create a project to begin.</div>';return;}
+  const duration=Math.max(.1,Number(project.timeline?.durationSeconds)||.1);
+  byId('timelineDuration').textContent=duration.toFixed(1)+'s';
+  byId('layerCount').textContent=String(project.layers.length);
+  if(!project.layers.length){host.innerHTML='<div class="empty-list">No layers yet. Add a VFX or SFX layer above.</div>';return;}
+  host.innerHTML=project.layers.map(layer=>{
+    const left=Math.max(0,Math.min(100,Number(layer.startSeconds)/duration*100));
+    const width=Math.max(1,Math.min(100-left,Number(layer.durationSeconds)/duration*100));
+    return '<div class="track"><div class="track-label"><small>'+esc(layer.kind.toUpperCase())+'</small>'+esc(layer.name)+'</div><div class="lane"><button class="clip '+(layer.kind==='sfx'?'sfx ':'')+(state.layer===layer.id?'selected':'')+'" data-layer="'+esc(layer.id)+'" style="left:'+left+'%;width:'+width+'%">'+esc(layer.name)+'</button></div></div>';
+  }).join('');
+  host.querySelectorAll('[data-layer]').forEach(button=>button.addEventListener('click',()=>selectLayer(button.dataset.layer)));
 }
-
-function uploadFiles(files) {
-  if (!state.project) { return msg('Open a project first', true); }
-  var list = Array.from(files);
-  var kind = $('importKind').value;
-  $('uploadBox').classList.remove('hidden');
-  var chain = Promise.resolve();
-  list.forEach(function (f) {
-    chain = chain.then(function () {
-      return new Promise(function (resolve, reject) {
-        var x = new XMLHttpRequest();
-        x.open('POST', '/api/projects/' + state.project.id + '/assets?kind=' + encodeURIComponent(kind) + '&name=' + encodeURIComponent(f.name));
-        x.setRequestHeader('Content-Type', 'application/octet-stream');
-        if (TOKEN) { x.setRequestHeader('Authorization', 'Bearer ' + TOKEN); }
-        x.upload.onprogress = function (e) { if (e.lengthComputable) { $('uploadBar').style.width = (e.loaded / e.total * 100) + '%'; }; };
-        x.onload = function () {
-          if (x.status >= 200 && x.status < 300) { resolve(); }
-          else { var err = 'Upload error'; try { err = JSON.parse(x.responseText).error; } catch (ee) { } reject(new Error(err)); }
-        };
-        x.onerror = function () { reject(new Error('Upload connection failed')); };
-        x.send(f);
-      });
-    });
-  });
-  chain.then(function () { return openProject(state.project.id); })
-    .then(function () {
-      $('uploadBar').style.width = '100%';
-      $('uploadText').textContent = 'Imported ' + list.length + ' file(s)';
-      setTimeout(function () { $('uploadBox').classList.add('hidden'); }, 1800);
-      msg('Human assets imported and preserved');
-    }).catch(function (e) { msg(e.message, true); });
+function selectLayer(id) {
+  const layer=state.project?.layers.find(item=>item.id===id);
+  if(!layer)return;
+  state.layer=id;
+  byId('noLayer').classList.add('hidden');byId('editor').classList.remove('hidden');
+  byId('layerName').value=layer.name;byId('layerKind').value=layer.kind;
+  const presets=state.presets[layer.kind]||[];
+  fillSelect(byId('layerPreset'),presets,'Choose preset');
+  byId('layerPreset').value=layer.source?.preset||presets[0]?.id||'';
+  byId('layerStart').value=layer.startSeconds;byId('layerDuration').value=layer.durationSeconds;
+  byId('layerSeed').value=layer.params?.seed??7;byId('layerVolume').value=layer.params?.volume??.85;
+  byId('layerVolume').disabled=layer.kind!=='sfx';
+  renderTimeline();
 }
+function clearSelection(){state.layer=null;byId('editor').classList.add('hidden');byId('noLayer').classList.remove('hidden');renderTimeline();}
+async function addLayer(kind) {
+  if(!state.project){msg('Create or open a project first.',true);return;}
+  const presets=state.presets[kind]||[];
+  if(!presets.length){msg('No '+kind.toUpperCase()+' presets are available in the catalog.',true);return;}
+  const preset=presets[0].id;
+  const profile=state.catalog.profiles[state.project.qualityProfile];
+  const params=kind==='vfx'?{frames:profile.frames,resolution:profile.resolution,columns:profile.columns,fps:profile.fps,seed:7,tint:[255,255,255],engine:state.project.engine}:{sample_rate:profile.sample_rate,seed:7,volume:.85,pitch:1,engine:state.project.engine};
+  const duration=kind==='vfx'?Math.max(.1,profile.frames/profile.fps):Math.max(.1,Number(byId('layerDuration').value)||1);
+  try{
+    const layer=await api('/projects/'+state.project.id+'/layers',{method:'POST',body:JSON.stringify({kind,preset,name:preset+'-'+kind,startSeconds:0,durationSeconds:duration,params})});
+    await openProject(state.project.id);selectLayer(layer.id);msg(kind.toUpperCase()+' layer added.');
+  }catch(error){msg(error.message,true);}
+}
+async function saveLayer() {
+  const p=state.project,layer=p?.layers.find(item=>item.id===state.layer);if(!layer)return;
+  const kind=byId('layerKind').value;
+  if(kind!==layer.kind){msg('Layer type cannot be changed after creation. Add a new layer of the other type.',true);return;}
+  const params={...layer.params,seed:Number(byId('layerSeed').value)};
+  if(kind==='sfx')params.volume=Number(byId('layerVolume').value);
+  const source={...layer.source,preset:byId('layerPreset').value};
+  try{
+    await api('/projects/'+p.id+'/layers/'+layer.id,{method:'PATCH',body:JSON.stringify({name:byId('layerName').value,startSeconds:Number(byId('layerStart').value),durationSeconds:Number(byId('layerDuration').value),params,source})});
+    await openProject(p.id);selectLayer(layer.id);msg('Layer saved. Render again to refresh generated assets.');
+  }catch(error){msg(error.message,true);}
+}
+async function deleteLayer() {
+  const p=state.project,id=state.layer;if(!p||!id)return;
+  if(!confirm('Remove this layer from the project?'))return;
+  try{await api('/projects/'+p.id+'/layers/'+id,{method:'DELETE'});await openProject(p.id);clearSelection();msg('Layer removed.');}
+  catch(error){msg(error.message,true);}
+}
+async function createProject(template=null) {
+  const name=prompt('Name this project','New Game Event');if(!name?.trim())return;
+  try{
+    const p=await api('/projects',{method:'POST',body:JSON.stringify({name:name.trim(),engine:'roblox',qualityProfile:'game',durationSeconds:5,fps:24,template:template||null})});
+    await refreshProjects();await openProject(p.id);msg('Project created.');
+  }catch(error){msg(error.message,true);}
+}
+async function render() {
+  const p=state.project;if(!p)return;
+  byId('renderBtn').disabled=true;byId('renderMessage').textContent='Render queued…';byId('renderBar').style.width='0%';
+  try{
+    const job=await api('/projects/'+p.id+'/render',{method:'POST',body:'{}'});
+    await poll(job.id);
+  }catch(error){msg(error.message,true);byId('renderBtn').disabled=false;}
+}
+async function poll(jobId) {
+  const deadline=Date.now()+10*60*1000;
+  while(Date.now()<deadline){
+    const job=await api('/jobs/'+jobId);
+    byId('renderBar').style.width=Math.round(Math.max(0,Math.min(1,Number(job.progress)||0))*100)+'%';
+    byId('renderMessage').textContent=job.status==='running'?'Rendering '+(job.completed||0)+' / '+(job.total||0)+'…':job.status;
+    if(job.status==='completed'){byId('renderBtn').disabled=false;await openProject(state.project.id);msg('Render completed. Review the output before delivery.');return;}
+    if(job.status==='failed'){throw new Error(job.error||'Render failed');}
+    await new Promise(resolve=>setTimeout(resolve,700));
+  }
+  throw new Error('Render is taking longer than expected. Check the project again in a moment.');
+}
+async function exportProject() {
+  if(!state.project)return;
+  try{
+    const result=await api('/projects/'+state.project.id+'/export',{method:'POST',body:'{}'});
+    const link=document.createElement('a');link.href=fileUrl(result.url);link.download='';document.body.append(link);link.click();link.remove();
+    msg('Project ZIP ready · '+size(result.bytes)+' · '+result.filesIncluded+' files.');
+  }catch(error){msg(error.message,true);}
+}
+function renderResults() {
+  const host=byId('assets'),result=state.result;
+  if(!result){byId('resultBadge').textContent='Not rendered';host.innerHTML='<div class="empty-list">Rendered media will appear here after the first render.</div>';byId('renderState').textContent='Not rendered';byId('previewEmpty').classList.remove('hidden');byId('previewImage').classList.add('hidden');return;}
+  byId('resultBadge').textContent='Render available';byId('renderState').textContent=state.project.render?.status||'Ready';
+  const rows=[];
+  for(const group of ['vfx','sfx'])for(const layer of result[group]||[])for(const asset of layer.assets||[]){
+    const url=fileUrl(asset.url);const name=asset.path.split('/').pop();
+    rows.push('<div class="result-row"><span class="pill">'+group.toUpperCase()+'</span><strong>'+esc(layer.name)+'</strong><span class="muted small">'+esc(name)+' · '+size(asset.bytes)+'</span><span class="grow"></span>'+(/\.(wav|wave|mp3|ogg|flac|aiff?|m4a)$/i.test(name)?'<audio controls preload="none" src="'+url+'"></audio>':'<a href="'+url+'" target="_blank" rel="noopener">Open asset ↗</a>')+'</div>');
+  }
+  host.innerHTML=rows.join('')||'<div class="empty-list">Render completed, but no output assets were listed.</div>';
+  const visual=(result.vfx||[]).flatMap(layer=>layer.assets||[]).find(asset=>/\.png$/i.test(asset.path)&&/preview/i.test(asset.path));
+  if(visual){byId('previewImage').src=fileUrl(visual.url);byId('previewImage').classList.remove('hidden');byId('previewEmpty').classList.add('hidden');}
+  else{byId('previewImage').classList.add('hidden');byId('previewEmpty').classList.remove('hidden');}
+}
+function bind() {
+  byId('newBtn').addEventListener('click',()=>createProject());
+  byId('createTemplateBtn').addEventListener('click',()=>{const id=byId('template').value;if(!id){msg('Choose a template first.',true);return;}createProject(id);});
+  byId('addVfxBtn').addEventListener('click',()=>addLayer('vfx'));
+  byId('addSfxBtn').addEventListener('click',()=>addLayer('sfx'));
+  byId('saveLayerBtn').addEventListener('click',saveLayer);
+  byId('deleteLayerBtn').addEventListener('click',deleteLayer);
+  byId('renderBtn').addEventListener('click',render);
+  byId('exportBtn').addEventListener('click',exportProject);
+  byId('layerKind').addEventListener('change',()=>{if(state.layer)selectLayer(state.layer);});
+  byId('browseBtn').addEventListener('click',()=>byId('importFile').click());
+  byId('importFile').addEventListener('change',event=>uploadFiles(event.target.files));
+}
+async function uploadFiles(files) {
+  if(!state.project||!files?.length){msg('Open a project and choose files first.',true);return;}
+  const projectId=state.project.id,kind=byId('importKind').value;
+  for(const file of Array.from(files)){
+    try{
+      const response=await fetch('/api/projects/'+projectId+'/assets?kind='+encodeURIComponent(kind)+'&name='+encodeURIComponent(file.name),{method:'POST',headers:{'Content-Type':'application/octet-stream',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})},body:file});
+      const body=await response.json();if(!response.ok)throw new Error(body.error||'Upload failed');
+    }catch(error){msg(file.name+': '+error.message,true);return;}
+  }
+  await openProject(projectId);msg('Imported '+files.length+' source file(s). Original files are preserved.');
+}
+document.addEventListener('DOMContentLoaded',()=>{bind();boot();});
