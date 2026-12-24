@@ -24,13 +24,13 @@ jobs:
         python-version: ["3.10", "3.12", "3.13"]
         os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install in development mode
         run: pip install -e .
-      - name: Run studio and pipeline tests
+      - name: Run studio, pipeline and browser UI contract tests
         run: python -m unittest discover -s studios -t . -p "test_*.py" -v
       - name: Validate skill structure
         run: python scripts/validate_skills.py
