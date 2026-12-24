@@ -25,10 +25,8 @@ async function openProject(id){
  $('renderBtn').disabled=false;$('exportBtn').disabled=false;
  $('renderMessage').textContent=project.render?.status||'Not rendered';
  $('renderState').textContent=project.render?.status||'Not rendered';
- const {renderTimeline,renderResults}=await import('./main.js').catch(()=>({}));
- if(typeof renderTimeline==='function')renderTimeline();
- if(typeof renderResults==='function')renderResults();
  renderProjects();
+ document.dispatchEvent(new CustomEvent('studios:project-opened'));
 }
 function renderProject(){if(!state.project)return;renderProjects();}
 export {$,esc,msg,openProject,renderProject,renderProjects};
