@@ -246,6 +246,9 @@ class Handler(BaseHTTPRequestHandler):
                         body.get("name"), body.get("startSeconds", 0), body.get("durationSeconds"),
                         body.get("params"), body.get("recipe"))
                     self._json(201, result); return
+                if action in ("render", "export"):
+                    # Drain the unused body, or it corrupts the next keep-alive request.
+                    self.rfile.read(int(self.headers.get("Content-Length", "0")))
                 if action == "render":
                     self._json(202, self.pipeline.render_project(project_id)); return
                 if action == "export":
